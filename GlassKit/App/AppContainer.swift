@@ -1,0 +1,108 @@
+import Foundation
+import Observation
+
+/// Dependency container. Everything is created once per launch and injected
+/// through the SwiftUI environment, which keeps views free of singletons.
+@MainActor
+@Observable
+final class AppContainer {
+    let dataStore: DataStore
+    let bundle: Bundle
+
+    let settings: AppSettings
+    let auditLog: AuditLogStore
+    let beautyStore: BeautySchemeStore
+    let pluginLibrary: PluginLibrary
+    let router: AppRouter
+
+    let deviceInfoProvider: DeviceInfoProvider
+    let installedAppDetector: InstalledAppDetector
+    let signingInspector: SigningEnvironmentInspector
+    let compatibilityEngine: CompatibilityEngine
+
+    let homeModel: HomeViewModel
+    let beautyModel: BeautyViewModel
+    let pluginsModel: PluginsViewModel
+    let backupService: BackupService
+
+    init(dataStore: DataStore, bundle: Bundle = .main) {
+        self.dataStore = dataStore
+        self.bundle = bundle
+
+        let settings = AppSettings(store: dataStore)
+        let auditLog = AuditLogStore(store: dataStore)
+        let beautyStore = BeautySchemeStore(store: dataStore)
+        let pluginLibrary = PluginLibrary(store: dataStore)
+        let router = AppRouter()
+        let deviceInfoProvider = DeviceInfoProvider()
+        let installedAppDetector = InstalledAppDetector()
+        let signingInspector = SigningEnvironmentInspector(bundle: bundle)
+        let compatibilityEngine = CompatibilityEngine()
+
+        self.settings = settings
+        self.auditLog = auditLog
+        self.beautyStore = beautyStore
+        self.pluginLibrary = pluginLibrary
+        self.router = router
+        self.deviceInfoProvider = deviceInfoProvider
+        self.installedAppDetector = installedAppDetector
+        self.signingInspector = signingInspector
+        self.compatibilityEngine = compatibilityEngine
+
+        self.homeModel = HomeViewModel(
+            deviceInfoProvider: deviceInfoProvider,
+            installedAppDetector: installedAppDetector,
+            signingInspector: signingInspector,
+            pluginLibrary: pluginLibrary,
+            beautyStore: beautyStore,
+            compatibilityEngine: compatibilityEngine
+        )
+        self.beautyModel = BeautyViewModel(store: beautyStore, auditLog: auditLog)
+        self.pluginsModel = PluginsViewModel(
+            library: pluginLibrary,
+            engine: compatibilityEngine,
+            auditLog: auditLog,
+            deviceInfoProvider: deviceInfoProvider
+        )
+        self.backupService = BackupService(
+            settings: settings,
+            schemes: beautyStore,
+            plugins: pluginLibrary,
+            auditLog: auditLog,
+            bundle: bundle
+        )
+    }
+
+    static func live() -> AppContainer {
+        do {
+            let store = try JSONFileStore.applicationSupport()
+            AppLog.info("storage ready at \(store.locationDescription)", category: "storage")
+            return AppContainer(dataStore: store)
+        } catch {
+            AppLog.error("falling back to in-memory storage: \(error.localizedDescription)", category: "storage")
+            return AppContainer(dataStore: InMemoryDataStore())
+        }
+    }
+
+    static let preview = AppContainer(dataStore: InMemoryDataStore())
+
+    func reloadAll() {
+        settings.reload()
+        beautyStore.reload()
+        pluginLibrary.reload()
+        auditLog.reload()
+        homeModel.refresh()
+    }
+
+    func deleteDataFile(_ key: StorageKey) throws {
+        try dataStore.delete(key)
+        reloadAll()
+    }
+
+    func deleteAllData() throws {
+        for key in StorageKey.allCases {
+            try dataStore.delete(key)
+        }
+        reloadAll()
+    }
+}

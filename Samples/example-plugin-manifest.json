@@ -1,0 +1,19 @@
+{
+  "id": "com.example.glass-theme",
+  "name": "Glass Theme",
+  "version": "1.0.0",
+  "author": "example-author",
+  "source": "https://example.com/glass-theme",
+  "minimumIOSVersion": "17.0",
+  "supportedWeChatVersions": ["8.0"],
+  "supportedQQVersions": ["9.0"],
+  "dependencies": [
+    { "id": "com.example.core", "minimumVersion": "1.0.0" }
+  ],
+  "requiredEntitlements": [],
+  "requiredAppGroups": [],
+  "riskLevel": "high",
+  "integrity": { "algorithm": "sha256", "digest": "0000000000000000000000000000000000000000000000000000000000000000" },
+  "installNotes": "此文件仅用于验证清单导入流程，不代表真实插件。",
+  "uninstallNotes": "在 GlassKit 中移除记录即可。"
+}

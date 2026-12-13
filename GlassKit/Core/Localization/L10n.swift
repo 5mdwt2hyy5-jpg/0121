@@ -1,0 +1,571 @@
+import Foundation
+
+/// Every user facing label in GlassKit. Keeping the keys in an enum means a
+/// missing translation is a compile error instead of a raw key in the UI, and
+/// the unit tests verify that both tables are complete.
+enum L10nKey: String, CaseIterable {
+    // App & tabs
+    case appName
+    case tabHome, tabBeauty, tabSigning, tabPlugins, tabProfile
+
+    // Common
+    case commonCancel, commonSave, commonDelete, commonEdit, commonDone, commonClose
+    case commonAdd, commonConfirm, commonUnknown, commonNotAvailable, commonNotDetected
+    case commonNone, commonYes, commonNo, commonViewAll, commonLearnMore, commonRequired
+    case commonOptional, commonError, commonRefresh, commonCopied
+
+    // Stages
+    case stageTwo, stageThree, stageFour, stageFive, stageSix
+
+    // Home
+    case homeTitle, homeSubtitle
+    case homeDeviceSection, homeDeviceModel, homeDeviceIdentifier, homeDeviceSystem
+    case homeDeviceEnvironment, homeDeviceSimulator, homeDevicePhysical
+    case homeSocialSection, homeSocialInstalled, homeSocialMissing
+    case homeSocialVersionUnavailable, homeSocialNote
+    case homeStatusSection, homeStatusPlugins, homeStatusSchemes, homeStatusSigning
+    case homeStatusCompatibility, homeStatusPluginsValue, homeStatusSchemesValue
+    case homeRecordsSection, homeRecordsEmptyTitle, homeRecordsEmptyMessage
+    case homeRiskSection, homeRiskFootnote
+    case homeQuickSection, homeQuickBeauty, homeQuickPlugins, homeQuickSigning
+
+    // Beauty
+    case beautyTitle, beautySubtitle
+    case beautyMySchemes, beautyNewScheme, beautySchemesEmptyTitle, beautySchemesEmptyMessage
+    case beautyPreviewBadge, beautyPreviewCaption
+    case beautyEditorTitleNew, beautyEditorTitleEdit, beautyEditorName
+    case beautyEditorNamePlaceholder, beautyEditorFont, beautyEditorAccent
+    case beautyEditorBackground, beautyEditorRadius, beautyEditorReset
+    case beautyFontSystem, beautyFontRounded, beautyFontSerif, beautyFontMonospaced
+    case beautyAccentSky, beautyAccentMint, beautyAccentSand, beautyAccentGraphite
+    case beautyBackgroundPureWhite, beautyBackgroundPaper, beautyBackgroundMist
+    case beautyDeleteConfirmTitle, beautyDeleteConfirmMessage
+    case beautyClientSection, beautyClientFootnote, beautyClientStatusNeedsPlugin
+    case beautyImportExportTitle, beautyImportExportNote
+    case beautySchemeChannel, beautySchemeUpdated, beautyNameRequired
+
+    // Signing
+    case signingTitle, signingSubtitle
+    case signingEnvironmentSection, signingEnvironmentProfile, signingEnvironmentTeam
+    case signingEnvironmentExpiry, signingEnvironmentDevices, signingEnvironmentNote
+    case signingKindsSection, signingKindsFootnote
+    case signingDetectedKind, signingCanInstall, signingCanDistribute
+    case signingDiagnosticsSection, signingDiagnosticsNote, signingPlannedChecks
+    case signingDiagnosticsPlanned
+
+    // Plugins
+    case pluginsTitle, pluginsSubtitle
+    case pluginsMySection, pluginsEmptyTitle, pluginsEmptyMessage
+    case pluginsImportButton, pluginsImportHint, pluginsManifestFormatTitle
+    case pluginsManifestFormatNote
+    case pluginsCompatibility, pluginsDependencies, pluginsMissingDependency
+    case pluginsEntitlements, pluginsAppGroups, pluginsRiskLevel, pluginsIntegrity
+    case pluginsIntegrityUnverified, pluginsInstallNotes, pluginsUninstallNotes
+    case pluginsSource, pluginsAuthor, pluginsVersion, pluginsSupportedIOS
+    case pluginsWeChatVersions, pluginsQQVersions, pluginsImportedAt
+    case pluginsDeleteConfirmTitle, pluginsDeleteConfirmMessage, pluginsRemove
+    case pluginsPlannedNote, pluginsImportFailedTitle
+    case pluginsSourceFile, pluginsCopyExample, pluginsPlannedTitle
+
+    // Profile
+    case profileTitle, profileAppearance, profileLanguage
+    case profilePluginsPolicySection, profileLocalOnlyNote, profilePolicyLocalOnly
+    case profileDataSection, profileDataFiles, profileBackup, profileBackupGenerate
+    case profileBackupReady, profileBackupNote, profileActivity, profileRiskRecords
+    case profileAbout, profileDataFilesEmpty, profileStoragePath
+    case profileDeleteFileConfirmTitle, profileDeleteFileConfirmMessage
+    case profileActivityEmpty, profileRiskEmpty
+    case profileAboutVersion, profileAboutBuild
+    case profileAboutPrivacyTitle, profileAboutPrivacyBody
+    case profileAboutStageTitle, profileAboutStageBody
+
+    // Risk
+    case riskTitle, riskSubtitle, riskWhatItIs, riskConsequences, riskRecoverable
+    case riskRecoverableYes, riskRecoverableNo, riskRecoverableNote, riskBackup
+    case riskRecommended, riskLevelLow, riskLevelMedium, riskLevelHigh
+    case riskLibraryTitle, riskLibrarySubtitle
+
+    // Compatibility
+    case compatNotEvaluated, compatCompatible, compatWarning, compatUnsupported
+
+    // Audit
+    case auditSchemeCreated, auditSchemeUpdated, auditSchemeDeleted, auditSchemeDuplicated
+    case auditPluginImported, auditPluginRemoved, auditPluginRejected
+    case auditSettingsChanged, auditBackupExported, auditDataFileDeleted
+
+    // Errors
+    case errorTitle, errorGeneric, errorInvalidManifest, errorFileAccess
+    case errorStorage, errorPersistence
+}
+
+struct L10n {
+    let language: AppLanguage
+
+    func t(_ key: L10nKey) -> String {
+        Self.table(for: language)[key] ?? key.rawValue
+    }
+
+    func format(_ key: L10nKey, _ arguments: CVarArg...) -> String {
+        String(format: t(key), arguments: arguments)
+    }
+
+    static func table(for language: AppLanguage) -> [L10nKey: String] {
+        language.effective == .english ? english : chinese
+    }
+
+    static let chinese: [L10nKey: String] = [
+        .appName: "GlassKit",
+
+        .tabHome: "首页",
+        .tabBeauty: "美化",
+        .tabSigning: "签名",
+        .tabPlugins: "插件",
+        .tabProfile: "我的",
+
+        .commonCancel: "取消",
+        .commonSave: "保存",
+        .commonDelete: "删除",
+        .commonEdit: "编辑",
+        .commonDone: "完成",
+        .commonClose: "关闭",
+        .commonAdd: "添加",
+        .commonConfirm: "确认",
+        .commonUnknown: "未知",
+        .commonNotAvailable: "系统限制，无法读取",
+        .commonNotDetected: "未检测",
+        .commonNone: "无",
+        .commonYes: "是",
+        .commonNo: "否",
+        .commonViewAll: "查看全部",
+        .commonLearnMore: "了解详情",
+        .commonRequired: "必需",
+        .commonOptional: "可选",
+        .commonError: "出错",
+        .commonRefresh: "刷新",
+        .commonCopied: "已复制",
+
+        .stageTwo: "第二阶段",
+        .stageThree: "第三阶段",
+        .stageFour: "第四阶段",
+        .stageFive: "第五阶段",
+        .stageSix: "第六阶段",
+
+        .homeTitle: "首页",
+        .homeSubtitle: "设备、环境与风险的本地总览",
+        .homeDeviceSection: "设备",
+        .homeDeviceModel: "机型",
+        .homeDeviceIdentifier: "硬件标识",
+        .homeDeviceSystem: "系统版本",
+        .homeDeviceEnvironment: "运行环境",
+        .homeDeviceSimulator: "模拟器",
+        .homeDevicePhysical: "真机",
+        .homeSocialSection: "社交应用",
+        .homeSocialInstalled: "已安装",
+        .homeSocialMissing: "未安装",
+        .homeSocialVersionUnavailable: "版本号不可读取",
+        .homeSocialNote: "通过 URL Scheme 检测安装状态。iOS 不允许第三方应用读取其他应用的版本号，GlassKit 不会猜测或编造。",
+        .homeStatusSection: "环境状态",
+        .homeStatusPlugins: "已导入插件",
+        .homeStatusSchemes: "美化方案",
+        .homeStatusSigning: "签名环境",
+        .homeStatusCompatibility: "兼容性",
+        .homeStatusPluginsValue: "%ld 个",
+        .homeStatusSchemesValue: "%ld 个",
+        .homeRecordsSection: "最近检测记录",
+        .homeRecordsEmptyTitle: "还没有检测记录",
+        .homeRecordsEmptyMessage: "IPA 解析与签名诊断将在第三阶段开放；届时每次真实检测都会写入本地历史。",
+        .homeRiskSection: "风险提示",
+        .homeRiskFootnote: "以上为通用风险说明，不是对你设备的检测结果。",
+        .homeQuickSection: "快捷入口",
+        .homeQuickBeauty: "美化中心",
+        .homeQuickPlugins: "插件管理",
+        .homeQuickSigning: "签名中心",
+
+        .beautyTitle: "美化中心",
+        .beautySubtitle: "微信与 QQ 的本地美化方案",
+        .beautyMySchemes: "我的方案",
+        .beautyNewScheme: "新建方案",
+        .beautySchemesEmptyTitle: "还没有美化方案",
+        .beautySchemesEmptyMessage: "创建方案后可在 GlassKit 内预览效果，方案只保存在本机。",
+        .beautyPreviewBadge: "GlassKit 预览",
+        .beautyPreviewCaption: "这是 GlassKit 内部预览，不会修改微信或 QQ。要影响客户端需要受支持的兼容插件。",
+        .beautyEditorTitleNew: "新建美化方案",
+        .beautyEditorTitleEdit: "编辑美化方案",
+        .beautyEditorName: "方案名称",
+        .beautyEditorNamePlaceholder: "例如：淡蓝玻璃",
+        .beautyEditorFont: "字体",
+        .beautyEditorAccent: "主色",
+        .beautyEditorBackground: "背景",
+        .beautyEditorRadius: "圆角",
+        .beautyEditorReset: "恢复默认",
+        .beautyFontSystem: "系统",
+        .beautyFontRounded: "圆润",
+        .beautyFontSerif: "衬线",
+        .beautyFontMonospaced: "等宽",
+        .beautyAccentSky: "天蓝",
+        .beautyAccentMint: "薄荷",
+        .beautyAccentSand: "暖沙",
+        .beautyAccentGraphite: "石墨",
+        .beautyBackgroundPureWhite: "纯白",
+        .beautyBackgroundPaper: "纸感",
+        .beautyBackgroundMist: "薄雾",
+        .beautyDeleteConfirmTitle: "删除方案？",
+        .beautyDeleteConfirmMessage: "该方案将从本机删除，无法恢复。",
+        .beautyClientSection: "客户端适配",
+        .beautyClientFootnote: "GlassKit 目前不具备修改微信或 QQ 客户端的能力。以下条目说明各项适配需要什么条件，不代表已经生效。",
+        .beautyClientStatusNeedsPlugin: "需要插件",
+        .beautyImportExportTitle: "配置导入与导出",
+        .beautyImportExportNote: "方案的 JSON 导入导出将在第二阶段开放。",
+        .beautySchemeChannel: "客户端",
+        .beautySchemeUpdated: "更新于 %@",
+        .beautyNameRequired: "请填写方案名称。",
+
+        .signingTitle: "签名中心",
+        .signingSubtitle: "签名方式说明与本机构建环境",
+        .signingEnvironmentSection: "当前构建",
+        .signingEnvironmentProfile: "描述文件",
+        .signingEnvironmentTeam: "团队标识",
+        .signingEnvironmentExpiry: "有效期至",
+        .signingEnvironmentDevices: "已登记设备",
+        .signingEnvironmentNote: "信息来自应用内嵌的 embedded.mobileprovision；没有内嵌描述文件时无法判断签名方式。",
+        .signingKindsSection: "签名方式",
+        .signingKindsFootnote: "免费账号与付费账号的开发签名在描述文件层面无法区分，GlassKit 不会错误归类。",
+        .signingDetectedKind: "签名方式",
+        .signingCanInstall: "可安装到真机",
+        .signingCanDistribute: "可上架 App Store",
+        .signingDiagnosticsSection: "IPA 与签名诊断",
+        .signingDiagnosticsNote: "第三阶段开放：导入 IPA 后在本机解析 Info.plist、签名、证书、Entitlements 与动态库依赖。当前没有任何检测结果。",
+        .signingPlannedChecks: "计划支持的检测项",
+        .signingDiagnosticsPlanned: "IPA 完整性 · 证书有效期 · 描述文件匹配 · App Groups · Keychain Groups · 动态库依赖",
+
+        .pluginsTitle: "插件中心",
+        .pluginsSubtitle: "本地插件清单与兼容性",
+        .pluginsMySection: "已导入插件",
+        .pluginsEmptyTitle: "还没有导入插件",
+        .pluginsEmptyMessage: "导入插件清单（JSON）后，GlassKit 会记录清单并按规则检查兼容性。GlassKit 不会执行或注入插件代码。",
+        .pluginsImportButton: "导入清单",
+        .pluginsImportHint: "仅支持本地 JSON 清单；来源审核与签名校验在第四阶段开放。",
+        .pluginsManifestFormatTitle: "清单格式",
+        .pluginsManifestFormatNote: "清单必须包含插件 ID、名称、版本、作者、来源、支持的系统与客户端版本、依赖、所需权限与风险等级。",
+        .pluginsCompatibility: "兼容性",
+        .pluginsDependencies: "依赖",
+        .pluginsMissingDependency: "缺少依赖：%@（需要 %@ 或更高版本）",
+        .pluginsEntitlements: "所需 Entitlements",
+        .pluginsAppGroups: "所需 App Groups",
+        .pluginsRiskLevel: "风险等级",
+        .pluginsIntegrity: "完整性信息",
+        .pluginsIntegrityUnverified: "未校验（第四阶段接入来源校验）",
+        .pluginsInstallNotes: "安装说明",
+        .pluginsUninstallNotes: "卸载说明",
+        .pluginsSource: "来源",
+        .pluginsAuthor: "作者",
+        .pluginsVersion: "版本",
+        .pluginsSupportedIOS: "最低 iOS",
+        .pluginsWeChatVersions: "支持微信版本",
+        .pluginsQQVersions: "支持 QQ 版本",
+        .pluginsImportedAt: "导入时间",
+        .pluginsDeleteConfirmTitle: "移除插件记录？",
+        .pluginsDeleteConfirmMessage: "只删除本机清单记录，不会改动微信或 QQ。",
+        .pluginsRemove: "移除记录",
+        .pluginsPlannedNote: "插件安装包管理、冲突检测与更新提醒将在第四阶段开放；当前 GlassKit 不会安装或注入任何插件。",
+        .pluginsImportFailedTitle: "清单无法导入",
+        .pluginsSourceFile: "清单文件",
+        .pluginsCopyExample: "复制示例",
+        .pluginsPlannedTitle: "安装包管理与冲突检测",
+
+        .profileTitle: "我的",
+        .profileAppearance: "外观",
+        .profileLanguage: "语言",
+        .profilePluginsPolicySection: "插件来源",
+        .profilePolicyLocalOnly: "仅本地清单",
+        .profileLocalOnlyNote: "GlassKit 只接受你手动导入的本地清单文件，不访问任何在线插件源。",
+        .profileDataSection: "数据",
+        .profileDataFiles: "本地数据文件",
+        .profileBackup: "备份与导出",
+        .profileBackupGenerate: "生成备份文件",
+        .profileBackupReady: "备份文件已生成，可通过系统分享保存。",
+        .profileBackupNote: "备份包含设置、美化方案、插件清单与操作历史，不包含证书私钥。",
+        .profileActivity: "操作历史",
+        .profileRiskRecords: "风险记录",
+        .profileAbout: "关于 GlassKit",
+        .profileDataFilesEmpty: "暂无本地数据文件",
+        .profileStoragePath: "存储位置",
+        .profileDeleteFileConfirmTitle: "删除数据文件？",
+        .profileDeleteFileConfirmMessage: "该文件删除后对应数据会清空，无法恢复。建议先导出备份。",
+        .profileActivityEmpty: "还没有操作记录",
+        .profileRiskEmpty: "还没有风险记录",
+        .profileAboutVersion: "版本",
+        .profileAboutBuild: "构建",
+        .profileAboutPrivacyTitle: "隐私",
+        .profileAboutPrivacyBody: "GlassKit 采用本地优先：证书私钥保存在系统 Keychain，IPA、配置与聊天数据不会在未经你确认的情况下上传。当前版本没有网络请求。",
+        .profileAboutStageTitle: "当前阶段",
+        .profileAboutStageBody: "第一阶段：原生界面、设计系统与本地数据层。客户端修改、IPA 诊断与插件市场尚未实现。",
+
+        .riskTitle: "风险说明",
+        .riskSubtitle: "每项风险都说明后果、可恢复性与备份方式",
+        .riskWhatItIs: "风险是什么",
+        .riskConsequences: "可能后果",
+        .riskRecoverable: "是否可恢复",
+        .riskRecoverableYes: "可恢复",
+        .riskRecoverableNo: "通常不可恢复",
+        .riskRecoverableNote: "恢复方式",
+        .riskBackup: "如何备份",
+        .riskRecommended: "推荐操作",
+        .riskLevelLow: "低风险",
+        .riskLevelMedium: "中风险",
+        .riskLevelHigh: "高风险",
+        .riskLibraryTitle: "风险库",
+        .riskLibrarySubtitle: "通用风险说明，不代表对你设备的检测结果",
+
+        .compatNotEvaluated: "未检测",
+        .compatCompatible: "兼容",
+        .compatWarning: "需注意",
+        .compatUnsupported: "不兼容",
+
+        .auditSchemeCreated: "创建了美化方案",
+        .auditSchemeUpdated: "更新了美化方案",
+        .auditSchemeDeleted: "删除了美化方案",
+        .auditSchemeDuplicated: "复制了美化方案",
+        .auditPluginImported: "导入了插件清单",
+        .auditPluginRemoved: "移除了插件记录",
+        .auditPluginRejected: "拒绝了无效插件清单",
+        .auditSettingsChanged: "修改了设置",
+        .auditBackupExported: "导出了备份",
+        .auditDataFileDeleted: "删除了数据文件",
+
+        .errorTitle: "操作失败",
+        .errorGeneric: "请稍后重试。",
+        .errorInvalidManifest: "插件清单缺少必填字段或格式不正确。",
+        .errorFileAccess: "无法访问该文件。",
+        .errorStorage: "本地存储不可用，数据不会被保存。",
+        .errorPersistence: "保存失败。"
+    ]
+
+    static let english: [L10nKey: String] = [
+        .appName: "GlassKit",
+
+        .tabHome: "Home",
+        .tabBeauty: "Beauty",
+        .tabSigning: "Signing",
+        .tabPlugins: "Plugins",
+        .tabProfile: "Profile",
+
+        .commonCancel: "Cancel",
+        .commonSave: "Save",
+        .commonDelete: "Delete",
+        .commonEdit: "Edit",
+        .commonDone: "Done",
+        .commonClose: "Close",
+        .commonAdd: "Add",
+        .commonConfirm: "Confirm",
+        .commonUnknown: "Unknown",
+        .commonNotAvailable: "Not accessible by iOS",
+        .commonNotDetected: "Not checked",
+        .commonNone: "None",
+        .commonYes: "Yes",
+        .commonNo: "No",
+        .commonViewAll: "View all",
+        .commonLearnMore: "Learn more",
+        .commonRequired: "Required",
+        .commonOptional: "Optional",
+        .commonError: "Error",
+        .commonRefresh: "Refresh",
+        .commonCopied: "Copied",
+
+        .stageTwo: "Phase 2",
+        .stageThree: "Phase 3",
+        .stageFour: "Phase 4",
+        .stageFive: "Phase 5",
+        .stageSix: "Phase 6",
+
+        .homeTitle: "Home",
+        .homeSubtitle: "A local overview of device, environment and risk",
+        .homeDeviceSection: "Device",
+        .homeDeviceModel: "Model",
+        .homeDeviceIdentifier: "Hardware identifier",
+        .homeDeviceSystem: "System version",
+        .homeDeviceEnvironment: "Runtime",
+        .homeDeviceSimulator: "Simulator",
+        .homeDevicePhysical: "Physical device",
+        .homeSocialSection: "Social apps",
+        .homeSocialInstalled: "Installed",
+        .homeSocialMissing: "Not installed",
+        .homeSocialVersionUnavailable: "Version unavailable",
+        .homeSocialNote: "Installation is detected through URL schemes. iOS does not let third-party apps read another app's version, so GlassKit never guesses it.",
+        .homeStatusSection: "Environment",
+        .homeStatusPlugins: "Imported plugins",
+        .homeStatusSchemes: "Beauty presets",
+        .homeStatusSigning: "Signing",
+        .homeStatusCompatibility: "Compatibility",
+        .homeStatusPluginsValue: "%ld",
+        .homeStatusSchemesValue: "%ld",
+        .homeRecordsSection: "Recent checks",
+        .homeRecordsEmptyTitle: "No checks yet",
+        .homeRecordsEmptyMessage: "IPA analysis and signing diagnostics arrive in Phase 3; every real check will then be stored locally.",
+        .homeRiskSection: "Risk notices",
+        .homeRiskFootnote: "These are general notes about risk, not a scan result for this device.",
+        .homeQuickSection: "Shortcuts",
+        .homeQuickBeauty: "Beauty center",
+        .homeQuickPlugins: "Plugin manager",
+        .homeQuickSigning: "Signing center",
+
+        .beautyTitle: "Beauty",
+        .beautySubtitle: "Local beauty presets for WeChat and QQ",
+        .beautyMySchemes: "My presets",
+        .beautyNewScheme: "New preset",
+        .beautySchemesEmptyTitle: "No presets yet",
+        .beautySchemesEmptyMessage: "Create a preset to preview it inside GlassKit. Presets stay on this device.",
+        .beautyPreviewBadge: "GlassKit preview",
+        .beautyPreviewCaption: "This is a preview inside GlassKit. It does not modify WeChat or QQ; affecting the client requires a supported compatibility plugin.",
+        .beautyEditorTitleNew: "New preset",
+        .beautyEditorTitleEdit: "Edit preset",
+        .beautyEditorName: "Name",
+        .beautyEditorNamePlaceholder: "e.g. Soft blue glass",
+        .beautyEditorFont: "Font",
+        .beautyEditorAccent: "Accent",
+        .beautyEditorBackground: "Background",
+        .beautyEditorRadius: "Corner radius",
+        .beautyEditorReset: "Restore defaults",
+        .beautyFontSystem: "System",
+        .beautyFontRounded: "Rounded",
+        .beautyFontSerif: "Serif",
+        .beautyFontMonospaced: "Monospaced",
+        .beautyAccentSky: "Sky",
+        .beautyAccentMint: "Mint",
+        .beautyAccentSand: "Sand",
+        .beautyAccentGraphite: "Graphite",
+        .beautyBackgroundPureWhite: "Pure white",
+        .beautyBackgroundPaper: "Paper",
+        .beautyBackgroundMist: "Mist",
+        .beautyDeleteConfirmTitle: "Delete preset?",
+        .beautyDeleteConfirmMessage: "The preset is removed from this device and cannot be restored.",
+        .beautyClientSection: "Client adaptation",
+        .beautyClientFootnote: "GlassKit cannot modify the WeChat or QQ client today. The items below describe what each adaptation would require; none of them is active.",
+        .beautyClientStatusNeedsPlugin: "Plugin required",
+        .beautyImportExportTitle: "Import & export",
+        .beautyImportExportNote: "JSON import and export for presets arrive in Phase 2.",
+        .beautySchemeChannel: "Client",
+        .beautySchemeUpdated: "Updated %@",
+        .beautyNameRequired: "Enter a name for the preset.",
+
+        .signingTitle: "Signing",
+        .signingSubtitle: "Signing modes and this build's environment",
+        .signingEnvironmentSection: "This build",
+        .signingEnvironmentProfile: "Provisioning profile",
+        .signingEnvironmentTeam: "Team identifier",
+        .signingEnvironmentExpiry: "Expires",
+        .signingEnvironmentDevices: "Provisioned devices",
+        .signingEnvironmentNote: "Read from the app's embedded.mobileprovision. Without an embedded profile the signing mode cannot be determined.",
+        .signingKindsSection: "Signing modes",
+        .signingKindsFootnote: "Free and paid development signing look identical in a provisioning profile, so GlassKit never labels them incorrectly.",
+        .signingDetectedKind: "Signing mode",
+        .signingCanInstall: "Installs on device",
+        .signingCanDistribute: "App Store distribution",
+        .signingDiagnosticsSection: "IPA & signing diagnostics",
+        .signingDiagnosticsNote: "Arrives in Phase 3: import an IPA and parse Info.plist, signature, certificates, entitlements and dynamic library dependencies on device. No results exist today.",
+        .signingPlannedChecks: "Planned checks",
+        .signingDiagnosticsPlanned: "IPA integrity · certificate validity · profile matching · App Groups · Keychain Groups · dynamic libraries",
+
+        .pluginsTitle: "Plugins",
+        .pluginsSubtitle: "Local manifests and compatibility",
+        .pluginsMySection: "Imported plugins",
+        .pluginsEmptyTitle: "No plugins imported",
+        .pluginsEmptyMessage: "Import a plugin manifest (JSON) and GlassKit records it and checks compatibility by rule. GlassKit never executes or injects plugin code.",
+        .pluginsImportButton: "Import manifest",
+        .pluginsImportHint: "Local JSON manifests only; source review and signature verification arrive in Phase 4.",
+        .pluginsManifestFormatTitle: "Manifest format",
+        .pluginsManifestFormatNote: "A manifest must declare plugin ID, name, version, author, source, supported system and client versions, dependencies, required entitlements and a risk level.",
+        .pluginsCompatibility: "Compatibility",
+        .pluginsDependencies: "Dependencies",
+        .pluginsMissingDependency: "Missing dependency: %@ (requires %@ or later)",
+        .pluginsEntitlements: "Required entitlements",
+        .pluginsAppGroups: "Required App Groups",
+        .pluginsRiskLevel: "Risk level",
+        .pluginsIntegrity: "Integrity",
+        .pluginsIntegrityUnverified: "Not verified (source verification arrives in Phase 4)",
+        .pluginsInstallNotes: "Install notes",
+        .pluginsUninstallNotes: "Uninstall notes",
+        .pluginsSource: "Source",
+        .pluginsAuthor: "Author",
+        .pluginsVersion: "Version",
+        .pluginsSupportedIOS: "Minimum iOS",
+        .pluginsWeChatVersions: "WeChat versions",
+        .pluginsQQVersions: "QQ versions",
+        .pluginsImportedAt: "Imported",
+        .pluginsDeleteConfirmTitle: "Remove plugin record?",
+        .pluginsDeleteConfirmMessage: "This only removes the local manifest record. WeChat and QQ are untouched.",
+        .pluginsRemove: "Remove record",
+        .pluginsPlannedNote: "Package management, conflict detection and update alerts arrive in Phase 4. GlassKit does not install or inject plugins today.",
+        .pluginsImportFailedTitle: "Manifest rejected",
+        .pluginsSourceFile: "Manifest file",
+        .pluginsCopyExample: "Copy example",
+        .pluginsPlannedTitle: "Package management and conflicts",
+
+        .profileTitle: "Profile",
+        .profileAppearance: "Appearance",
+        .profileLanguage: "Language",
+        .profilePluginsPolicySection: "Plugin sources",
+        .profilePolicyLocalOnly: "Local manifests only",
+        .profileLocalOnlyNote: "GlassKit only accepts manifest files you import manually and never contacts an online plugin source.",
+        .profileDataSection: "Data",
+        .profileDataFiles: "Local data files",
+        .profileBackup: "Backup & export",
+        .profileBackupGenerate: "Create backup file",
+        .profileBackupReady: "Backup created. Use the system share sheet to save it.",
+        .profileBackupNote: "A backup contains settings, beauty presets, plugin manifests and activity history. It never contains private keys.",
+        .profileActivity: "Activity",
+        .profileRiskRecords: "Risk records",
+        .profileAbout: "About GlassKit",
+        .profileDataFilesEmpty: "No local data files",
+        .profileStoragePath: "Storage",
+        .profileDeleteFileConfirmTitle: "Delete data file?",
+        .profileDeleteFileConfirmMessage: "Deleting this file clears the data it holds and cannot be undone. Export a backup first.",
+        .profileActivityEmpty: "No activity yet",
+        .profileRiskEmpty: "No risk records",
+        .profileAboutVersion: "Version",
+        .profileAboutBuild: "Build",
+        .profileAboutPrivacyTitle: "Privacy",
+        .profileAboutPrivacyBody: "GlassKit is local first: private keys stay in the system Keychain, and IPAs, presets and chat data are never uploaded without your confirmation. This version makes no network requests.",
+        .profileAboutStageTitle: "Current phase",
+        .profileAboutStageBody: "Phase 1: native UI, design system and local data layer. Client modification, IPA diagnostics and the plugin marketplace are not implemented yet.",
+
+        .riskTitle: "Risk",
+        .riskSubtitle: "Every item explains impact, recovery and backup",
+        .riskWhatItIs: "What it is",
+        .riskConsequences: "Possible impact",
+        .riskRecoverable: "Recoverable",
+        .riskRecoverableYes: "Recoverable",
+        .riskRecoverableNo: "Usually not recoverable",
+        .riskRecoverableNote: "How to recover",
+        .riskBackup: "How to back up",
+        .riskRecommended: "Recommended action",
+        .riskLevelLow: "Low risk",
+        .riskLevelMedium: "Medium risk",
+        .riskLevelHigh: "High risk",
+        .riskLibraryTitle: "Risk library",
+        .riskLibrarySubtitle: "General guidance, not a scan result for this device",
+
+        .compatNotEvaluated: "Not checked",
+        .compatCompatible: "Compatible",
+        .compatWarning: "Needs attention",
+        .compatUnsupported: "Incompatible",
+
+        .auditSchemeCreated: "Created preset",
+        .auditSchemeUpdated: "Updated preset",
+        .auditSchemeDeleted: "Deleted preset",
+        .auditSchemeDuplicated: "Duplicated preset",
+        .auditPluginImported: "Imported plugin manifest",
+        .auditPluginRemoved: "Removed plugin record",
+        .auditPluginRejected: "Rejected invalid manifest",
+        .auditSettingsChanged: "Changed settings",
+        .auditBackupExported: "Exported backup",
+        .auditDataFileDeleted: "Deleted data file",
+
+        .errorTitle: "Something went wrong",
+        .errorGeneric: "Please try again.",
+        .errorInvalidManifest: "The manifest is missing required fields or is malformed.",
+        .errorFileAccess: "The file could not be accessed.",
+        .errorStorage: "Local storage is unavailable; changes will not be saved.",
+        .errorPersistence: "Saving failed."
+    ]
+}
