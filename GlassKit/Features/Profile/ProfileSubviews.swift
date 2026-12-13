@@ -251,3 +251,33 @@ struct AboutView: View {
         container.bundle.infoDictionary?["CFBundleVersion"] as? String ?? "—"
     }
 }
+
+private struct AuditEventRow: View {
+    @Environment(AppSettings.self) private var settings
+    let event: AuditEvent
+
+    private var l10n: L10n { settings.l10n }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: GlassTheme.Spacing.xxs) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(l10n.t(event.kind.titleKey))
+                    .font(.subheadline)
+                Spacer(minLength: GlassTheme.Spacing.sm)
+                if let risk = event.riskLevel {
+                    StatusPill(
+                        text: risk.localizedTitle.value(for: settings.language),
+                        tone: risk.pillTone
+                    )
+                }
+            }
+            Text(event.subject)
+                .font(.caption)
+                .foregroundStyle(GlassTheme.Palette.textSecondary)
+            Text(event.date.formatted(date: .abbreviated, time: .shortened))
+                .font(.caption2)
+                .foregroundStyle(GlassTheme.Palette.textTertiary)
+        }
+        .padding(.vertical, 2)
+    }
+}
