@@ -81,12 +81,13 @@ struct BeautyView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: GlassTheme.Spacing.xl) {
+                    RiskNoticeBanner(text: l10n.t(.riskBanner))
                     channelPicker
+                    clientSection
+                    adaptationSection
                     schemesSection
                     previewSection
                     assetsSection
-                    clientSection
-                    adaptationSection
                     importExportSection
                 }
                 .padding(.horizontal, GlassTheme.Layout.contentPadding)
@@ -541,23 +542,7 @@ struct ClientAdaptationDetailView: View {
             }
 
             Section {
-                if let risk = RiskCatalog.item(id: area.relatedRiskID) {
-                    NavigationLink {
-                        RiskDetailView(item: risk)
-                    } label: {
-                        HStack {
-                            Text(risk.title.value(for: settings.language))
-                                .font(.subheadline)
-                            Spacer()
-                            StatusPill(
-                                text: risk.level.localizedTitle.value(for: settings.language),
-                                tone: risk.level.pillTone
-                            )
-                        }
-                    }
-                }
-            } header: {
-                Text(l10n.t(.riskTitle))
+                RiskNoticeBanner(text: l10n.t(.riskBanner))
             }
 
             Section {

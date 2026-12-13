@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 
 struct HomeView: View {
     @Environment(AppContainer.self) private var container
@@ -11,16 +11,15 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: GlassTheme.Spacing.xl) {
+                    RiskNoticeBanner(text: l10n.t(.riskBanner))
+
                     Text(l10n.t(.homeSubtitle))
                         .font(.footnote)
                         .foregroundStyle(GlassTheme.Palette.textSecondary)
 
                     deviceSection
-                    socialSection
                     statusSection
                     recordsSection
-                    riskSection
-                    quickSection
                 }
                 .padding(.horizontal, GlassTheme.Layout.contentPadding)
                 .padding(.top, GlassTheme.Spacing.xs)
@@ -47,12 +46,7 @@ struct HomeView: View {
                         DividerLine()
                         InfoRow(label: l10n.t(.homeDeviceIdentifier), value: device.machineIdentifier, monospaced: true)
                         DividerLine()
-                        InfoRow(label: l10n.t(.homeDeviceSystem), value: device.systemDescription)
-                        DividerLine()
-                        InfoRow(
-                            label: l10n.t(.homeDeviceEnvironment),
-                            value: device.isSimulator ? l10n.t(.homeDeviceSimulator) : l10n.t(.homeDevicePhysical)
-                        )
+                        InfoRow(label: l10n.t(.homeDeviceSystem), value: device.systemDescriptionWithBuild)
                     }
                 } else {
                     Text(l10n.t(.commonNotDetected))
@@ -61,48 +55,6 @@ struct HomeView: View {
                 }
             }
         }
-    }
-
-    private var socialSection: some View {
-        VStack(alignment: .leading, spacing: GlassTheme.Spacing.sm) {
-            SectionHeader(title: l10n.t(.homeSocialSection))
-            GlassCard {
-                VStack(spacing: GlassTheme.Spacing.sm) {
-                    socialRow(.wechat)
-                    DividerLine()
-                    socialRow(.qq)
-                    DividerLine()
-                    socialRow(.douyin)
-                }
-            }
-            Text(l10n.t(.homeSocialNote))
-                .font(.caption)
-                .foregroundStyle(GlassTheme.Palette.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private func socialRow(_ channel: SocialChannel) -> some View {
-        let presence = model.presence(for: channel)
-        let isInstalled = presence?.isInstalled == true
-
-        return HStack(alignment: .firstTextBaseline, spacing: GlassTheme.Spacing.sm) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(channel.displayName.value(for: settings.language))
-                    .font(.subheadline.weight(.medium))
-                if isInstalled {
-                    Text(l10n.t(.homeSocialVersionUnavailable))
-                        .font(.caption)
-                        .foregroundStyle(GlassTheme.Palette.textSecondary)
-                }
-            }
-            Spacer(minLength: GlassTheme.Spacing.sm)
-            StatusPill(
-                text: isInstalled ? l10n.t(.homeSocialInstalled) : l10n.t(.homeSocialMissing),
-                tone: isInstalled ? .success : .neutral
-            )
-        }
-        .accessibilityElement(children: .combine)
     }
 
     private var statusSection: some View {
@@ -193,85 +145,5 @@ struct HomeView: View {
         }
     }
 
-    private var riskSection: some View {
-        VStack(alignment: .leading, spacing: GlassTheme.Spacing.sm) {
-            SectionHeader(title: l10n.t(.homeRiskSection))
-            GlassCard {
-                VStack(spacing: GlassTheme.Spacing.sm) {
-                    ForEach(model.riskHighlights) { item in
-                        NavigationLink {
-                            RiskDetailView(item: item)
-                        } label: {
-                            HStack(alignment: .top, spacing: GlassTheme.Spacing.sm) {
-                                VStack(alignment: .leading, spacing: GlassTheme.Spacing.xxs) {
-                                    Text(item.title.value(for: settings.language))
-                                        .font(.subheadline.weight(.medium))
-                                        .foregroundStyle(GlassTheme.Palette.textPrimary)
-                                    Text(item.whatItIs.value(for: settings.language))
-                                        .font(.caption)
-                                        .foregroundStyle(GlassTheme.Palette.textSecondary)
-                                        .lineLimit(2)
-                                        .multilineTextAlignment(.leading)
-                                }
-                                Spacer(minLength: GlassTheme.Spacing.xs)
-                                StatusPill(
-                                    text: item.level.localizedTitle.value(for: settings.language),
-                                    tone: item.level.pillTone
-                                )
-                            }
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
 
-                        if item.id != model.riskHighlights.last?.id {
-                            DividerLine()
-                        }
-                    }
-
-                    DividerLine()
-
-                    NavigationLink {
-                        RiskLibraryView()
-                    } label: {
-                        HStack {
-                            Text(l10n.t(.commonViewAll))
-                                .font(.subheadline)
-                                .foregroundStyle(GlassTheme.Palette.accent)
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(GlassTheme.Palette.textTertiary)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            Text(l10n.t(.homeRiskFootnote))
-                .font(.caption)
-                .foregroundStyle(GlassTheme.Palette.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private var quickSection: some View {
-        VStack(alignment: .leading, spacing: GlassTheme.Spacing.sm) {
-            SectionHeader(title: l10n.t(.homeQuickSection))
-            GlassCard {
-                VStack(spacing: GlassTheme.Spacing.sm) {
-                    QuickLinkRow(symbolName: "paintbrush.pointed", title: l10n.t(.homeQuickBeauty)) {
-                        container.router.open(.beauty)
-                    }
-                    DividerLine()
-                    QuickLinkRow(symbolName: "puzzlepiece.extension", title: l10n.t(.homeQuickPlugins)) {
-                        container.router.open(.plugins)
-                    }
-                    DividerLine()
-                    QuickLinkRow(symbolName: "signature", title: l10n.t(.homeQuickSigning)) {
-                        container.router.open(.signing)
-                    }
-                }
-            }
-        }
-    }
 }

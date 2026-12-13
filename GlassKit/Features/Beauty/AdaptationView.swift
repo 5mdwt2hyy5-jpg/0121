@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 
 struct AdaptationView: View {
     @Environment(AppContainer.self) private var container
@@ -18,13 +18,14 @@ struct AdaptationView: View {
 
     var body: some View {
         List {
-            environmentSection
+            Section {
+                RiskNoticeBanner(text: l10n.t(.riskBanner))
+            }
             capabilitiesSection
             requirementsSection
             ipaSection
             exportSection
             verificationSection
-            riskSection
         }
         .scrollContentBackground(.hidden)
         .background(ScreenBackground())
@@ -55,58 +56,6 @@ struct AdaptationView: View {
     }
 
     // MARK: - Environment
-
-    @ViewBuilder
-    private var environmentSection: some View {
-        if let report {
-            Section {
-                InfoRow(label: l10n.t(.adaptationScheme), value: scheme.trimmedName.isEmpty ? scheme.channel.displayName.value(for: language) : scheme.trimmedName)
-                InfoRow(label: l10n.t(.homeDeviceModel), value: "\(report.environment.deviceModel) · iOS \(report.environment.systemVersion)")
-                InfoRow(
-                    label: l10n.t(.adaptationSigning),
-                    value: SigningProfileKind(rawValue: report.environment.signingKind)?.title.value(for: language) ?? report.environment.signingKind
-                )
-
-                HStack {
-                    Text(l10n.t(.adaptationInjection))
-                        .font(.subheadline)
-                    Spacer()
-                    StatusPill(
-                        text: report.environment.allowsInjection
-                            ? l10n.t(.adaptationInjectionPossible)
-                            : l10n.t(.adaptationInjectionBlocked),
-                        tone: report.environment.allowsInjection ? .warning : .success
-                    )
-                }
-
-                if !report.environment.jailbreakIndicators.isEmpty {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(l10n.t(.adaptationIndicators))
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(GlassTheme.Palette.textSecondary)
-                        Text(report.environment.jailbreakIndicators.joined(separator: "\n"))
-                            .font(.system(.caption2, design: .monospaced))
-                    }
-                }
-
-                if !report.environment.injectedLibraries.isEmpty {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("DYLD_INSERT_LIBRARIES")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(GlassTheme.Palette.textSecondary)
-                        Text(report.environment.injectedLibraries.joined(separator: "\n"))
-                            .font(.system(.caption2, design: .monospaced))
-                    }
-                }
-
-                Text(report.environment.note.value(for: language))
-                    .font(.footnote)
-                    .foregroundStyle(GlassTheme.Palette.textSecondary)
-            } header: {
-                Text(l10n.t(.adaptationEnvironment))
-            }
-        }
-    }
 
     // MARK: - Capabilities
 
@@ -297,32 +246,6 @@ struct AdaptationView: View {
     }
 
     // MARK: - Risks
-
-    private var riskSection: some View {
-        Section {
-            ForEach(riskItems) { risk in
-                NavigationLink {
-                    RiskDetailView(item: risk)
-                } label: {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(risk.title.value(for: language))
-                            .font(.subheadline)
-                        Spacer()
-                        StatusPill(
-                            text: risk.level.localizedTitle.value(for: language),
-                            tone: risk.level.pillTone
-                        )
-                    }
-                }
-            }
-        } header: {
-            Text(l10n.t(.riskTitle))
-        }
-    }
-
-    private var riskItems: [RiskItem] {
-        (report?.riskIDs ?? ["client-binary", "unknown-dylib"]).compactMap { RiskCatalog.item(id: $0) }
-    }
 
     // MARK: - Actions
 

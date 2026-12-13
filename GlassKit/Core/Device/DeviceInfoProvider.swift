@@ -14,6 +14,19 @@ struct DeviceProfile: Equatable {
     var systemDescription: String {
         "\(systemName) \(systemVersion)"
     }
+
+    /// Adds the OS build suffix, e.g. `iOS 26.1 (23B85)`. The build number comes
+    /// from `ProcessInfo.operatingSystemVersionString`, which iOS formats as
+    /// "Version 26.1 (Build 23B85)".
+    var systemDescriptionWithBuild: String {
+        let raw = ProcessInfo.processInfo.operatingSystemVersionString
+        guard let buildStart = raw.range(of: "Build ") else {
+            return systemDescription
+        }
+        let build = raw[buildStart.upperBound...].prefix { $0 != ")" }
+        guard !build.isEmpty else { return systemDescription }
+        return "\(systemName) \(systemVersion) (\(build))"
+    }
 }
 
 @MainActor

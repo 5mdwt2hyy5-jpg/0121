@@ -68,6 +68,9 @@ struct PluginsView: View {
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    RiskNoticeBanner(text: l10n.t(.riskBanner))
+                }
                 filterSection
                 pluginsSection
                 indexSection

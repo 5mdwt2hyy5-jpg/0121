@@ -17,6 +17,9 @@ struct SigningView: View {
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    RiskNoticeBanner(text: l10n.t(.riskBanner))
+                }
                 environmentSection
                 ipaSection
                 modesSection
@@ -221,21 +224,6 @@ struct SigningView: View {
                 Text(l10n.t(.signingDiagnosticsPlanned))
                     .font(.caption)
                     .foregroundStyle(GlassTheme.Palette.textSecondary)
-            }
-            if let risk = RiskCatalog.item(id: "third-party-ipa") {
-                NavigationLink {
-                    RiskDetailView(item: risk)
-                } label: {
-                    HStack {
-                        Text(risk.title.value(for: language))
-                            .font(.subheadline)
-                        Spacer()
-                        StatusPill(
-                            text: risk.level.localizedTitle.value(for: language),
-                            tone: risk.level.pillTone
-                        )
-                    }
-                }
             }
         } header: {
             Text(l10n.t(.signingDiagnosticsSection))

@@ -1,4 +1,4 @@
-import Foundation
+﻿import Foundation
 import Observation
 
 /// Dependency container. Everything is created once per launch and injected
@@ -38,6 +38,11 @@ final class AppContainer {
         self.bundle = bundle
 
         let settings = AppSettings(store: dataStore)
+        // The in-app language picker was removed in the second design pass;
+        // follow the system language instead of being stuck on an old choice.
+        if settings.language != .system {
+            settings.setLanguage(.system)
+        }
         let auditLog = AuditLogStore(store: dataStore)
         let beautyStore = BeautySchemeStore(store: dataStore)
         let pluginLibrary = PluginLibrary(store: dataStore, packageDirectory: AssetLibrary.defaultPackageDirectory())

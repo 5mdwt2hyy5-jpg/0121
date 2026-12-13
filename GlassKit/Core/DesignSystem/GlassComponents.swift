@@ -13,7 +13,15 @@ struct GlassCard<Content: View>: View {
         content
             .padding(GlassTheme.Layout.cardPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .glassSurface(cornerRadius: cornerRadius)
+            .background(
+                RoundedRectangle(cornerRadius: 26, style: .continuous)
+                    .fill(GlassTheme.Palette.card)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 26, style: .continuous)
+                    .strokeBorder(GlassTheme.Palette.stroke.opacity(0.5), lineWidth: 0.5)
+            )
+            .shadow(color: Color.black.opacity(0.03), radius: 8, x: 0, y: 3)
     }
 }
 
@@ -24,12 +32,12 @@ struct SectionHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title)
-                .font(.headline)
-                .foregroundStyle(GlassTheme.Palette.textPrimary)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(GlassTheme.Palette.textSecondary)
             if let subtitle {
                 Text(subtitle)
                     .font(.caption)
-                    .foregroundStyle(GlassTheme.Palette.textSecondary)
+                    .foregroundStyle(GlassTheme.Palette.textTertiary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -75,14 +83,15 @@ struct InfoRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: GlassTheme.Spacing.sm) {
             Text(label)
-                .font(.subheadline)
-                .foregroundStyle(GlassTheme.Palette.textSecondary)
+                .font(.body)
+                .foregroundStyle(GlassTheme.Palette.textPrimary)
             Spacer(minLength: GlassTheme.Spacing.sm)
             Text(value)
-                .font(monospaced ? .system(.subheadline, design: .monospaced) : .subheadline)
-                .foregroundStyle(GlassTheme.Palette.textPrimary)
+                .font(monospaced ? .system(.subheadline, design: .monospaced) : .body)
+                .foregroundStyle(GlassTheme.Palette.textSecondary)
                 .multilineTextAlignment(.trailing)
         }
+        .padding(.vertical, 8)
     }
 }
 
@@ -142,5 +151,23 @@ struct DividerLine: View {
         Rectangle()
             .fill(GlassTheme.Palette.stroke)
             .frame(height: 0.5)
+    }
+}
+
+/// The only risk communication in the new design: one line at the top of the
+/// screen. There is no dedicated risk page.
+struct RiskNoticeBanner: View {
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 6) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.caption)
+            Text(text)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .font(.footnote)
+        .foregroundStyle(GlassTheme.Palette.warning)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

@@ -120,6 +120,7 @@ enum L10nKey: String, CaseIterable {
     case riskRecoverableYes, riskRecoverableNo, riskRecoverableNote, riskBackup
     case riskRecommended, riskLevelLow, riskLevelMedium, riskLevelHigh
     case riskLibraryTitle, riskLibrarySubtitle
+    case riskBanner
 
     // Compatibility
     case compatNotEvaluated, compatCompatible, compatWarning, compatUnsupported
@@ -469,6 +470,7 @@ struct L10n {
         .riskLevelHigh: "高风险",
         .riskLibraryTitle: "风险库",
         .riskLibrarySubtitle: "通用风险说明，不代表对你设备的检测结果",
+        .riskBanner: "修改客户端可能导致封号、崩溃或数据丢失。GlassKit 只做分析与配置，不会自动修改或注入客户端。",
 
         .compatNotEvaluated: "未检测",
         .compatCompatible: "兼容",
@@ -819,6 +821,7 @@ struct L10n {
         .riskLevelHigh: "High risk",
         .riskLibraryTitle: "Risk library",
         .riskLibrarySubtitle: "General guidance, not a scan result for this device",
+        .riskBanner: "Modifying a client can cause account bans, crashes or data loss. GlassKit only analyses and configures; it never modifies or injects into a client automatically.",
 
         .compatNotEvaluated: "Not checked",
         .compatCompatible: "Compatible",

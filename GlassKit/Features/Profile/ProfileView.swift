@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 
 struct ProfileView: View {
     @Environment(AppContainer.self) private var container
@@ -10,8 +10,10 @@ struct ProfileView: View {
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    RiskNoticeBanner(text: l10n.t(.riskBanner))
+                }
                 appearanceSection
-                languageSection
                 policySection
                 dataSection
                 aboutSection
@@ -33,20 +35,6 @@ struct ProfileView: View {
             }
         } header: {
             Text(l10n.t(.profileAppearance))
-        }
-    }
-
-    private var languageSection: some View {
-        Section {
-            Picker(selection: languageBinding) {
-                ForEach(AppLanguage.allCases) { option in
-                    Text(option.localizedTitle.value(for: language)).tag(option)
-                }
-            } label: {
-                Text(l10n.t(.profileLanguage))
-            }
-        } header: {
-            Text(l10n.t(.profileLanguage))
         }
     }
 
@@ -78,11 +66,7 @@ struct ProfileView: View {
             } label: {
                 Label(l10n.t(.profileActivity), systemImage: "clock.arrow.circlepath")
             }
-            NavigationLink {
-                RiskRecordsView()
-            } label: {
-                Label(l10n.t(.profileRiskRecords), systemImage: "exclamationmark.shield")
-            }
+
         } header: {
             Text(l10n.t(.profileDataSection))
         }
@@ -115,13 +99,5 @@ struct ProfileView: View {
         )
     }
 
-    private var languageBinding: Binding<AppLanguage> {
-        Binding(
-            get: { settings.language },
-            set: { newValue in
-                settings.setLanguage(newValue)
-                container.auditLog.record(.settingsChanged, subject: l10n.t(.profileLanguage))
-            }
-        )
-    }
+
 }

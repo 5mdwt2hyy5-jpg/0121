@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 import UIKit
 
 /// Single source of truth for colours, spacing, radii and typography.
@@ -6,15 +6,13 @@ import UIKit
 enum GlassTheme {
     enum Palette {
         /// Pure white in light mode, system black in dark mode.
-        static let background = Color(uiColor: .systemBackground)
-        static let groupedBackground = Color(uiColor: .secondarySystemBackground)
+        static let background = Color(uiColor: .systemGroupedBackground)
+        static let groupedBackground = Color(uiColor: .secondarySystemGroupedBackground)
+        static let card = Color(uiColor: .secondarySystemGroupedBackground)
 
         /// Desaturated light blue. Deliberately not saturated and never purple.
-        static let accent = Color(uiColor: UIColor { traits in
-            traits.userInterfaceStyle == .dark
-                ? UIColor(red: 0.55, green: 0.75, blue: 0.94, alpha: 1.0)
-                : UIColor(red: 0.36, green: 0.60, blue: 0.85, alpha: 1.0)
-        })
+        /// Matches the reference design: iOS system green for actions and toggles.
+        static let accent = Color(uiColor: .systemGreen)
 
         static let accentSoft = accent.opacity(0.12)
         static let glassTint = accent.opacity(0.10)
@@ -64,19 +62,8 @@ enum GlassTheme {
 /// both colour schemes.
 struct ScreenBackground: View {
     var body: some View {
-        ZStack {
-            GlassTheme.Palette.background
-            LinearGradient(
-                colors: [
-                    GlassTheme.Palette.accent.opacity(0.10),
-                    GlassTheme.Palette.accent.opacity(0.02),
-                    Color.clear
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        }
-        .ignoresSafeArea()
+        GlassTheme.Palette.background
+            .ignoresSafeArea()
     }
 }
 
