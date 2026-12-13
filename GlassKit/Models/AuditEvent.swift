@@ -14,6 +14,7 @@ enum AuditEventKind: String, Codable, CaseIterable, Hashable {
     case schemeImported
     case assetImported
     case assetDeleted
+    case ipaAnalyzed
 
     var titleKey: L10nKey {
         switch self {
@@ -30,6 +31,7 @@ enum AuditEventKind: String, Codable, CaseIterable, Hashable {
         case .schemeImported: .auditSchemeImported
         case .assetImported: .auditAssetImported
         case .assetDeleted: .auditAssetDeleted
+        case .ipaAnalyzed: .auditIPAAnalyzed
         }
     }
 
@@ -40,6 +42,7 @@ enum AuditEventKind: String, Codable, CaseIterable, Hashable {
         case .pluginRejected: .medium
         case .pluginRemoved: .low
         case .dataFileDeleted: .medium
+        case .ipaAnalyzed: .medium
         case .schemeCreated, .schemeUpdated, .schemeDeleted, .schemeDuplicated,
              .settingsChanged, .backupExported, .schemeImported, .assetImported,
              .assetDeleted:

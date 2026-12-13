@@ -60,6 +60,13 @@ enum L10nKey: String, CaseIterable {
     case signingDetectedKind, signingCanInstall, signingCanDistribute
     case signingDiagnosticsSection, signingDiagnosticsNote, signingPlannedChecks
     case signingDiagnosticsPlanned
+    case signingIPASection, signingImportIPA, signingImportRiskNote
+    case signingNoAnalyses, signingNoAnalysesMessage, signingDeleteAnalysis
+    case signingDeleteAnalysisMessage, signingAnalysisSummary, signingFile, signingSize
+    case signingSHA256, signingChecks, signingDylibs, signingFrameworks, signingProfile
+    case signingCertificates, signingMissing, signingReason, signingSolution, signingRisk
+    case signingRetainedFile, signingRetainedYes, signingRetainedNo
+    case signingAnalysisFailedTitle, signingAnalysisBusy, signingStatusTitle
 
     // Plugins
     case pluginsTitle, pluginsSubtitle
@@ -101,10 +108,12 @@ enum L10nKey: String, CaseIterable {
     case auditPluginImported, auditPluginRemoved, auditPluginRejected
     case auditSettingsChanged, auditBackupExported, auditDataFileDeleted
     case auditSchemeImported, auditAssetImported, auditAssetDeleted
+    case auditIPAAnalyzed
 
     // Errors
     case errorTitle, errorGeneric, errorInvalidManifest, errorFileAccess
     case errorStorage, errorPersistence, errorInvalidScheme, errorInvalidAsset
+    case errorInvalidIPA
 }
 
 struct L10n {
@@ -182,7 +191,7 @@ struct L10n {
         .homeStatusSchemesValue: "%ld 个",
         .homeRecordsSection: "最近检测记录",
         .homeRecordsEmptyTitle: "还没有检测记录",
-        .homeRecordsEmptyMessage: "IPA 解析与签名诊断将在第三阶段开放；届时每次真实检测都会写入本地历史。",
+        .homeRecordsEmptyMessage: "导入 IPA 后的解析结果会保存在本机，不会上传。",
         .homeRiskSection: "风险提示",
         .homeRiskFootnote: "以上为通用风险说明，不是对你设备的检测结果。",
         .homeQuickSection: "快捷入口",
@@ -267,9 +276,35 @@ struct L10n {
         .signingCanInstall: "可安装到真机",
         .signingCanDistribute: "可上架 App Store",
         .signingDiagnosticsSection: "IPA 与签名诊断",
-        .signingDiagnosticsNote: "第三阶段开放：导入 IPA 后在本机解析 Info.plist、签名、证书、Entitlements 与动态库依赖。当前没有任何检测结果。",
-        .signingPlannedChecks: "计划支持的检测项",
+        .signingDiagnosticsNote: "导入 IPA 后在本机解析 Info.plist、签名、证书、Entitlements 与动态库依赖。原始文件保留在沙盒内，可随时删除。",
+        .signingPlannedChecks: "实际检测项",
         .signingDiagnosticsPlanned: "IPA 完整性 · 证书有效期 · 描述文件匹配 · App Groups · Keychain Groups · 动态库依赖",
+        .signingIPASection: "IPA 分析",
+        .signingImportIPA: "导入 IPA",
+        .signingImportRiskNote: "导入第三方 IPA 属中风险：文件可能被篡改或捆绑未知动态库。分析只读，不会安装、修改或上传文件。",
+        .signingNoAnalyses: "还没有分析记录",
+        .signingNoAnalysesMessage: "导入一个 IPA（.ipa 或 .zip）后，这里会显示逐项检测结果。",
+        .signingDeleteAnalysis: "删除分析记录",
+        .signingDeleteAnalysisMessage: "将同时删除沙盒内保留的原始 IPA 副本，无法恢复。",
+        .signingAnalysisSummary: "分析摘要",
+        .signingFile: "文件",
+        .signingSize: "大小",
+        .signingSHA256: "SHA-256",
+        .signingChecks: "检测项目",
+        .signingDylibs: "动态库",
+        .signingFrameworks: "Frameworks",
+        .signingProfile: "描述文件",
+        .signingCertificates: "证书",
+        .signingMissing: "缺失内容",
+        .signingReason: "原因",
+        .signingSolution: "解决方式",
+        .signingRisk: "风险",
+        .signingRetainedFile: "原始文件副本",
+        .signingRetainedYes: "已保留在沙盒",
+        .signingRetainedNo: "已清理",
+        .signingAnalysisFailedTitle: "IPA 无法分析",
+        .signingAnalysisBusy: "正在解析…",
+        .signingStatusTitle: "检测结果",
 
         .pluginsTitle: "插件中心",
         .pluginsSubtitle: "本地插件清单与兼容性",
@@ -368,6 +403,7 @@ struct L10n {
         .auditSchemeImported: "导入了美化方案",
         .auditAssetImported: "导入了素材",
         .auditAssetDeleted: "删除了素材",
+        .auditIPAAnalyzed: "分析了 IPA",
 
         .errorTitle: "操作失败",
         .errorGeneric: "请稍后重试。",
@@ -376,7 +412,8 @@ struct L10n {
         .errorStorage: "本地存储不可用，数据不会被保存。",
         .errorPersistence: "保存失败。",
         .errorInvalidScheme: "方案文件缺少字段或版本不受支持。",
-        .errorInvalidAsset: "这张图片无法读取。"
+        .errorInvalidAsset: "这张图片无法读取。",
+        .errorInvalidIPA: "不是有效的 IPA / ZIP 文件。"
     ]
 
     static let english: [L10nKey: String] = [
@@ -439,7 +476,7 @@ struct L10n {
         .homeStatusSchemesValue: "%ld",
         .homeRecordsSection: "Recent checks",
         .homeRecordsEmptyTitle: "No checks yet",
-        .homeRecordsEmptyMessage: "IPA analysis and signing diagnostics arrive in Phase 3; every real check will then be stored locally.",
+        .homeRecordsEmptyMessage: "Import an IPA and its analysis stays on this device; nothing is uploaded.",
         .homeRiskSection: "Risk notices",
         .homeRiskFootnote: "These are general notes about risk, not a scan result for this device.",
         .homeQuickSection: "Shortcuts",
@@ -524,9 +561,35 @@ struct L10n {
         .signingCanInstall: "Installs on device",
         .signingCanDistribute: "App Store distribution",
         .signingDiagnosticsSection: "IPA & signing diagnostics",
-        .signingDiagnosticsNote: "Arrives in Phase 3: import an IPA and parse Info.plist, signature, certificates, entitlements and dynamic library dependencies on device. No results exist today.",
-        .signingPlannedChecks: "Planned checks",
+        .signingDiagnosticsNote: "Import an IPA and GlassKit parses Info.plist, signature, certificates, entitlements and dynamic libraries on device. The original file stays in the sandbox until you delete it.",
+        .signingPlannedChecks: "Checks performed",
         .signingDiagnosticsPlanned: "IPA integrity · certificate validity · profile matching · App Groups · Keychain Groups · dynamic libraries",
+        .signingIPASection: "IPA analysis",
+        .signingImportIPA: "Import IPA",
+        .signingImportRiskNote: "Importing a third-party IPA is medium risk: the file may be tampered with or carry unknown libraries. Analysis is read-only; nothing is installed, modified or uploaded.",
+        .signingNoAnalyses: "No analyses yet",
+        .signingNoAnalysesMessage: "Import an IPA (.ipa or .zip) and the itemised results appear here.",
+        .signingDeleteAnalysis: "Delete analysis",
+        .signingDeleteAnalysisMessage: "This also removes the retained IPA copy from the sandbox and cannot be undone.",
+        .signingAnalysisSummary: "Summary",
+        .signingFile: "File",
+        .signingSize: "Size",
+        .signingSHA256: "SHA-256",
+        .signingChecks: "Checks",
+        .signingDylibs: "Dynamic libraries",
+        .signingFrameworks: "Frameworks",
+        .signingProfile: "Provisioning profile",
+        .signingCertificates: "Certificates",
+        .signingMissing: "Missing",
+        .signingReason: "Reason",
+        .signingSolution: "Fix",
+        .signingRisk: "Risk",
+        .signingRetainedFile: "Original copy",
+        .signingRetainedYes: "Retained in sandbox",
+        .signingRetainedNo: "Cleaned up",
+        .signingAnalysisFailedTitle: "IPA could not be analysed",
+        .signingAnalysisBusy: "Analysing…",
+        .signingStatusTitle: "Result",
 
         .pluginsTitle: "Plugins",
         .pluginsSubtitle: "Local manifests and compatibility",
@@ -625,6 +688,7 @@ struct L10n {
         .auditSchemeImported: "Imported beauty presets",
         .auditAssetImported: "Imported asset",
         .auditAssetDeleted: "Deleted asset",
+        .auditIPAAnalyzed: "Analysed IPA",
 
         .errorTitle: "Something went wrong",
         .errorGeneric: "Please try again.",
@@ -633,6 +697,7 @@ struct L10n {
         .errorStorage: "Local storage is unavailable; changes will not be saved.",
         .errorPersistence: "Saving failed.",
         .errorInvalidScheme: "The preset file is missing fields or uses an unsupported version.",
-        .errorInvalidAsset: "This image could not be read."
+        .errorInvalidAsset: "This image could not be read.",
+        .errorInvalidIPA: "This is not a valid IPA / ZIP file."
     ]
 }

@@ -1,6 +1,6 @@
 import Foundation
 
-enum RiskLevel: String, Codable, CaseIterable, Identifiable, Hashable {
+enum RiskLevel: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case low
     case medium
     case high

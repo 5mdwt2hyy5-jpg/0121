@@ -149,11 +149,44 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: GlassTheme.Spacing.sm) {
             SectionHeader(title: l10n.t(.homeRecordsSection))
             GlassCard {
-                EmptyStateView(
-                    systemImage: "clock",
-                    title: l10n.t(.homeRecordsEmptyTitle),
-                    message: l10n.t(.homeRecordsEmptyMessage)
-                )
+                if model.recentAnalyses.isEmpty {
+                    EmptyStateView(
+                        systemImage: "doc.text.magnifyingglass",
+                        title: l10n.t(.homeRecordsEmptyTitle),
+                        message: l10n.t(.homeRecordsEmptyMessage)
+                    )
+                } else {
+                    VStack(spacing: GlassTheme.Spacing.sm) {
+                        ForEach(model.recentAnalyses) { analysis in
+                            NavigationLink {
+                                IPAAnalysisDetailView(analysis: analysis)
+                            } label: {
+                                HStack(alignment: .firstTextBaseline, spacing: GlassTheme.Spacing.sm) {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(analysis.fileName)
+                                            .font(.subheadline)
+                                            .lineLimit(1)
+                                            .foregroundStyle(GlassTheme.Palette.textPrimary)
+                                        Text(analysis.analyzedAt.formatted(date: .abbreviated, time: .shortened))
+                                            .font(.caption)
+                                            .foregroundStyle(GlassTheme.Palette.textSecondary)
+                                    }
+                                    Spacer(minLength: GlassTheme.Spacing.sm)
+                                    StatusPill(
+                                        text: analysis.status.localizedTitle.value(for: settings.language),
+                                        tone: analysis.status.pillTone
+                                    )
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+
+                            if analysis.id != model.recentAnalyses.last?.id {
+                                DividerLine()
+                            }
+                        }
+                    }
+                }
             }
         }
     }

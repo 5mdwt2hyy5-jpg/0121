@@ -27,7 +27,7 @@ enum AppLanguage: String, Codable, CaseIterable, Identifiable {
 /// A piece of user facing text with both supported languages.
 /// Used for engine data (risk catalogue, signing modes, plugin notes) where the
 /// content is data rather than a UI label.
-struct LocalizedText: Codable, Hashable {
+struct LocalizedText: Codable, Hashable, Sendable {
     let zhHans: String
     let en: String
 

@@ -8,6 +8,7 @@ enum StorageKey: String, CaseIterable, Identifiable {
     case plugins = "plugins"
     case auditEvents = "audit-events"
     case beautyAssets = "beauty-assets"
+    case ipaAnalyses = "ipa-analyses"
 
     var id: String { rawValue }
     var fileName: String { "\(rawValue).json" }
@@ -19,6 +20,7 @@ enum StorageKey: String, CaseIterable, Identifiable {
         case .plugins: LocalizedText(zhHans: "插件清单", en: "Plugin manifests")
         case .auditEvents: LocalizedText(zhHans: "操作历史", en: "Activity history")
         case .beautyAssets: LocalizedText(zhHans: "素材索引", en: "Asset index")
+        case .ipaAnalyses: LocalizedText(zhHans: "IPA 分析记录", en: "IPA analyses")
         }
     }
 }

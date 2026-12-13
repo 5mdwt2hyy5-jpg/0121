@@ -35,6 +35,17 @@ extension SigningProfileKind {
     }
 }
 
+extension CheckStatus {
+    var pillTone: StatusPill.Tone {
+        switch self {
+        case .passed: .success
+        case .info: .info
+        case .warning: .warning
+        case .failed: .danger
+        }
+    }
+}
+
 extension BeautyAccent {
     var color: Color {
         Color(red: rgb.red, green: rgb.green, blue: rgb.blue)

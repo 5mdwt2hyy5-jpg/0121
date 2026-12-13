@@ -1,10 +1,15 @@
 import SwiftUI
+import UIKit
+import UniformTypeIdentifiers
 
 struct SigningView: View {
     @Environment(AppContainer.self) private var container
     @Environment(AppSettings.self) private var settings
 
     @State private var summary: SigningEnvironmentSummary = .unsigned
+    @State private var showImporter = false
+    @State private var isAnalyzing = false
+    @State private var importError: String?
 
     private var l10n: L10n { settings.l10n }
     private var language: AppLanguage { settings.language }
@@ -13,6 +18,7 @@ struct SigningView: View {
         NavigationStack {
             List {
                 environmentSection
+                ipaSection
                 modesSection
                 diagnosticsSection
             }
@@ -20,6 +26,123 @@ struct SigningView: View {
             .background(ScreenBackground())
             .navigationTitle(l10n.t(.signingTitle))
             .onAppear { summary = container.signingInspector.inspect() }
+            .fileImporter(
+                isPresented: $showImporter,
+                allowedContentTypes: [.data],
+                allowsMultipleSelection: false
+            ) { result in
+                switch result {
+                case .success(let urls):
+                    guard let url = urls.first else { return }
+                    analyze(url)
+                case .failure(let error):
+                    importError = error.localizedDescription
+                }
+            }
+            .alert(
+                l10n.t(.signingAnalysisFailedTitle),
+                isPresented: Binding(
+                    get: { importError != nil },
+                    set: { if !$0 { importError = nil } }
+                )
+            ) {
+                Button(l10n.t(.commonDone), role: .cancel) {
+                    importError = nil
+                }
+            } message: {
+                Text(importError ?? l10n.t(.errorInvalidIPA))
+            }
+        }
+    }
+
+    private var ipaSection: some View {
+        Section {
+            Button {
+                showImporter = true
+            } label: {
+                HStack {
+                    Label(l10n.t(.signingImportIPA), systemImage: "doc.badge.plus")
+                    Spacer()
+                    if isAnalyzing {
+                        ProgressView()
+                    }
+                }
+            }
+            .disabled(isAnalyzing)
+
+            if container.analysisStore.analyses.isEmpty {
+                EmptyStateView(
+                    systemImage: "doc.text.magnifyingglass",
+                    title: l10n.t(.signingNoAnalyses),
+                    message: l10n.t(.signingNoAnalysesMessage)
+                )
+            } else {
+                ForEach(container.analysisStore.analyses) { analysis in
+                    NavigationLink {
+                        IPAAnalysisDetailView(analysis: analysis)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(alignment: .firstTextBaseline, spacing: GlassTheme.Spacing.sm) {
+                                Text(analysis.fileName)
+                                    .font(.subheadline)
+                                    .lineLimit(1)
+                                Spacer(minLength: 0)
+                                StatusPill(
+                                    text: analysis.status.localizedTitle.value(for: language),
+                                    tone: analysis.status.pillTone
+                                )
+                            }
+                            Text(summaryLine(for: analysis))
+                                .font(.caption)
+                                .foregroundStyle(GlassTheme.Palette.textSecondary)
+                                .lineLimit(1)
+                        }
+                        .padding(.vertical, 2)
+                    }
+                }
+            }
+        } header: {
+            Text(l10n.t(.signingIPASection))
+        } footer: {
+            Text(l10n.t(.signingImportRiskNote))
+        }
+    }
+
+    private func summaryLine(for analysis: IPAAnalysis) -> String {
+        var parts: [String] = []
+        if let bundle = analysis.bundleIdentifier { parts.append(bundle) }
+        parts.append(analysis.analyzedAt.formatted(date: .abbreviated, time: .shortened))
+        parts.append("\(analysis.failedCount)/\(analysis.checks.count)")
+        return parts.joined(separator: " · ")
+    }
+
+    private func analyze(_ url: URL) {
+        guard !isAnalyzing else { return }
+        isAnalyzing = true
+
+        Task {
+            defer { isAnalyzing = false }
+            let previous = container.analysisStore.analyses
+            do {
+                let report = try await container.ipaAnalysisService.analyze(
+                    fileURL: url,
+                    systemVersion: UIDevice.current.systemVersion
+                )
+                container.analysisStore.add(report)
+                container.auditLog.record(.ipaAnalyzed, subject: report.fileName)
+
+                let kept = Set(container.analysisStore.analyses.map(\.id))
+                for old in previous where !kept.contains(old.id) {
+                    container.ipaAnalysisService.removeStoredFile(for: old)
+                }
+                importError = nil
+            } catch is IPAInspectionError {
+                importError = l10n.t(.errorInvalidIPA)
+            } catch let error as AppError {
+                importError = error.localizedDescription
+            } catch {
+                importError = l10n.t(.errorInvalidIPA)
+            }
         }
     }
 
@@ -89,11 +212,8 @@ struct SigningView: View {
 
     private var diagnosticsSection: some View {
         Section {
-            PlannedFeatureNote(
-                title: l10n.t(.signingDiagnosticsSection),
-                detail: l10n.t(.signingDiagnosticsNote),
-                stage: l10n.t(.stageThree)
-            )
+            Text(l10n.t(.signingDiagnosticsNote))
+                .font(.footnote)
             VStack(alignment: .leading, spacing: GlassTheme.Spacing.xxs) {
                 Text(l10n.t(.signingPlannedChecks))
                     .font(.caption.weight(.semibold))
@@ -101,6 +221,21 @@ struct SigningView: View {
                 Text(l10n.t(.signingDiagnosticsPlanned))
                     .font(.caption)
                     .foregroundStyle(GlassTheme.Palette.textSecondary)
+            }
+            if let risk = RiskCatalog.item(id: "third-party-ipa") {
+                NavigationLink {
+                    RiskDetailView(item: risk)
+                } label: {
+                    HStack {
+                        Text(risk.title.value(for: language))
+                            .font(.subheadline)
+                        Spacer()
+                        StatusPill(
+                            text: risk.level.localizedTitle.value(for: language),
+                            tone: risk.level.pillTone
+                        )
+                    }
+                }
             }
         } header: {
             Text(l10n.t(.signingDiagnosticsSection))

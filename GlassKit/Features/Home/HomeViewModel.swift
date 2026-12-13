@@ -10,6 +10,7 @@ final class HomeViewModel {
     private let pluginLibrary: PluginLibrary
     private let beautyStore: BeautySchemeStore
     private let compatibilityEngine: CompatibilityEngine
+    private let analysisStore: AnalysisStore
 
     private(set) var device: DeviceProfile?
     private(set) var presence: [SocialChannel: SocialAppPresence] = [:]
@@ -23,7 +24,8 @@ final class HomeViewModel {
         signingInspector: SigningEnvironmentInspector,
         pluginLibrary: PluginLibrary,
         beautyStore: BeautySchemeStore,
-        compatibilityEngine: CompatibilityEngine
+        compatibilityEngine: CompatibilityEngine,
+        analysisStore: AnalysisStore
     ) {
         self.deviceInfoProvider = deviceInfoProvider
         self.installedAppDetector = installedAppDetector
@@ -31,10 +33,12 @@ final class HomeViewModel {
         self.pluginLibrary = pluginLibrary
         self.beautyStore = beautyStore
         self.compatibilityEngine = compatibilityEngine
+        self.analysisStore = analysisStore
     }
 
     var pluginCount: Int { pluginLibrary.records.count }
     var schemeCount: Int { beautyStore.schemes.count }
+    var recentAnalyses: [IPAAnalysis] { analysisStore.analyses }
 
     var riskHighlights: [RiskItem] { RiskCatalog.highlights }
 

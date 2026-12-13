@@ -15,6 +15,8 @@ final class AppContainer {
     let pluginLibrary: PluginLibrary
     let assetLibrary: AssetLibrary
     let schemeDocumentService: BeautySchemeDocumentService
+    let analysisStore: AnalysisStore
+    let ipaAnalysisService: IPAAnalysisService
     let router: AppRouter
 
     let deviceInfoProvider: DeviceInfoProvider
@@ -39,6 +41,10 @@ final class AppContainer {
             ?? FileManager.default.temporaryDirectory.appendingPathComponent("GlassKitAssets", isDirectory: true)
         let assetLibrary = AssetLibrary(store: dataStore, directory: assetDirectory)
         let schemeDocumentService = BeautySchemeDocumentService()
+        let analysisStore = AnalysisStore(store: dataStore)
+        let ipaDirectory = (try? IPAAnalysisService.defaultDirectory())
+            ?? FileManager.default.temporaryDirectory.appendingPathComponent("GlassKitIPAs", isDirectory: true)
+        let ipaAnalysisService = IPAAnalysisService(directory: ipaDirectory)
         let router = AppRouter()
         let deviceInfoProvider = DeviceInfoProvider()
         let installedAppDetector = InstalledAppDetector()
@@ -51,6 +57,8 @@ final class AppContainer {
         self.pluginLibrary = pluginLibrary
         self.assetLibrary = assetLibrary
         self.schemeDocumentService = schemeDocumentService
+        self.analysisStore = analysisStore
+        self.ipaAnalysisService = ipaAnalysisService
         self.router = router
         self.deviceInfoProvider = deviceInfoProvider
         self.installedAppDetector = installedAppDetector
@@ -63,7 +71,8 @@ final class AppContainer {
             signingInspector: signingInspector,
             pluginLibrary: pluginLibrary,
             beautyStore: beautyStore,
-            compatibilityEngine: compatibilityEngine
+            compatibilityEngine: compatibilityEngine,
+            analysisStore: analysisStore
         )
         self.beautyModel = BeautyViewModel(store: beautyStore, auditLog: auditLog)
         self.pluginsModel = PluginsViewModel(
@@ -99,6 +108,7 @@ final class AppContainer {
         beautyStore.reload()
         pluginLibrary.reload()
         assetLibrary.reload()
+        analysisStore.reload()
         auditLog.reload()
         homeModel.refresh()
     }
