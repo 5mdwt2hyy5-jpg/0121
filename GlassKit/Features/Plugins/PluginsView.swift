@@ -181,7 +181,8 @@ struct PluginsView: View {
         switch model.importError {
         case .invalidPluginManifest?:
             l10n.t(.errorInvalidManifest)
-        case .fileAccessDenied?, .storageUnavailable?, .encodingFailed?, .decodingFailed?, .unsupportedOperation?:
+        case .fileAccessDenied?, .storageUnavailable?, .encodingFailed?, .decodingFailed?,
+             .unsupportedOperation?, .invalidSchemeDocument?, .invalidAsset?:
             l10n.t(.errorFileAccess)
         case nil:
             l10n.t(.errorGeneric)
