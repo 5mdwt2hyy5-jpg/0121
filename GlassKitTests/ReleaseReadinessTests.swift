@@ -1,4 +1,4 @@
-import XCTest
+﻿import XCTest
 @testable import GlassKit
 
 final class PrivacyManifestTests: XCTestCase {
@@ -25,6 +25,6 @@ final class PrivacyManifestTests: XCTestCase {
 
     func testVersionIsSetToReleaseValue() {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
-        XCTAssertEqual(version, "1.0.0")
+        XCTAssertEqual(version, "1.0.1")
     }
 }
