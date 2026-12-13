@@ -1,4 +1,4 @@
-﻿name: iOS Build
+name: iOS Build
 
 on:
   push:
@@ -17,13 +17,18 @@ jobs:
     runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
-
       - name: Install XcodeGen
         run: |
           if ! command -v xcodegen >/dev/null 2>&1; then
-            brew install xcodegen
+            curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
+            unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"
+            BIN=$(find "$RUNNER_TEMP/xcodegen" -name xcodegen -type f | head -1)
+            chmod +x "$BIN"
+            echo "$(dirname "$BIN")" >> "$GITHUB_PATH"
+            "$BIN" --version
+          else
+            xcodegen --version
           fi
-          xcodegen --version
 
       - name: Show toolchain
         run: |
@@ -71,13 +76,18 @@ jobs:
     runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
-
       - name: Install XcodeGen
         run: |
           if ! command -v xcodegen >/dev/null 2>&1; then
-            brew install xcodegen
+            curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
+            unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"
+            BIN=$(find "$RUNNER_TEMP/xcodegen" -name xcodegen -type f | head -1)
+            chmod +x "$BIN"
+            echo "$(dirname "$BIN")" >> "$GITHUB_PATH"
+            "$BIN" --version
+          else
+            xcodegen --version
           fi
-          xcodegen --version
 
       - name: Generate Xcode project
         run: xcodegen generate
