@@ -9,8 +9,8 @@ struct SemanticVersion: Hashable, Codable, Comparable, CustomStringConvertible {
         guard !trimmed.isEmpty else { return nil }
 
         var values: [Int] = []
-        for part in trimmed.split(separator: ".") {
-            guard let value = Int(part), value >= 0 else { return nil }
+        for part in trimmed.split(separator: ".", omittingEmptySubsequences: false) {
+            guard !part.isEmpty, let value = Int(part), value >= 0 else { return nil }
             values.append(value)
         }
         guard !values.isEmpty else { return nil }
