@@ -1,4 +1,4 @@
-# 构建与安装（Windows + 爱思助手）
+﻿# 构建与安装（Windows + 爱思助手）
 
 > 目标：改代码 → GitHub Actions 自动编译与校验 → 下载标准未签名 IPA → 爱思用你自己的免费 Apple ID 签名安装。
 
