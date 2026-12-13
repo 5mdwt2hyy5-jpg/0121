@@ -69,18 +69,20 @@ GlassKit/
 
 ## 三、构建
 
-### 方式 A：Codemagic（推荐，符合你只有 Windows 的情况）
+### 方式 A：GitHub Actions（推荐，不需要注册第二个平台）
 
-1. 把本目录推到 GitHub 仓库。
-2. Codemagic → Add application → 选择该仓库 → 使用仓库内的 `codemagic.yaml`。
-3. 两个工作流：
-   - `GlassKit · 单元测试`：安装 XcodeGen → 生成工程 → 在首个可用 iPhone 模拟器跑测试，产出 `.xcresult`。
-   - `GlassKit · 未签名 IPA（Sideloadly 用）`：`CODE_SIGNING_ALLOWED=NO` 编译 iphoneos Release → 打包 `GlassKit-unsigned.ipa` 作为 artifact。
-4. 下载 IPA → Windows 上用 Sideloadly（需 iTunes / Apple 设备驱动）→ 用你的免费 Apple ID 签名安装。
+仓库里已有 `.github/workflows/ios.yml`，推到 GitHub 后自动运行两个 job：
 
-免费 Apple ID 的限制（与签名中心的说明一致）：描述文件 7 天过期、同时最多 3 个自签应用、每周约 10 个 App ID、不支持 Push/CloudKit/App Groups 等能力、iOS 16+ 需在设置里开启开发者模式。
+- `Unit tests (simulator)`：安装 XcodeGen → 生成工程 → 在可用的 iPhone 模拟器跑测试，上传 `.xcresult`。
+- `Unsigned IPA (Sideloadly)`：`CODE_SIGNING_ALLOWED=NO` 编译 iphoneos Release → 打包 `GlassKit-unsigned.ipa` 并作为 artifact 上传。
 
-### 方式 B：本地 macOS
+在 Actions 页面打开对应 run，页面底部 Artifacts 下载 `GlassKit-unsigned-ipa`，然后回到 Windows 用 Sideloadly 签名安装。私有仓库的 macOS 分钟数按 10 倍折算（免费额度约 2000 分钟/月 → 约 200 分钟 macOS）。
+
+### 方式 B：Codemagic（可选，需要注册）
+
+`codemagic.yaml` 提供同样的两条工作流；Codemagic → Add application → 选仓库 → 使用仓库内 YAML 即可。
+
+### 方式 C：本地 macOS
 
 ```bash
 brew install xcodegen
@@ -95,6 +97,7 @@ open GlassKit.xcodeproj
 - Xcode 15+（部署目标 iOS 17.0）
 - 如果使用 iOS 26 Liquid Glass 分支：Xcode 26 / Swift 6.2+。低于该版本会自动走 `.ultraThinMaterial` 回退，项目仍可编译。
 - `codemagic.yaml` 使用 `xcode: latest`，若团队固定版本请改为具体版本号。
+- GitHub Actions 使用 `macos-latest`，同样保留回退分支。
 
 ---
 
