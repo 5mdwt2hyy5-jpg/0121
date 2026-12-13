@@ -1,19 +1,30 @@
 {
   "id": "com.example.glass-theme",
-  "name": "Glass Theme",
+  "name": "Glass Theme (sample)",
   "version": "1.0.0",
   "author": "example-author",
-  "source": "https://example.com/glass-theme",
+  "source": "local sample",
   "minimumIOSVersion": "17.0",
-  "supportedWeChatVersions": ["8.0"],
-  "supportedQQVersions": ["9.0"],
-  "dependencies": [
-    { "id": "com.example.core", "minimumVersion": "1.0.0" }
+  "supportedWeChatVersions": [
+    "8.0"
   ],
+  "supportedQQVersions": [],
+  "dependencies": [],
   "requiredEntitlements": [],
   "requiredAppGroups": [],
-  "riskLevel": "high",
-  "integrity": { "algorithm": "sha256", "digest": "0000000000000000000000000000000000000000000000000000000000000000" },
-  "installNotes": "此文件仅用于验证清单导入流程，不代表真实插件。",
-  "uninstallNotes": "在 GlassKit 中移除记录即可。"
+  "conflictsWith": [
+    "com.example.other-theme"
+  ],
+  "capabilities": [
+    "wechat.chat",
+    "wechat.tabBar",
+    "wechat.search"
+  ],
+  "riskLevel": "medium",
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": ""
+  },
+  "installNotes": "这是用于验证导入流程的示例包，不包含可执行代码。",
+  "uninstallNotes": "在 GlassKit 中删除记录即可。"
 }

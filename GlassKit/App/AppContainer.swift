@@ -18,6 +18,9 @@ final class AppContainer {
     let schemeDocumentService: BeautySchemeDocumentService
     let analysisStore: AnalysisStore
     let ipaAnalysisService: IPAAnalysisService
+    let verificationStore: VerificationStore
+    let environmentProbe: RuntimeEnvironmentProbe
+    let adaptationEngine: AdaptationEngine
     let router: AppRouter
 
     let deviceInfoProvider: DeviceInfoProvider
@@ -47,6 +50,9 @@ final class AppContainer {
         let ipaDirectory = (try? IPAAnalysisService.defaultDirectory())
             ?? FileManager.default.temporaryDirectory.appendingPathComponent("GlassKitIPAs", isDirectory: true)
         let ipaAnalysisService = IPAAnalysisService(directory: ipaDirectory)
+        let verificationStore = VerificationStore(store: dataStore)
+        let environmentProbe = RuntimeEnvironmentProbe()
+        let adaptationEngine = AdaptationEngine()
         let router = AppRouter()
         let deviceInfoProvider = DeviceInfoProvider()
         let installedAppDetector = InstalledAppDetector()
@@ -62,6 +68,9 @@ final class AppContainer {
         self.schemeDocumentService = schemeDocumentService
         self.analysisStore = analysisStore
         self.ipaAnalysisService = ipaAnalysisService
+        self.verificationStore = verificationStore
+        self.environmentProbe = environmentProbe
+        self.adaptationEngine = adaptationEngine
         self.router = router
         self.deviceInfoProvider = deviceInfoProvider
         self.installedAppDetector = installedAppDetector
@@ -114,6 +123,7 @@ final class AppContainer {
         pluginIndexStore.reload()
         assetLibrary.reload()
         analysisStore.reload()
+        verificationStore.reload()
         auditLog.reload()
         homeModel.refresh()
     }

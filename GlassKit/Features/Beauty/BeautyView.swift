@@ -83,6 +83,7 @@ struct BeautyView: View {
                     previewSection
                     assetsSection
                     clientSection
+                    adaptationSection
                     importExportSection
                 }
                 .padding(.horizontal, GlassTheme.Layout.contentPadding)
@@ -329,6 +330,37 @@ struct BeautyView: View {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    private var adaptationSection: some View {
+        VStack(alignment: .leading, spacing: GlassTheme.Spacing.sm) {
+            SectionHeader(title: l10n.t(.adaptationTitle), subtitle: l10n.t(.adaptationManualDisclaimer))
+            GlassCard {
+                NavigationLink {
+                    AdaptationView(scheme: previewScheme)
+                } label: {
+                    HStack(spacing: GlassTheme.Spacing.sm) {
+                        Image(systemName: "checklist")
+                            .foregroundStyle(GlassTheme.Palette.accent)
+                            .frame(width: 24)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(l10n.t(.adaptationTitle))
+                                .font(.subheadline)
+                                .foregroundStyle(GlassTheme.Palette.textPrimary)
+                            Text(l10n.t(.adaptationCapabilities))
+                                .font(.caption)
+                                .foregroundStyle(GlassTheme.Palette.textSecondary)
+                        }
+                        Spacer(minLength: GlassTheme.Spacing.sm)
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(GlassTheme.Palette.textTertiary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
         }
     }

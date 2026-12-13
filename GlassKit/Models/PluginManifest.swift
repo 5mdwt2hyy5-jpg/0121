@@ -41,6 +41,7 @@ struct PluginManifest: Identifiable, Codable, Hashable {
     var riskLevel: RiskLevel
     var integrity: PluginIntegrity
     var conflictsWith: [String]
+    var capabilities: [String]
     var installNotes: String
     var uninstallNotes: String
 
@@ -59,6 +60,7 @@ struct PluginManifest: Identifiable, Codable, Hashable {
         riskLevel: RiskLevel = .medium,
         integrity: PluginIntegrity = PluginIntegrity(),
         conflictsWith: [String] = [],
+        capabilities: [String] = [],
         installNotes: String = "",
         uninstallNotes: String = ""
     ) {
@@ -76,6 +78,7 @@ struct PluginManifest: Identifiable, Codable, Hashable {
         self.riskLevel = riskLevel
         self.integrity = integrity
         self.conflictsWith = conflictsWith
+        self.capabilities = capabilities
         self.installNotes = installNotes
         self.uninstallNotes = uninstallNotes
     }
@@ -96,6 +99,7 @@ struct PluginManifest: Identifiable, Codable, Hashable {
         riskLevel = try container.decodeIfPresent(RiskLevel.self, forKey: .riskLevel) ?? .medium
         integrity = try container.decodeIfPresent(PluginIntegrity.self, forKey: .integrity) ?? PluginIntegrity()
         conflictsWith = try container.decodeIfPresent([String].self, forKey: .conflictsWith) ?? []
+        capabilities = try container.decodeIfPresent([String].self, forKey: .capabilities) ?? []
         installNotes = try container.decodeIfPresent(String.self, forKey: .installNotes) ?? ""
         uninstallNotes = try container.decodeIfPresent(String.self, forKey: .uninstallNotes) ?? ""
     }

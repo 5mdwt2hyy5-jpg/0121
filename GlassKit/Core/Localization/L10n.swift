@@ -51,6 +51,14 @@ enum L10nKey: String, CaseIterable {
     case beautyImportSchemes, beautyImportSuccess, beautyImportFailedTitle
     case beautyPreviewScreenChat, beautyPreviewScreenTabBar, beautyPreviewScreenSearch
     case beautyPreviewScreenProfile
+    case adaptationTitle, adaptationEnvironment, adaptationInjection
+    case adaptationInjectionPossible, adaptationInjectionBlocked, adaptationIndicators
+    case adaptationNoIndicators, adaptationSigning, adaptationCapabilities
+    case adaptationRequiredCapability, adaptationCandidates, adaptationExport
+    case adaptationExportReady, adaptationRiskConfirmTitle, adaptationRiskConfirmMessage
+    case adaptationVerification, adaptationRecord, adaptationNoVerifications
+    case adaptationManualDisclaimer, adaptationGeneratedAt, adaptationScheme
+    case adaptationNote, adaptationSave
 
     // Signing
     case signingTitle, signingSubtitle
@@ -118,6 +126,7 @@ enum L10nKey: String, CaseIterable {
     case auditSchemeImported, auditAssetImported, auditAssetDeleted
     case auditIPAAnalyzed
     case auditPluginIndexImported
+    case auditClientVerified
 
     // Errors
     case errorTitle, errorGeneric, errorInvalidManifest, errorFileAccess
@@ -270,6 +279,29 @@ struct L10n {
         .beautyPreviewScreenTabBar: "底栏",
         .beautyPreviewScreenSearch: "搜索",
         .beautyPreviewScreenProfile: "资料",
+        .adaptationTitle: "适配与验证",
+        .adaptationEnvironment: "运行环境",
+        .adaptationInjection: "注入可行性",
+        .adaptationInjectionPossible: "检测到可注入迹象",
+        .adaptationInjectionBlocked: "未发现可注入环境",
+        .adaptationIndicators: "越狱迹象",
+        .adaptationNoIndicators: "未发现",
+        .adaptationSigning: "GlassKit 签名",
+        .adaptationCapabilities: "能力覆盖",
+        .adaptationRequiredCapability: "所需能力标识",
+        .adaptationCandidates: "候选插件",
+        .adaptationExport: "导出适配方案",
+        .adaptationExportReady: "适配方案已生成，可用系统分享保存。",
+        .adaptationRiskConfirmTitle: "导出前确认风险",
+        .adaptationRiskConfirmMessage: "修改客户端属高风险操作，可能破坏签名、触发账号风控或泄露数据。本报告只是评估，不包含任何修改指令。仍要导出吗？",
+        .adaptationVerification: "客户端验证记录",
+        .adaptationRecord: "记录一次验证",
+        .adaptationNoVerifications: "还没有验证记录",
+        .adaptationManualDisclaimer: "GlassKit 无法读取微信/QQ 内部状态，以下结果由你手动确认。",
+        .adaptationGeneratedAt: "生成时间",
+        .adaptationScheme: "方案",
+        .adaptationNote: "备注",
+        .adaptationSave: "保存",
 
         .signingTitle: "签名中心",
         .signingSubtitle: "签名方式说明与本机构建环境",
@@ -439,6 +471,7 @@ struct L10n {
         .auditAssetDeleted: "删除了素材",
         .auditIPAAnalyzed: "分析了 IPA",
         .auditPluginIndexImported: "导入了插件更新索引",
+        .auditClientVerified: "记录了客户端验证",
 
         .errorTitle: "操作失败",
         .errorGeneric: "请稍后重试。",
@@ -582,6 +615,29 @@ struct L10n {
         .beautyPreviewScreenTabBar: "Tab bar",
         .beautyPreviewScreenSearch: "Search",
         .beautyPreviewScreenProfile: "Profile",
+        .adaptationTitle: "Adaptation & verification",
+        .adaptationEnvironment: "Runtime environment",
+        .adaptationInjection: "Injection feasibility",
+        .adaptationInjectionPossible: "Injection indicators found",
+        .adaptationInjectionBlocked: "No injectable environment",
+        .adaptationIndicators: "Jailbreak indicators",
+        .adaptationNoIndicators: "None found",
+        .adaptationSigning: "GlassKit signing",
+        .adaptationCapabilities: "Capability coverage",
+        .adaptationRequiredCapability: "Required capability",
+        .adaptationCandidates: "Candidate plugins",
+        .adaptationExport: "Export adaptation plan",
+        .adaptationExportReady: "Adaptation plan created. Use the share sheet to save it.",
+        .adaptationRiskConfirmTitle: "Confirm the risk before exporting",
+        .adaptationRiskConfirmMessage: "Modifying the client is a high risk operation: it can break signing, trigger account risk controls or leak data. This report is only an assessment and contains no modification instructions. Export anyway?",
+        .adaptationVerification: "Client verification records",
+        .adaptationRecord: "Record a verification",
+        .adaptationNoVerifications: "No verification records yet",
+        .adaptationManualDisclaimer: "GlassKit cannot read inside WeChat or QQ; every value below was confirmed by you.",
+        .adaptationGeneratedAt: "Generated",
+        .adaptationScheme: "Preset",
+        .adaptationNote: "Note",
+        .adaptationSave: "Save",
 
         .signingTitle: "Signing",
         .signingSubtitle: "Signing modes and this build's environment",
@@ -751,6 +807,7 @@ struct L10n {
         .auditAssetDeleted: "Deleted asset",
         .auditIPAAnalyzed: "Analysed IPA",
         .auditPluginIndexImported: "Imported plugin update index",
+        .auditClientVerified: "Recorded client verification",
 
         .errorTitle: "Something went wrong",
         .errorGeneric: "Please try again.",

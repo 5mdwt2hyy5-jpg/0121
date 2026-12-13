@@ -46,6 +46,27 @@ extension CheckStatus {
     }
 }
 
+extension CoverageStatus {
+    var pillTone: StatusPill.Tone {
+        switch self {
+        case .covered: .success
+        case .incompatible: .warning
+        case .missing: .danger
+        }
+    }
+}
+
+extension VerificationOutcome {
+    var pillTone: StatusPill.Tone {
+        switch self {
+        case .notTested: .neutral
+        case .works: .success
+        case .partial: .warning
+        case .broken: .danger
+        }
+    }
+}
+
 extension BeautyAccent {
     var color: Color {
         Color(red: rgb.red, green: rgb.green, blue: rgb.blue)
