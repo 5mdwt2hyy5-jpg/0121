@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 <#
 .SYNOPSIS
   Download the newest successful GlassKit IPA from GitHub Actions and verify it.
