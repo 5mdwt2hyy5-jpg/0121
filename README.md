@@ -1,8 +1,8 @@
 # GlassKit
 
-iOS 原生社交应用美化与分析平台。第一阶段（当前仓库状态）已完成：工程结构、原生设计系统、五个页面、本地数据层、插件清单导入与兼容性规则、签名环境检测。
+iOS 原生社交应用美化与分析平台。第一阶段已完成：工程结构、原生设计系统、五个页面、本地数据层、插件清单导入与兼容性规则、签名环境检测。
 
-> **重要说明**：本仓库还没有在 Xcode 中真正编译过。开发环境是 Windows（没有 `xcodebuild`），代码通过 tree-sitter 做了全量语法解析（51 个 Swift 文件，0 错误），配置通过 YAML 解析校验。第一次真实编译发生在 Codemagic 的 macOS runner 上。请以 CI 结果为准，不要把「语法通过」当成「编译通过」。
+> **构建状态（2026-12-13）**：已在 GitHub Actions 的 macOS runner 上完成首次真实编译。52 个单元测试全部通过，未签名 `GlassKit-unsigned.ipa` 构建成功（arm64、`com.glasskit.app`、最低 iOS 17.0）。仓库：<https://github.com/5mdwt2hyy5-jpg/0121>。真机安装与界面实测尚未进行，Sideloadly 签名需要免费 Apple ID + 双重认证。
 
 ---
 

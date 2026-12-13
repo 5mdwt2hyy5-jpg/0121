@@ -1,5 +1,7 @@
 # 从 Windows 到 iPhone：最短路径
 
+> **当前状态**：仓库已就绪（<https://github.com/5mdwt2hyy5-jpg/0121>），首次构建已通过：52 个测试通过，`GlassKit-unsigned.ipa` 已产出。后续只需 `git push`，Actions 会自动重新编译。剩下的一步是第 4 节：在本机用 Sideloadly 签名安装。
+
 目标：在 Windows 上，用 GitHub Actions 的 macOS runner 编译出 `GlassKit-unsigned.ipa`，再用免费 Apple ID 在本机签名安装。
 
 > 关于账号安全：本文里的每一次登录都由你本人在浏览器/应用里完成。不要把自己的 Apple ID 密码发给任何人（包括 AI），也不要把密码写进代码、脚本或仓库。
