@@ -1,5 +1,20 @@
 import SwiftUI
 
+/// Chooses the control family for the running system:
+/// - iOS 26 / 27: native Liquid Glass (`glassEffect`, `.glass` button styles).
+/// - iOS 17–25: system thin material and bordered controls.
+/// The page layout and colours are shared; only the platform controls differ.
+enum GlassPolicy {
+    static var usesLiquidGlass: Bool {
+        if #available(iOS 26.0, *) { return true }
+        return false
+    }
+
+    static var cardCornerRadius: CGFloat {
+        usesLiquidGlass ? 26 : 22
+    }
+}
+
 /// Native glass material. On iOS 26 with a Swift 6.2+ toolchain this is the
 /// system Liquid Glass effect; every other combination falls back to the system
 /// thin material with the same tint. We never draw a fake bar or a hand made

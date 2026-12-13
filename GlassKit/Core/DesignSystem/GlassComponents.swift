@@ -13,7 +13,7 @@ struct GlassCard<Content: View>: View {
         content
             .padding(GlassTheme.Layout.cardPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .glassSurface(cornerRadius: 26)
+            .glassSurface(cornerRadius: GlassPolicy.cardCornerRadius)
             .shadow(color: Color.black.opacity(0.04), radius: 10, x: 0, y: 4)
     }
 }

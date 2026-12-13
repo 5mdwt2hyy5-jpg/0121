@@ -1,4 +1,4 @@
-﻿import PhotosUI
+import PhotosUI
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -200,7 +200,7 @@ struct BeautyView: View {
                             Label(l10n.t(.beautyNewScheme), systemImage: "plus")
                                 .font(.subheadline)
                         }
-                        .glassButtonStyle()
+                        .glassButtonStyle(prominent: true)
                         .tint(GlassTheme.Palette.accent)
                     }
                 } else {
