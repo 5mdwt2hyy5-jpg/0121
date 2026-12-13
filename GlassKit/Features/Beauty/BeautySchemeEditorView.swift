@@ -8,6 +8,9 @@ struct BeautySchemeEditorView: View {
     @State private var draft: BeautyScheme
     @State private var showDeleteConfirmation = false
     @State private var saveErrorMessage: String?
+    @State private var undoStack: [BeautyScheme] = []
+    @State private var redoStack: [BeautyScheme] = []
+    @State private var isRestoring = false
 
     let isNew: Bool
 
@@ -18,144 +21,41 @@ struct BeautySchemeEditorView: View {
 
     private var l10n: L10n { settings.l10n }
     private var language: AppLanguage { settings.language }
+    private var adapter: any TargetAdapter { TargetAdapters.adapter(for: draft.channel) }
 
     var body: some View {
         Form {
-            Section {
-                HStack {
-                    Text(l10n.t(.beautySchemeChannel))
-                        .foregroundStyle(GlassTheme.Palette.textSecondary)
-                    Spacer()
-                    Text(draft.channel.displayName.value(for: language))
-                }
-                TextField(l10n.t(.beautyEditorNamePlaceholder), text: $draft.name)
-                    .textInputAutocapitalization(.never)
-            } header: {
-                Text(l10n.t(.beautyEditorName))
-            } footer: {
-                if let saveErrorMessage {
-                    Text(saveErrorMessage)
-                        .font(.caption)
-                        .foregroundStyle(GlassTheme.Palette.danger)
-                }
-            }
-
-            Section {
-                Picker(selection: $draft.font) {
-                    ForEach(BeautyFontStyle.allCases) { style in
-                        Text(style.localizedTitle.value(for: language)).tag(style)
-                    }
-                } label: {
-                    Text(l10n.t(.beautyEditorFont))
-                }
-
-                Picker(selection: $draft.accent) {
-                    ForEach(BeautyAccent.allCases) { accent in
-                        Text(accent.localizedTitle.value(for: language)).tag(accent)
-                    }
-                } label: {
-                    Text(l10n.t(.beautyEditorAccent))
-                }
-
-                Picker(selection: $draft.background) {
-                    ForEach(BeautyBackground.allCases) { background in
-                        Text(background.localizedTitle.value(for: language)).tag(background)
-                    }
-                } label: {
-                    Text(l10n.t(.beautyEditorBackground))
-                }
-            } header: {
-                Text(l10n.t(.beautyEditorFont))
-            }
-
-            Section {
-                VStack(alignment: .leading, spacing: GlassTheme.Spacing.xxs) {
-                    HStack {
-                        Text(l10n.t(.beautyEditorRadius))
-                        Spacer()
-                        Text("\(Int(draft.cornerRadius)) pt")
-                            .monospacedDigit()
-                            .foregroundStyle(GlassTheme.Palette.textSecondary)
-                    }
-                    Slider(
-                        value: $draft.cornerRadius,
-                        in: BeautyScheme.cornerRadiusRange,
-                        step: 1
-                    )
-                }
-                Button(l10n.t(.beautyEditorReset)) {
-                    draft.applyDefaults()
-                }
-            } header: {
-                Text(l10n.t(.beautyEditorRadius))
-            }
-
-            Section {
-                VStack(alignment: .leading, spacing: GlassTheme.Spacing.xxs) {
-                    HStack {
-                        Text(l10n.t(.beautyFontScale))
-                        Spacer()
-                        Text("\(Int((draft.fontScale * 100).rounded()))%")
-                            .monospacedDigit()
-                            .foregroundStyle(GlassTheme.Palette.textSecondary)
-                    }
-                    Slider(
-                        value: $draft.fontScale,
-                        in: BeautyScheme.fontScaleRange,
-                        step: 0.05
-                    )
-                }
-            } header: {
-                Text(l10n.t(.beautyFontScale))
-            }
-
-            Section {
-                Picker(selection: $draft.backgroundAssetID) {
-                    Text(l10n.t(.commonNone)).tag(UUID?.none)
-                    ForEach(container.assetLibrary.assets(for: .wallpaper)) { asset in
-                        Text(asset.originalName).tag(Optional(asset.id))
-                    }
-                } label: {
-                    Text(l10n.t(.beautyWallpaper))
-                }
-
-                Picker(selection: $draft.iconAssetID) {
-                    Text(l10n.t(.commonNone)).tag(UUID?.none)
-                    ForEach(container.assetLibrary.assets(for: .icon)) { asset in
-                        Text(asset.originalName).tag(Optional(asset.id))
-                    }
-                } label: {
-                    Text(l10n.t(.beautyIcon))
-                }
-
-                NavigationLink {
-                    AssetLibraryView()
-                } label: {
-                    Label(l10n.t(.beautyAssetsSection), systemImage: "photo.on.rectangle")
-                }
-            } header: {
-                Text(l10n.t(.beautyAssetsSection))
-            }
-
-            Section {
-                BeautyPreviewCard(scheme: draft)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-            } header: {
-                Text(l10n.t(.beautyPreviewBadge))
-            }
-
+            identitySection
+            colorsSection
+            styleSection
+            assetsSection
+            unsupportedSection
+            previewSection
             if !isNew {
-                Section {
-                    Button(l10n.t(.commonDelete), role: .destructive) {
-                        showDeleteConfirmation = true
-                    }
-                }
+                deleteSection
             }
         }
         .navigationTitle(isNew ? l10n.t(.beautyEditorTitleNew) : l10n.t(.beautyEditorTitleEdit))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    undo()
+                } label: {
+                    Image(systemName: "arrow.uturn.backward")
+                }
+                .disabled(undoStack.isEmpty)
+                .accessibilityLabel(l10n.t(.beautyUndo))
+            }
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    redo()
+                } label: {
+                    Image(systemName: "arrow.uturn.forward")
+                }
+                .disabled(redoStack.isEmpty)
+                .accessibilityLabel(l10n.t(.beautyRedo))
+            }
             ToolbarItem(placement: .cancellationAction) {
                 Button(l10n.t(.commonCancel)) { dismiss() }
             }
@@ -163,6 +63,15 @@ struct BeautySchemeEditorView: View {
                 Button(l10n.t(.commonSave)) { save() }
                     .disabled(!draft.isValid)
             }
+        }
+        .onChange(of: draft) { oldValue, _ in
+            guard !isRestoring else {
+                isRestoring = false
+                return
+            }
+            undoStack.append(oldValue)
+            if undoStack.count > 50 { undoStack.removeFirst() }
+            redoStack.removeAll()
         }
         .alert(
             l10n.t(.beautyDeleteConfirmTitle),
@@ -176,6 +85,338 @@ struct BeautySchemeEditorView: View {
         } message: {
             Text(l10n.t(.beautyDeleteConfirmMessage))
         }
+    }
+
+    // MARK: - Sections
+
+    private var identitySection: some View {
+        Section {
+            HStack {
+                Text(l10n.t(.beautySchemeChannel))
+                    .foregroundStyle(GlassTheme.Palette.textSecondary)
+                Spacer()
+                Text(draft.channel.displayName.value(for: language))
+                StatusPill(
+                    text: adapter.channel.displayName.value(for: language),
+                    tone: .info
+                )
+            }
+            TextField(l10n.t(.beautyEditorNamePlaceholder), text: $draft.name)
+                .textInputAutocapitalization(.never)
+        } header: {
+            Text(l10n.t(.beautyEditorName))
+        } footer: {
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(adapter.notes.indices, id: \.self) { index in
+                    Text(adapter.notes[index].value(for: language))
+                }
+                Text(l10n.t(.beautyPreviewNotApplied))
+                    .foregroundStyle(GlassTheme.Palette.warning)
+                if let saveErrorMessage {
+                    Text(saveErrorMessage)
+                        .foregroundStyle(GlassTheme.Palette.danger)
+                }
+            }
+            .font(.caption)
+        }
+    }
+
+    private var colorsSection: some View {
+        Section {
+            if supports(.primaryColor) {
+                ColorPicker(
+                    capTitle(.primaryColor),
+                    selection: colorBinding(\.primaryHex, fallback: draft.accent.color),
+                    supportsOpacity: false
+                )
+            }
+            if supports(.secondaryColor) {
+                ColorPicker(
+                    capTitle(.secondaryColor),
+                    selection: colorBinding(\.secondaryHex, fallback: draft.accent.color.opacity(0.65)),
+                    supportsOpacity: false
+                )
+            }
+            if supports(.navigationColor) {
+                ColorPicker(
+                    capTitle(.navigationColor),
+                    selection: colorBinding(\.navigationHex, fallback: draft.background.color),
+                    supportsOpacity: false
+                )
+            }
+            if supports(.backgroundColor) {
+                ColorPicker(
+                    capTitle(.backgroundColor),
+                    selection: colorBinding(\.backgroundHex, fallback: draft.background.color),
+                    supportsOpacity: false
+                )
+            }
+            if supports(.bubbleColor) {
+                ColorPicker(
+                    capTitle(.bubbleColor),
+                    selection: colorBinding(\.bubbleHex, fallback: draft.accent.color),
+                    supportsOpacity: false
+                )
+            }
+            if supports(.fontColor) {
+                ColorPicker(
+                    capTitle(.fontColor),
+                    selection: colorBinding(\.fontHex, fallback: .primary),
+                    supportsOpacity: false
+                )
+            }
+        } header: {
+            Text(l10n.t(.beautyColorsSection))
+        } footer: {
+            if let requirement = adapter.requirements[.primaryColor] {
+                Text(requirement.detail.value(for: language))
+            }
+        }
+    }
+
+    private var styleSection: some View {
+        Section {
+            Picker(selection: $draft.font) {
+                ForEach(BeautyFontStyle.allCases) { style in
+                    Text(style.localizedTitle.value(for: language)).tag(style)
+                }
+            } label: {
+                Text(l10n.t(.beautyEditorFont))
+            }
+
+            if supports(.fontSize) {
+                VStack(alignment: .leading, spacing: GlassTheme.Spacing.xxs) {
+                    HStack {
+                        Text(capTitle(.fontSize))
+                        Spacer()
+                        Text("\(Int((draft.fontScale * 100).rounded()))%")
+                            .monospacedDigit()
+                            .foregroundStyle(GlassTheme.Palette.textSecondary)
+                    }
+                    Slider(value: $draft.fontScale, in: BeautyScheme.fontScaleRange, step: 0.05)
+                }
+            }
+
+            if supports(.cornerRadius) {
+                VStack(alignment: .leading, spacing: GlassTheme.Spacing.xxs) {
+                    HStack {
+                        Text(capTitle(.cornerRadius))
+                        Spacer()
+                        Text("\(Int(draft.cornerRadius)) pt")
+                            .monospacedDigit()
+                            .foregroundStyle(GlassTheme.Palette.textSecondary)
+                    }
+                    Slider(value: $draft.cornerRadius, in: BeautyScheme.cornerRadiusRange, step: 1)
+                }
+            }
+
+            if supports(.bubbleStyle) {
+                Picker(selection: bubbleStyleBinding) {
+                    ForEach(BubbleStyle.allCases) { style in
+                        Text(style.localizedTitle.value(for: language)).tag(style)
+                    }
+                } label: {
+                    Text(capTitle(.bubbleStyle))
+                }
+            }
+
+            if supports(.buttonStyle) {
+                Picker(selection: buttonStyleBinding) {
+                    ForEach(ThemeButtonStyle.allCases) { style in
+                        Text(style.localizedTitle.value(for: language)).tag(style)
+                    }
+                } label: {
+                    Text(capTitle(.buttonStyle))
+                }
+            }
+
+            if supports(.opacity) {
+                VStack(alignment: .leading, spacing: GlassTheme.Spacing.xxs) {
+                    HStack {
+                        Text(capTitle(.opacity))
+                        Spacer()
+                        Text("\(Int((resolvedOpacity * 100).rounded()))%")
+                            .monospacedDigit()
+                            .foregroundStyle(GlassTheme.Palette.textSecondary)
+                    }
+                    Slider(value: opacityBinding, in: BeautyScheme.opacityRange, step: 0.05)
+                }
+            }
+
+            if supports(.spacing) {
+                VStack(alignment: .leading, spacing: GlassTheme.Spacing.xxs) {
+                    HStack {
+                        Text(capTitle(.spacing))
+                        Spacer()
+                        Text("\(Int(resolvedSpacing)) pt")
+                            .monospacedDigit()
+                            .foregroundStyle(GlassTheme.Palette.textSecondary)
+                    }
+                    Slider(value: spacingBinding, in: BeautyScheme.spacingRange, step: 1)
+                }
+            }
+
+            if supports(.glassMaterial) {
+                Toggle(isOn: glassBinding) {
+                    Text(capTitle(.glassMaterial))
+                }
+            }
+
+            Button(l10n.t(.beautyEditorReset)) {
+                draft.applyDefaults()
+            }
+        } header: {
+            Text(l10n.t(.beautyStyleSection))
+        }
+    }
+
+    private var assetsSection: some View {
+        Section {
+            if supports(.backgroundImage) {
+                Picker(selection: $draft.backgroundAssetID) {
+                    Text(l10n.t(.commonNone)).tag(UUID?.none)
+                    ForEach(container.assetLibrary.assets(for: .wallpaper)) { asset in
+                        Text(asset.originalName).tag(Optional(asset.id))
+                    }
+                } label: {
+                    Text(l10n.t(.beautyWallpaper))
+                }
+            }
+
+            if supports(.iconReplacement) {
+                Picker(selection: $draft.iconAssetID) {
+                    Text(l10n.t(.commonNone)).tag(UUID?.none)
+                    ForEach(container.assetLibrary.assets(for: .icon)) { asset in
+                        Text(asset.originalName).tag(Optional(asset.id))
+                    }
+                } label: {
+                    Text(l10n.t(.beautyIcon))
+                }
+            }
+
+            if supports(.backgroundImage) || supports(.iconReplacement) {
+                NavigationLink {
+                    AssetLibraryView()
+                } label: {
+                    Label(l10n.t(.beautyAssetsSection), systemImage: "photo.on.rectangle")
+                }
+            }
+        } header: {
+            Text(l10n.t(.beautyAssetsSection))
+        } footer: {
+            if supports(.iconReplacement), let requirement = adapter.requirements[.iconReplacement] {
+                Text(requirement.detail.value(for: language))
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var unsupportedSection: some View {
+        if !adapter.unsupportedList.isEmpty {
+            Section {
+                ForEach(adapter.unsupportedList) { capability in
+                    HStack(alignment: .firstTextBaseline) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(capTitle(capability))
+                                .font(.subheadline)
+                            Text(adapter.requirement(for: capability).detail.value(for: language))
+                                .font(.caption)
+                                .foregroundStyle(GlassTheme.Palette.textSecondary)
+                        }
+                        Spacer(minLength: GlassTheme.Spacing.sm)
+                        StatusPill(
+                            text: RequirementLevel.unsupported.localizedTitle.value(for: language),
+                            tone: .neutral
+                        )
+                    }
+                }
+            } header: {
+                Text(l10n.t(.beautyUnsupportedSection))
+            }
+        }
+    }
+
+    private var previewSection: some View {
+        Section {
+            BeautyPreviewCard(scheme: draft)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            Text(l10n.t(.beautyPreviewNotApplied))
+                .font(.caption)
+                .foregroundStyle(GlassTheme.Palette.warning)
+        } header: {
+            Text(l10n.t(.beautyPreviewBadge))
+        }
+    }
+
+    private var deleteSection: some View {
+        Section {
+            Button(l10n.t(.commonDelete), role: .destructive) {
+                showDeleteConfirmation = true
+            }
+        }
+    }
+
+    // MARK: - Bindings
+
+    private func supports(_ capability: BeautyCapability) -> Bool {
+        adapter.supportedCapabilities.contains(capability)
+    }
+
+    private func capTitle(_ capability: BeautyCapability) -> String {
+        capability.localizedTitle.value(for: language)
+    }
+
+    private func colorBinding(_ keyPath: WritableKeyPath<BeautyScheme, String?>, fallback: Color) -> Binding<Color> {
+        Binding(
+            get: { draft[keyPath: keyPath].flatMap(Color.init(hex:)) ?? fallback },
+            set: { newValue in draft[keyPath: keyPath] = newValue.hexString() }
+        )
+    }
+
+    private var bubbleStyleBinding: Binding<BubbleStyle> {
+        Binding(
+            get: { draft.bubbleStyle ?? .rounded },
+            set: { draft.bubbleStyle = $0 }
+        )
+    }
+
+    private var buttonStyleBinding: Binding<ThemeButtonStyle> {
+        Binding(
+            get: { draft.buttonStyle ?? .rounded },
+            set: { draft.buttonStyle = $0 }
+        )
+    }
+
+    private var resolvedOpacity: Double { draft.opacity ?? 1.0 }
+    private var resolvedSpacing: Double { draft.spacing ?? 10 }
+
+    private var opacityBinding: Binding<Double> {
+        Binding(get: { resolvedOpacity }, set: { draft.opacity = $0 })
+    }
+
+    private var spacingBinding: Binding<Double> {
+        Binding(get: { resolvedSpacing }, set: { draft.spacing = $0 })
+    }
+
+    private var glassBinding: Binding<Bool> {
+        Binding(get: { draft.glassMaterial ?? false }, set: { draft.glassMaterial = $0 })
+    }
+
+    // MARK: - Actions
+
+    private func undo() {
+        guard let previous = undoStack.popLast() else { return }
+        redoStack.append(draft)
+        isRestoring = true
+        draft = previous
+    }
+
+    private func redo() {
+        guard let next = redoStack.popLast() else { return }
+        undoStack.append(draft)
+        isRestoring = true
+        draft = next
     }
 
     private func save() {

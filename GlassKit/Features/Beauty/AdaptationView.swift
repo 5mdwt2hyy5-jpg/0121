@@ -14,11 +14,14 @@ struct AdaptationView: View {
 
     private var l10n: L10n { settings.l10n }
     private var language: AppLanguage { settings.language }
+    private var adapter: any TargetAdapter { TargetAdapters.adapter(for: scheme.channel) }
 
     var body: some View {
         List {
             environmentSection
             capabilitiesSection
+            requirementsSection
+            ipaSection
             exportSection
             verificationSection
             riskSection
@@ -153,6 +156,81 @@ struct AdaptationView: View {
     }
 
     // MARK: - Export
+
+    private var requirementsSection: some View {
+        Section {
+            ForEach(adapter.supportedList) { capability in
+                let requirement = adapter.requirement(for: capability)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: GlassTheme.Spacing.xs) {
+                        Text(capability.localizedTitle.value(for: language))
+                            .font(.subheadline)
+                        Spacer(minLength: GlassTheme.Spacing.xs)
+                        StatusPill(
+                            text: requirement.level.localizedTitle.value(for: language),
+                            tone: requirement.level.pillTone
+                        )
+                    }
+                    Text(requirement.detail.value(for: language))
+                        .font(.caption2)
+                        .foregroundStyle(GlassTheme.Palette.textSecondary)
+                    if let pluginCapability = requirement.pluginCapability {
+                        Text("capability: \(pluginCapability)")
+                            .font(.system(.caption2, design: .monospaced))
+                            .foregroundStyle(GlassTheme.Palette.textTertiary)
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+        } header: {
+            Text(l10n.t(.beautyRequirements))
+        } footer: {
+            Text(adapter.notes.first?.value(for: language) ?? "")
+        }
+    }
+
+    private var matchingAnalyses: [IPAAnalysis] {
+        container.analysisStore.analyses.filter { analysis in
+            guard let bundle = analysis.bundleIdentifier?.lowercased() else { return false }
+            return scheme.channel.bundlePrefixes.contains { bundle.hasPrefix($0.lowercased()) }
+        }
+    }
+
+    private var ipaSection: some View {
+        Section {
+            if matchingAnalyses.isEmpty {
+                Text(l10n.t(.adaptationNoMatchingIPA))
+                    .font(.footnote)
+                    .foregroundStyle(GlassTheme.Palette.textSecondary)
+            } else {
+                ForEach(matchingAnalyses) { analysis in
+                    NavigationLink {
+                        IPAAnalysisDetailView(analysis: analysis)
+                    } label: {
+                        HStack(alignment: .firstTextBaseline) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(analysis.fileName)
+                                    .font(.subheadline)
+                                    .lineLimit(1)
+                                Text(analysis.version ?? "—")
+                                    .font(.caption)
+                                    .foregroundStyle(GlassTheme.Palette.textSecondary)
+                            }
+                            Spacer()
+                            StatusPill(
+                                text: analysis.status.localizedTitle.value(for: language),
+                                tone: analysis.status.pillTone
+                            )
+                        }
+                    }
+                }
+            }
+        } header: {
+            Text(l10n.t(.adaptationIPA))
+        } footer: {
+            Text(l10n.t(.adaptationIPANote))
+        }
+    }
 
     private var exportSection: some View {
         Section {

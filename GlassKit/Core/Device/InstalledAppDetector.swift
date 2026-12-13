@@ -5,6 +5,7 @@ import UIKit
 enum SocialChannel: String, Codable, CaseIterable, Identifiable, Hashable {
     case wechat
     case qq
+    case douyin
 
     var id: String { rawValue }
 
@@ -12,6 +13,7 @@ enum SocialChannel: String, Codable, CaseIterable, Identifiable, Hashable {
         switch self {
         case .wechat: LocalizedText(zhHans: "微信", en: "WeChat")
         case .qq: LocalizedText(zhHans: "QQ", en: "QQ")
+        case .douyin: LocalizedText(zhHans: "抖音", en: "Douyin")
         }
     }
 
@@ -21,6 +23,17 @@ enum SocialChannel: String, Codable, CaseIterable, Identifiable, Hashable {
         switch self {
         case .wechat: "weixin://"
         case .qq: "mqq://"
+        case .douyin: "snssdk1128://"
+        }
+    }
+
+    /// Bundle identifier prefixes used to match an imported IPA to this client.
+    /// A prefix match is a hint, not proof: the user still confirms the file.
+    var bundlePrefixes: [String] {
+        switch self {
+        case .wechat: ["com.tencent.xin"]
+        case .qq: ["com.tencent.mqq", "com.tencent.qq"]
+        case .douyin: ["com.ss.iphone.ugc.Aweme", "com.ss.iphone.ugc.aweme"]
         }
     }
 }

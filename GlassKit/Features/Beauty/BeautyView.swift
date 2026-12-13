@@ -1,4 +1,6 @@
+import PhotosUI
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 
 /// Each item describes a real client adaptation. None of them is active today;
@@ -26,13 +28,13 @@ enum ClientAdaptationArea: String, CaseIterable, Identifiable {
         switch self {
         case .chat:
             LocalizedText(
-                zhHans: "聊天界面的气泡颜色、字体、圆角与背景属于客户端界面资源。要真正改变它，需要在微信进程内加载受支持的兼容插件，或使用你自己的客户端修改方案；GlassKit 目前只能预览外观。",
-                en: "Bubble colours, fonts, corner radii and the background belong to the client's own UI resources. Changing them for real requires a supported compatibility plugin loaded inside WeChat, or your own client modification. GlassKit can only preview the look today."
+                zhHans: "聊天界面的气泡颜色、字体、圆角与背景属于客户端界面资源。要真正改变它，需要在目标客户端进程内加载受支持的兼容插件，或使用你自己的客户端修改方案；GlassKit 目前只能预览外观。",
+                en: "Bubble colours, fonts, corner radii and the background belong to the client's own UI resources. Changing them for real requires a supported compatibility plugin loaded inside the target client, or your own client modification. GlassKit can only preview the look today."
             )
         case .tabBar:
             LocalizedText(
-                zhHans: "客户端底栏由微信自己绘制，第三方应用无法替换。GlassKit 的预览只展示配色方案，不会影响微信的底栏。",
-                en: "The client tab bar is drawn by WeChat itself and cannot be replaced by another app. GlassKit's preview only shows the palette; it never affects WeChat's bar."
+                zhHans: "客户端底栏由目标客户端自己绘制，第三方应用无法替换。GlassKit 的预览只展示配色方案，不会影响目标客户端的底栏。",
+                en: "The client tab bar is drawn by the target client itself and cannot be replaced by another app. GlassKit's preview only shows the palette; it never affects the target client's bar."
             )
         case .search:
             LocalizedText(
@@ -71,6 +73,7 @@ struct BeautyView: View {
     @State private var exportURL: URL?
     @State private var importedCount: Int?
     @State private var importError: String?
+    @State private var photoItem: PhotosPickerItem?
 
     private var l10n: L10n { settings.l10n }
 
@@ -96,6 +99,12 @@ struct BeautyView: View {
             .navigationTitle(l10n.t(.beautyTitle))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
+                    PhotosPicker(selection: $photoItem, matching: .images) {
+                        Image(systemName: "eyedropper")
+                    }
+                    .accessibilityLabel(l10n.t(.beautyFromImage))
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         editorRoute = .new(channel)
                     } label: {
@@ -103,6 +112,10 @@ struct BeautyView: View {
                     }
                     .accessibilityLabel(l10n.t(.beautyNewScheme))
                 }
+            }
+            .onChange(of: photoItem?.itemIdentifier) { _, _ in
+                guard let item = photoItem else { return }
+                makeThemeFromImage(item)
             }
             .sheet(item: $editorRoute) { route in
                 NavigationStack {
@@ -167,7 +180,10 @@ struct BeautyView: View {
         let schemes = container.beautyModel.schemes(for: channel)
 
         return VStack(alignment: .leading, spacing: GlassTheme.Spacing.sm) {
-            SectionHeader(title: l10n.t(.beautyMySchemes))
+            SectionHeader(
+                title: l10n.t(.beautyMySchemes),
+                subtitle: TargetAdapters.adapter(for: channel).notes.first?.value(for: settings.language)
+            )
 
             GlassCard {
                 if schemes.isEmpty {
@@ -206,12 +222,19 @@ struct BeautyView: View {
         } label: {
             HStack(spacing: GlassTheme.Spacing.sm) {
                 Circle()
-                    .fill(scheme.accent.color)
+                    .fill(scheme.primaryHex.flatMap(Color.init(hex:)) ?? scheme.accent.color)
                     .frame(width: 12, height: 12)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(scheme.trimmedName)
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(GlassTheme.Palette.textPrimary)
+                    HStack(spacing: 4) {
+                        Text(scheme.trimmedName)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(GlassTheme.Palette.textPrimary)
+                        if scheme.isFavorite {
+                            Image(systemName: "star.fill")
+                                .font(.caption2)
+                                .foregroundStyle(GlassTheme.Palette.warning)
+                        }
+                    }
                     Text(String(format: l10n.t(.beautySchemeUpdated), scheme.updatedAt.formatted(date: .abbreviated, time: .shortened)))
                         .font(.caption)
                         .foregroundStyle(GlassTheme.Palette.textSecondary)
@@ -230,11 +253,43 @@ struct BeautyView: View {
             } label: {
                 Label(l10n.t(.commonEdit), systemImage: "pencil")
             }
+            Button {
+                toggleFavorite(scheme)
+            } label: {
+                Label(
+                    scheme.isFavorite ? l10n.t(.beautyUnfavorite) : l10n.t(.beautyFavorite),
+                    systemImage: scheme.isFavorite ? "star.slash" : "star"
+                )
+            }
             Button(role: .destructive) {
                 pendingDeletion = scheme
             } label: {
                 Label(l10n.t(.commonDelete), systemImage: "trash")
             }
+        }
+    }
+
+    private func toggleFavorite(_ scheme: BeautyScheme) {
+        var copy = scheme
+        copy.isFavorite.toggle()
+        _ = container.beautyModel.save(copy)
+    }
+
+    private func makeThemeFromImage(_ item: PhotosPickerItem) {
+        Task {
+            defer { photoItem = nil }
+
+            guard let data = try? await item.loadTransferable(type: Data.self),
+                  let image = UIImage(data: data),
+                  let palette = ImagePalette.palette(from: image) else {
+                return
+            }
+
+            var draft = BeautyScheme.newDraft(channel: channel)
+            draft.name = "\(l10n.t(.beautyFromImage)) \(Date().formatted(date: .numeric, time: .shortened))"
+            draft.primaryHex = palette.primary
+            draft.secondaryHex = palette.secondary
+            _ = container.beautyModel.save(draft)
         }
     }
 

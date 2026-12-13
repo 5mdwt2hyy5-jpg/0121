@@ -67,6 +67,18 @@ extension VerificationOutcome {
     }
 }
 
+extension RequirementLevel {
+    var pillTone: StatusPill.Tone {
+        switch self {
+        case .plugin: .info
+        case .resign: .warning
+        case .entitlement: .warning
+        case .signingProfile: .warning
+        case .unsupported: .neutral
+        }
+    }
+}
+
 extension BeautyAccent {
     var color: Color {
         Color(red: rgb.red, green: rgb.green, blue: rgb.blue)

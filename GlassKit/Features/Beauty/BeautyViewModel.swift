@@ -30,14 +30,17 @@ final class BeautyViewModel {
     func save(_ draft: BeautyScheme) -> SaveOutcome {
         guard draft.isValid else { return .invalidName }
 
+        let adapter = TargetAdapters.adapter(for: draft.channel)
+        let sanitized = draft.sanitized(for: adapter)
+
         do {
             if store.contains(id: draft.id) {
-                let updated = try store.update(draft)
+                let updated = try store.update(sanitized)
                 auditLog.record(.schemeUpdated, subject: updated.trimmedName)
                 lastError = nil
                 return .updated
             } else {
-                let created = try store.create(draft)
+                let created = try store.create(sanitized)
                 auditLog.record(.schemeCreated, subject: created.trimmedName)
                 lastError = nil
                 return .created

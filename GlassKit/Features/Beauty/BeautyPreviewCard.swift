@@ -29,6 +29,36 @@ struct BeautyPreviewCard: View {
         return container.assetLibrary.image(for: asset)
     }
 
+    private var primary: Color {
+        scheme.primaryHex.flatMap(Color.init(hex:)) ?? scheme.accent.color
+    }
+
+    private var secondary: Color {
+        scheme.secondaryHex.flatMap(Color.init(hex:)) ?? primary.opacity(0.65)
+    }
+
+    private var background: Color {
+        scheme.backgroundHex.flatMap(Color.init(hex:)) ?? scheme.background.color
+    }
+
+    private var bubbleColor: Color {
+        scheme.bubbleHex.flatMap(Color.init(hex:)) ?? primary
+    }
+
+    private var textColor: Color {
+        scheme.fontHex.flatMap(Color.init(hex:)) ?? GlassTheme.Palette.textPrimary
+    }
+
+    private var opacity: Double { scheme.opacity ?? 1.0 }
+
+    private var bubbleRadius: CGFloat {
+        switch scheme.bubbleStyle {
+        case .capsule: 999
+        case .minimal: 6
+        default: max(6, scheme.cornerRadius * 0.7)
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: GlassTheme.Spacing.sm) {
             HStack(alignment: .center, spacing: GlassTheme.Spacing.xs) {
@@ -53,10 +83,11 @@ struct BeautyPreviewCard: View {
                         .scaledToFill()
                 } else {
                     RoundedRectangle(cornerRadius: scheme.cornerRadius, style: .continuous)
-                        .fill(scheme.background.color)
+                        .fill(background)
+                        .opacity(opacity)
                 }
 
-                VStack(alignment: .leading, spacing: GlassTheme.Spacing.xs) {
+                VStack(alignment: .leading, spacing: scheme.spacing ?? GlassTheme.Spacing.xs) {
                     bubble(LocalizedText(zhHans: "在吗？", en: "You there?").value(for: language), incoming: true)
                     bubble(LocalizedText(zhHans: "在的，稍等。", en: "Yes, one moment.").value(for: language), incoming: false)
                     bubble(LocalizedText(zhHans: "这个气泡颜色来自 GlassKit 预览。", en: "This bubble style is a GlassKit preview.").value(for: language), incoming: true)
@@ -72,7 +103,7 @@ struct BeautyPreviewCard: View {
 
             HStack(spacing: GlassTheme.Spacing.xxs) {
                 Circle()
-                    .fill(scheme.accent.color)
+                    .fill(primary)
                     .frame(width: 8, height: 8)
                 Text(scheme.accent.localizedTitle.value(for: language))
                 Text("·")
@@ -95,14 +126,16 @@ struct BeautyPreviewCard: View {
             if !incoming { Spacer(minLength: 48) }
             Text(text)
                 .font(.system(size: 13 * scheme.fontScale, design: scheme.font.design))
-                .foregroundStyle(GlassTheme.Palette.textPrimary)
+                .foregroundStyle(incoming ? textColor : textColor)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
                 .background(
                     incoming
-                        ? Color(uiColor: .secondarySystemBackground)
-                        : scheme.accent.color.opacity(0.22),
-                    in: RoundedRectangle(cornerRadius: max(6, scheme.cornerRadius * 0.7), style: .continuous)
+                        ? (scheme.glassMaterial == true
+                            ? AnyShapeStyle(Material.ultraThinMaterial)
+                            : AnyShapeStyle(secondary.opacity(0.28 * opacity)))
+                        : AnyShapeStyle(bubbleColor.opacity(0.30 * opacity)),
+                    in: RoundedRectangle(cornerRadius: bubbleRadius, style: .continuous)
                 )
             if incoming { Spacer(minLength: 48) }
         }

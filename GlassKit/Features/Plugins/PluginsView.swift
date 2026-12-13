@@ -20,6 +20,7 @@ struct PluginsView: View {
         case all
         case wechat
         case qq
+        case douyin
 
         var id: String { rawValue }
 
@@ -28,6 +29,7 @@ struct PluginsView: View {
             case .all: l10n.t(.pluginsFilterAll)
             case .wechat: SocialChannel.wechat.displayName.value(for: language)
             case .qq: SocialChannel.qq.displayName.value(for: language)
+            case .douyin: SocialChannel.douyin.displayName.value(for: language)
             }
         }
     }
@@ -58,6 +60,7 @@ struct PluginsView: View {
             case .all: return true
             case .wechat: return !record.manifest.supportedWeChatVersions.isEmpty
             case .qq: return !record.manifest.supportedQQVersions.isEmpty
+            case .douyin: return !record.manifest.supportedDouyinVersions.isEmpty
             }
         }
     }

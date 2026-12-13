@@ -35,6 +35,7 @@ struct PluginManifest: Identifiable, Codable, Hashable {
     var minimumIOSVersion: String
     var supportedWeChatVersions: [String]
     var supportedQQVersions: [String]
+    var supportedDouyinVersions: [String]
     var dependencies: [PluginDependency]
     var requiredEntitlements: [String]
     var requiredAppGroups: [String]
@@ -54,6 +55,7 @@ struct PluginManifest: Identifiable, Codable, Hashable {
         minimumIOSVersion: String,
         supportedWeChatVersions: [String] = [],
         supportedQQVersions: [String] = [],
+        supportedDouyinVersions: [String] = [],
         dependencies: [PluginDependency] = [],
         requiredEntitlements: [String] = [],
         requiredAppGroups: [String] = [],
@@ -72,6 +74,7 @@ struct PluginManifest: Identifiable, Codable, Hashable {
         self.minimumIOSVersion = minimumIOSVersion
         self.supportedWeChatVersions = supportedWeChatVersions
         self.supportedQQVersions = supportedQQVersions
+        self.supportedDouyinVersions = supportedDouyinVersions
         self.dependencies = dependencies
         self.requiredEntitlements = requiredEntitlements
         self.requiredAppGroups = requiredAppGroups
@@ -93,6 +96,7 @@ struct PluginManifest: Identifiable, Codable, Hashable {
         minimumIOSVersion = try container.decodeIfPresent(String.self, forKey: .minimumIOSVersion) ?? ""
         supportedWeChatVersions = try container.decodeIfPresent([String].self, forKey: .supportedWeChatVersions) ?? []
         supportedQQVersions = try container.decodeIfPresent([String].self, forKey: .supportedQQVersions) ?? []
+        supportedDouyinVersions = try container.decodeIfPresent([String].self, forKey: .supportedDouyinVersions) ?? []
         dependencies = try container.decodeIfPresent([PluginDependency].self, forKey: .dependencies) ?? []
         requiredEntitlements = try container.decodeIfPresent([String].self, forKey: .requiredEntitlements) ?? []
         requiredAppGroups = try container.decodeIfPresent([String].self, forKey: .requiredAppGroups) ?? []
@@ -137,6 +141,7 @@ struct PluginManifest: Identifiable, Codable, Hashable {
         switch channel {
         case .wechat: supportedWeChatVersions
         case .qq: supportedQQVersions
+        case .douyin: supportedDouyinVersions
         }
     }
 }

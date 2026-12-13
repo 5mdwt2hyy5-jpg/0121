@@ -62,6 +62,7 @@ targets:
           - cydia
           - sileo
           - zebra
+          - snssdk1128
 
   GlassKitTests:
     type: bundle.unit-test

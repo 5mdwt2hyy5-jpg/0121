@@ -71,6 +71,8 @@ struct HomeView: View {
                     socialRow(.wechat)
                     DividerLine()
                     socialRow(.qq)
+                    DividerLine()
+                    socialRow(.douyin)
                 }
             }
             Text(l10n.t(.homeSocialNote))

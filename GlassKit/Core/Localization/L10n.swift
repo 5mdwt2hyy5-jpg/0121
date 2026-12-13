@@ -49,6 +49,10 @@ enum L10nKey: String, CaseIterable {
     case beautyWallpaper, beautyIcon, beautyFontScale, beautyFullPreview
     case beautyExportSection, beautyExportAll, beautyExportReady, beautyExportNote
     case beautyImportSchemes, beautyImportSuccess, beautyImportFailedTitle
+    case beautyColorsSection, beautyStyleSection, beautyUnsupportedSection
+    case beautyPreviewNotApplied, beautyUndo, beautyRedo
+    case beautyFromImage, beautyFavorite, beautyUnfavorite, beautyRequirements
+    case beautyTargetSection
     case beautyPreviewScreenChat, beautyPreviewScreenTabBar, beautyPreviewScreenSearch
     case beautyPreviewScreenProfile
     case adaptationTitle, adaptationEnvironment, adaptationInjection
@@ -59,6 +63,7 @@ enum L10nKey: String, CaseIterable {
     case adaptationVerification, adaptationRecord, adaptationNoVerifications
     case adaptationManualDisclaimer, adaptationGeneratedAt, adaptationScheme
     case adaptationNote, adaptationSave
+    case adaptationIPA, adaptationNoMatchingIPA, adaptationIPANote
 
     // Signing
     case signingTitle, signingSubtitle
@@ -275,6 +280,17 @@ struct L10n {
         .beautyImportSchemes: "导入方案文件",
         .beautyImportSuccess: "已导入 %ld 个方案。",
         .beautyImportFailedTitle: "方案文件无法导入",
+        .beautyColorsSection: "颜色",
+        .beautyStyleSection: "样式与尺寸",
+        .beautyUnsupportedSection: "该 App 不支持",
+        .beautyPreviewNotApplied: "预览只展示 GlassKit 内的模拟效果，不代表目标 App 已经完成美化。",
+        .beautyUndo: "撤销",
+        .beautyRedo: "重做",
+        .beautyFromImage: "从图片取色",
+        .beautyFavorite: "收藏",
+        .beautyUnfavorite: "取消收藏",
+        .beautyRequirements: "生效条件",
+        .beautyTargetSection: "目标 App",
         .beautyPreviewScreenChat: "聊天",
         .beautyPreviewScreenTabBar: "底栏",
         .beautyPreviewScreenSearch: "搜索",
@@ -302,6 +318,9 @@ struct L10n {
         .adaptationScheme: "方案",
         .adaptationNote: "备注",
         .adaptationSave: "保存",
+        .adaptationIPA: "关联 IPA 分析",
+        .adaptationNoMatchingIPA: "还没有与该 App 匹配的 IPA 分析记录。",
+        .adaptationIPANote: "按 Bundle ID 前缀匹配，仅用于版本核对；GlassKit 不会修改或重签该文件。",
 
         .signingTitle: "签名中心",
         .signingSubtitle: "签名方式说明与本机构建环境",
@@ -611,6 +630,17 @@ struct L10n {
         .beautyImportSchemes: "Import preset file",
         .beautyImportSuccess: "Imported %ld preset(s).",
         .beautyImportFailedTitle: "Preset file rejected",
+        .beautyColorsSection: "Colours",
+        .beautyStyleSection: "Style & metrics",
+        .beautyUnsupportedSection: "Not supported by this app",
+        .beautyPreviewNotApplied: "The preview only shows a simulation inside GlassKit; it does not mean the target app has been themed.",
+        .beautyUndo: "Undo",
+        .beautyRedo: "Redo",
+        .beautyFromImage: "Colours from image",
+        .beautyFavorite: "Favourite",
+        .beautyUnfavorite: "Remove favourite",
+        .beautyRequirements: "Requirements",
+        .beautyTargetSection: "Target app",
         .beautyPreviewScreenChat: "Chat",
         .beautyPreviewScreenTabBar: "Tab bar",
         .beautyPreviewScreenSearch: "Search",
@@ -638,6 +668,9 @@ struct L10n {
         .adaptationScheme: "Preset",
         .adaptationNote: "Note",
         .adaptationSave: "Save",
+        .adaptationIPA: "Linked IPA analyses",
+        .adaptationNoMatchingIPA: "No IPA analysis matches this app yet.",
+        .adaptationIPANote: "Matched by bundle identifier prefix for version checking only; GlassKit never modifies or re-signs the file.",
 
         .signingTitle: "Signing",
         .signingSubtitle: "Signing modes and this build's environment",

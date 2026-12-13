@@ -64,6 +64,40 @@ enum BeautyBackground: String, Codable, CaseIterable, Identifiable, Hashable {
 
 /// A local, GlassKit-only beauty preset. It never modifies another app; it
 /// only describes the look the user is designing.
+enum BubbleStyle: String, Codable, CaseIterable, Identifiable, Hashable {
+    case rounded
+    case capsule
+    case minimal
+
+    var id: String { rawValue }
+
+    var localizedTitle: LocalizedText {
+        switch self {
+        case .rounded: LocalizedText(zhHans: "圆角气泡", en: "Rounded")
+        case .capsule: LocalizedText(zhHans: "胶囊气泡", en: "Capsule")
+        case .minimal: LocalizedText(zhHans: "极简气泡", en: "Minimal")
+        }
+    }
+}
+
+enum ThemeButtonStyle: String, Codable, CaseIterable, Identifiable, Hashable {
+    case rounded
+    case capsule
+    case minimal
+
+    var id: String { rawValue }
+
+    var localizedTitle: LocalizedText {
+        switch self {
+        case .rounded: LocalizedText(zhHans: "圆角按钮", en: "Rounded")
+        case .capsule: LocalizedText(zhHans: "胶囊按钮", en: "Capsule")
+        case .minimal: LocalizedText(zhHans: "文字按钮", en: "Minimal")
+        }
+    }
+}
+
+/// A theme for one third-party client. It only stores configuration values;
+/// nothing here is executable code.
 struct BeautyScheme: Identifiable, Codable, Hashable {
     var id: UUID
     var name: String
@@ -77,11 +111,25 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
     var backgroundAssetID: UUID?
     var iconAssetID: UUID?
     var fontScale: Double
+    var primaryHex: String?
+    var secondaryHex: String?
+    var navigationHex: String?
+    var backgroundHex: String?
+    var bubbleHex: String?
+    var fontHex: String?
+    var bubbleStyle: BubbleStyle?
+    var buttonStyle: ThemeButtonStyle?
+    var opacity: Double?
+    var glassMaterial: Bool?
+    var spacing: Double?
+    var isFavorite: Bool
 
     static let defaultCornerRadius: Double = 22
     static let cornerRadiusRange: ClosedRange<Double> = 8...28
     static let defaultFontScale: Double = 1.0
     static let fontScaleRange: ClosedRange<Double> = 0.85...1.25
+    static let opacityRange: ClosedRange<Double> = 0.5...1.0
+    static let spacingRange: ClosedRange<Double> = 4...24
 
     init(
         id: UUID = UUID(),
@@ -95,7 +143,19 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         updatedAt: Date = Date(),
         backgroundAssetID: UUID? = nil,
         iconAssetID: UUID? = nil,
-        fontScale: Double = BeautyScheme.defaultFontScale
+        fontScale: Double = BeautyScheme.defaultFontScale,
+        primaryHex: String? = nil,
+        secondaryHex: String? = nil,
+        navigationHex: String? = nil,
+        backgroundHex: String? = nil,
+        bubbleHex: String? = nil,
+        fontHex: String? = nil,
+        bubbleStyle: BubbleStyle? = nil,
+        buttonStyle: ThemeButtonStyle? = nil,
+        opacity: Double? = nil,
+        glassMaterial: Bool? = nil,
+        spacing: Double? = nil,
+        isFavorite: Bool = false
     ) {
         self.id = id
         self.name = name
@@ -109,6 +169,18 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         self.backgroundAssetID = backgroundAssetID
         self.iconAssetID = iconAssetID
         self.fontScale = fontScale
+        self.primaryHex = primaryHex
+        self.secondaryHex = secondaryHex
+        self.navigationHex = navigationHex
+        self.backgroundHex = backgroundHex
+        self.bubbleHex = bubbleHex
+        self.fontHex = fontHex
+        self.bubbleStyle = bubbleStyle
+        self.buttonStyle = buttonStyle
+        self.opacity = opacity
+        self.glassMaterial = glassMaterial
+        self.spacing = spacing
+        self.isFavorite = isFavorite
     }
 
     /// Hand written decoding keeps presets written by earlier builds readable:
@@ -128,6 +200,18 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         backgroundAssetID = try container.decodeIfPresent(UUID.self, forKey: .backgroundAssetID)
         iconAssetID = try container.decodeIfPresent(UUID.self, forKey: .iconAssetID)
         fontScale = try container.decodeIfPresent(Double.self, forKey: .fontScale) ?? BeautyScheme.defaultFontScale
+        primaryHex = try container.decodeIfPresent(String.self, forKey: .primaryHex)
+        secondaryHex = try container.decodeIfPresent(String.self, forKey: .secondaryHex)
+        navigationHex = try container.decodeIfPresent(String.self, forKey: .navigationHex)
+        backgroundHex = try container.decodeIfPresent(String.self, forKey: .backgroundHex)
+        bubbleHex = try container.decodeIfPresent(String.self, forKey: .bubbleHex)
+        fontHex = try container.decodeIfPresent(String.self, forKey: .fontHex)
+        bubbleStyle = try container.decodeIfPresent(BubbleStyle.self, forKey: .bubbleStyle)
+        buttonStyle = try container.decodeIfPresent(ThemeButtonStyle.self, forKey: .buttonStyle)
+        opacity = try container.decodeIfPresent(Double.self, forKey: .opacity)
+        glassMaterial = try container.decodeIfPresent(Bool.self, forKey: .glassMaterial)
+        spacing = try container.decodeIfPresent(Double.self, forKey: .spacing)
+        isFavorite = try container.decodeIfPresent(Bool.self, forKey: .isFavorite) ?? false
     }
 
     var trimmedName: String {
@@ -150,6 +234,17 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         fontScale = BeautyScheme.defaultFontScale
         backgroundAssetID = nil
         iconAssetID = nil
+        primaryHex = nil
+        secondaryHex = nil
+        navigationHex = nil
+        backgroundHex = nil
+        bubbleHex = nil
+        fontHex = nil
+        bubbleStyle = nil
+        buttonStyle = nil
+        opacity = nil
+        glassMaterial = nil
+        spacing = nil
         updatedAt = Date()
     }
 }

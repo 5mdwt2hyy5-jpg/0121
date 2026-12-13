@@ -47,7 +47,8 @@ final class HomeViewModel {
         device = profile
         presence = [
             .wechat: installedAppDetector.presence(of: .wechat),
-            .qq: installedAppDetector.presence(of: .qq)
+            .qq: installedAppDetector.presence(of: .qq),
+            .douyin: installedAppDetector.presence(of: .douyin)
         ]
         signing = signingInspector.inspect()
         compatibilityStatus = evaluateCompatibility(systemVersion: profile.systemVersion)

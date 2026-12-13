@@ -43,8 +43,62 @@ struct BeautyFullPreviewView: View {
         return container.assetLibrary.image(for: asset)
     }
 
+    private var primary: Color {
+        scheme.primaryHex.flatMap(Color.init(hex:)) ?? scheme.accent.color
+    }
+
+    private var secondary: Color {
+        scheme.secondaryHex.flatMap(Color.init(hex:)) ?? primary.opacity(0.65)
+    }
+
+    private var background: Color {
+        scheme.backgroundHex.flatMap(Color.init(hex:)) ?? scheme.background.color
+    }
+
+    private var navigation: Color {
+        scheme.navigationHex.flatMap(Color.init(hex:)) ?? primary.opacity(0.18)
+    }
+
+    private var bubbleColor: Color {
+        scheme.bubbleHex.flatMap(Color.init(hex:)) ?? primary
+    }
+
+    private var textColor: Color {
+        scheme.fontHex.flatMap(Color.init(hex:)) ?? GlassTheme.Palette.textPrimary
+    }
+
+    private var opacity: Double { scheme.opacity ?? 1.0 }
+
+    private var bubbleRadius: CGFloat {
+        switch scheme.bubbleStyle {
+        case .capsule: 999
+        case .minimal: 6
+        default: max(6, scheme.cornerRadius * 0.7)
+        }
+    }
+
+    private var barRadius: CGFloat {
+        switch scheme.buttonStyle {
+        case .capsule: 999
+        case .minimal: 6
+        default: 14
+        }
+    }
+
+    private var barBackground: AnyShapeStyle {
+        scheme.glassMaterial == true
+            ? AnyShapeStyle(Material.ultraThinMaterial)
+            : AnyShapeStyle(secondary.opacity(0.25 * opacity))
+    }
+
+    private var displayTitle: String {
+        scheme.trimmedName.isEmpty
+            ? scheme.channel.displayName.value(for: language)
+            : scheme.trimmedName
+    }
+
     var body: some View {
-        VStack(spacing: GlassTheme.Spacing.sm) {
+        VStack(spacing: scheme.spacing ?? GlassTheme.Spacing.sm) {
             Picker(selection: $screen) {
                 ForEach(PreviewScreen.allCases) { screen in
                     Text(l10n.t(screen.titleKey)).tag(screen)
@@ -85,10 +139,10 @@ struct BeautyFullPreviewView: View {
                     .resizable()
                     .scaledToFill()
             } else {
-                scheme.background.color
+                background
             }
 
-            VStack(spacing: GlassTheme.Spacing.sm) {
+            VStack(spacing: scheme.spacing ?? GlassTheme.Spacing.sm) {
                 screenContent
             }
             .padding(GlassTheme.Spacing.md)
@@ -122,6 +176,21 @@ struct BeautyFullPreviewView: View {
 
     private var chatScreen: some View {
         VStack(alignment: .leading, spacing: GlassTheme.Spacing.xs) {
+            HStack(spacing: GlassTheme.Spacing.xs) {
+                Text(displayTitle)
+                    .font(textFont(size: 15, weight: .semibold))
+                    .foregroundStyle(textColor)
+                Spacer(minLength: 0)
+                Image(systemName: "ellipsis")
+                    .foregroundStyle(textColor)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(
+                navigation,
+                in: RoundedRectangle(cornerRadius: max(8, scheme.cornerRadius * 0.6), style: .continuous)
+            )
+
             bubble(LocalizedText(zhHans: "在吗？", en: "You there?").value(for: language), incoming: true)
             bubble(LocalizedText(zhHans: "在的，稍等。", en: "Yes, one moment.").value(for: language), incoming: false)
             bubble(LocalizedText(zhHans: "这是 GlassKit 的聊天界面预览。", en: "This is GlassKit's chat preview.").value(for: language), incoming: true)
@@ -133,21 +202,24 @@ struct BeautyFullPreviewView: View {
                     .foregroundStyle(GlassTheme.Palette.textTertiary)
                 Spacer()
                 Image(systemName: "arrow.up.circle.fill")
-                    .foregroundStyle(scheme.accent.color)
+                    .foregroundStyle(primary)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(.ultraThinMaterial, in: Capsule())
+            .background(
+                barBackground,
+                in: RoundedRectangle(cornerRadius: barRadius, style: .continuous)
+            )
         }
         .frame(maxHeight: .infinity, alignment: .top)
     }
 
     private var tabBarScreen: some View {
-        VStack(spacing: GlassTheme.Spacing.sm) {
+        VStack(spacing: scheme.spacing ?? GlassTheme.Spacing.sm) {
             ForEach(0..<4, id: \.self) { index in
                 HStack(spacing: GlassTheme.Spacing.sm) {
                     Circle()
-                        .fill(scheme.accent.color.opacity(0.22))
+                        .fill(primary.opacity(0.22))
                         .frame(width: 30, height: 30)
                     VStack(alignment: .leading, spacing: 3) {
                         RoundedRectangle(cornerRadius: 3)
@@ -170,12 +242,12 @@ struct BeautyFullPreviewView: View {
                             .font(.system(size: 8))
                             .hidden()
                     }
-                    .foregroundStyle(scheme.accent.color)
+                    .foregroundStyle(primary)
                     .frame(maxWidth: .infinity)
                 }
             }
             .padding(.vertical, 8)
-            .background(.ultraThinMaterial, in: Capsule())
+            .background(barBackground, in: Capsule())
         }
         .frame(maxHeight: .infinity, alignment: .top)
     }
@@ -192,12 +264,12 @@ struct BeautyFullPreviewView: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 9)
-            .background(.ultraThinMaterial, in: Capsule())
+            .background(barBackground, in: Capsule())
 
             ForEach(0..<5, id: \.self) { index in
                 HStack(spacing: GlassTheme.Spacing.sm) {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(scheme.accent.color.opacity(0.20))
+                        .fill(primary.opacity(0.20))
                         .frame(width: 34, height: 34)
                     VStack(alignment: .leading, spacing: 4) {
                         RoundedRectangle(cornerRadius: 3)
@@ -215,7 +287,7 @@ struct BeautyFullPreviewView: View {
     }
 
     private var profileScreen: some View {
-        VStack(spacing: GlassTheme.Spacing.sm) {
+        VStack(spacing: scheme.spacing ?? GlassTheme.Spacing.sm) {
             Group {
                 if let icon {
                     Image(uiImage: icon)
@@ -224,7 +296,7 @@ struct BeautyFullPreviewView: View {
                 } else {
                     Image(systemName: "person.crop.circle.fill")
                         .resizable()
-                        .foregroundStyle(scheme.accent.color.opacity(0.7))
+                        .foregroundStyle(primary.opacity(0.7))
                 }
             }
             .frame(width: 74, height: 74)
@@ -233,7 +305,7 @@ struct BeautyFullPreviewView: View {
 
             Text(LocalizedText(zhHans: "昵称", en: "Nickname").value(for: language))
                 .font(textFont(size: 16, weight: .semibold))
-                .foregroundStyle(GlassTheme.Palette.textPrimary)
+                .foregroundStyle(textColor)
 
             VStack(spacing: 0) {
                 ForEach(0..<3, id: \.self) { index in
@@ -269,14 +341,14 @@ struct BeautyFullPreviewView: View {
             if !incoming { Spacer(minLength: 44) }
             Text(text)
                 .font(textFont(size: 13))
-                .foregroundStyle(GlassTheme.Palette.textPrimary)
+                .foregroundStyle(textColor)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
                 .background(
                     incoming
-                        ? Color(uiColor: .secondarySystemBackground)
-                        : scheme.accent.color.opacity(0.24),
-                    in: RoundedRectangle(cornerRadius: max(6, scheme.cornerRadius * 0.7), style: .continuous)
+                        ? barBackground
+                        : AnyShapeStyle(bubbleColor.opacity(0.30 * opacity)),
+                    in: RoundedRectangle(cornerRadius: bubbleRadius, style: .continuous)
                 )
             if incoming { Spacer(minLength: 44) }
         }

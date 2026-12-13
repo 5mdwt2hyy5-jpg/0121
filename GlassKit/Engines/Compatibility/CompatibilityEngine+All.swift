@@ -7,6 +7,7 @@ extension CompatibilityEngine {
         var result: [SocialChannel] = []
         if !manifest.supportedWeChatVersions.isEmpty { result.append(.wechat) }
         if !manifest.supportedQQVersions.isEmpty { result.append(.qq) }
+        if !manifest.supportedDouyinVersions.isEmpty { result.append(.douyin) }
         return result.isEmpty ? [.wechat] : result
     }
 }
