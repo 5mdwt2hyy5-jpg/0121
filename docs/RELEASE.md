@@ -25,7 +25,7 @@
 **副标题**：本地优先的社交美化与诊断工具
 **类别**：工具（Utilities）
 **年龄分级建议**：17+（内容涉及客户端修改、账号风险与安全讨论；不含成人内容）
-**关键词**：美化,主题,插件,IPA,签名,诊断,微信,QQ
+**关键词**：美化,主题,插件,IPA,签名,诊断,微信,QQ,抖音
 
 **描述（中文草稿）**
 
@@ -42,7 +42,7 @@
 
 > GlassKit is a local-first iOS analysis and theming toolkit.
 >
-> · Design colour, type, radius and wallpaper presets for WeChat and QQ, previewed inside GlassKit
+> · Design colour, type, radius and wallpaper presets for WeChat, QQ and Douyin, previewed inside GlassKit
 > · Import an IPA for read-only static diagnostics: Info.plist, code signature, provisioning profile, certificate validity, entitlements and dynamic libraries
 > · Import plugin manifests and `.glassplugin` packages with sha256 verification, dependency, conflict and compatibility checks
 > · Record runtime environment and manual verification results, export an adaptation plan
