@@ -1,4 +1,4 @@
-import XCTest
+﻿import XCTest
 @testable import GlassKit
 
 @MainActor
@@ -76,6 +76,7 @@ final class AdaptationEngineTests: XCTestCase {
         version: String = "1.0.0",
         minimumIOS: String = "17.0",
         wechat: [String] = ["8.0"],
+        qq: [String] = [],
         capabilities: [String] = []
     ) -> PluginRecord {
         PluginRecord(
@@ -87,6 +88,7 @@ final class AdaptationEngineTests: XCTestCase {
                 source: "local",
                 minimumIOSVersion: minimumIOS,
                 supportedWeChatVersions: wechat,
+                supportedQQVersions: qq,
                 capabilities: capabilities
             ),
             sourceFileName: "\(id).json"
@@ -167,7 +169,7 @@ final class AdaptationEngineTests: XCTestCase {
 
     func testQQSchemeUsesQQCapabilities() {
         let qqScheme = BeautyScheme(name: "QQ", channel: .qq)
-        let plugin = record(id: "com.example.qq", wechat: [], capabilities: ["qq.tabBar"])
+        let plugin = record(id: "com.example.qq", wechat: [], qq: ["9.0"], capabilities: ["qq.tabBar"])
         let report = engine.build(
             scheme: qqScheme,
             plugins: [plugin],
