@@ -1,4 +1,4 @@
-﻿name: iOS Build
+name: iOS Build
 
 on:
   push:
@@ -19,7 +19,7 @@ env:
 jobs:
   tests:
     name: Unit tests (simulator)
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - name: Install XcodeGen
