@@ -1,4 +1,4 @@
-﻿# GlassKit
+# GlassKit
 
 iOS 原生第三方 App 美化与分析平台。美化对象是用户手机里的微信、QQ、抖音，而不是 GlassKit 自己：每个 App 有独立适配器、独立主题与独立能力表。已完成的模块包括原生设计系统与五个页面、本地数据层、插件清单与插件包管理、兼容性与依赖分析、签名环境检测、IPA 静态诊断、主题工坊（颜色/圆角/字号/透明度/毛玻璃/壁纸/图标、实时预览、撤销重做、图片取色、导入导出）、适配评估与人工验证记录。
 
@@ -147,4 +147,5 @@ xcodebuild test -project GlassKit.xcodeproj -scheme GlassKit \
 - 完整数据清单与删除方式：[docs/PRIVACY.md](docs/PRIVACY.md)
 - 威胁模型与已知限制：[docs/SECURITY.md](docs/SECURITY.md)
 - 上架材料与审核备注：[docs/RELEASE.md](docs/RELEASE.md)
+- **自动构建、IPA 校验与爱思签名安装流程：[docs/BUILD.md](docs/BUILD.md)**
 - 备份只包含设置、方案、插件清单与操作历史，不含素材图片、插件包、IPA 副本或证书私钥。
