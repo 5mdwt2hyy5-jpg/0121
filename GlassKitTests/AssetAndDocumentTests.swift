@@ -23,12 +23,15 @@ final class AssetLibraryTests: XCTestCase {
         let library = AssetLibrary(store: dataStore, directory: try makeDirectory())
 
         let asset = try library.importImage(data: pngData, kind: .wallpaper, originalName: "wall")
+        let wallpapers = library.assets(for: .wallpaper).count
+        let loadedImage = library.image(for: asset)
+        let fileExists = FileManager.default.fileExists(atPath: library.imageURL(for: asset).path)
 
-        XCTAssertEqual(library.assets(for: .wallpaper).count, 1)
+        XCTAssertEqual(wallpapers, 1)
         XCTAssertEqual(asset.pixelWidth, 1)
         XCTAssertEqual(asset.pixelHeight, 1)
-        XCTAssertTrue(FileManager.default.fileExists(atPath: library.imageURL(for: asset).path))
-        XCTAssertNotNil(library.image(for: asset))
+        XCTAssertTrue(fileExists)
+        XCTAssertNotNil(loadedImage)
     }
 
     func testImportPersistsAcrossInstances() throws {
@@ -38,9 +41,11 @@ final class AssetLibraryTests: XCTestCase {
         _ = try first.importImage(data: pngData, kind: .icon, originalName: "icon")
 
         let second = AssetLibrary(store: dataStore, directory: directory)
+        let icons = second.assets(for: .icon).count
+        let wallpapers = second.assets(for: .wallpaper).count
 
-        XCTAssertEqual(second.assets(for: .icon).count, 1)
-        XCTAssertEqual(second.assets(for: .wallpaper).count, 0)
+        XCTAssertEqual(icons, 1)
+        XCTAssertEqual(wallpapers, 0)
     }
 
     func testDeleteRemovesFileAndRecord() throws {
@@ -50,18 +55,29 @@ final class AssetLibraryTests: XCTestCase {
 
         try library.delete(asset)
 
-        XCTAssertTrue(library.assets.isEmpty)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+        let remaining = library.assets.count
+        let fileExists = FileManager.default.fileExists(atPath: url.path)
+        XCTAssertEqual(remaining, 0)
+        XCTAssertFalse(fileExists)
     }
 
     func testInvalidImageIsRejected() throws {
         let library = AssetLibrary(store: InMemoryDataStore(), directory: try makeDirectory())
 
-        XCTAssertThrowsError(try library.importImage(data: Data("not an image".utf8), kind: .icon, originalName: "bad"))
-        XCTAssertTrue(library.assets.isEmpty)
+        var rejected = false
+        do {
+            _ = try library.importImage(data: Data("not an image".utf8), kind: .icon, originalName: "bad")
+        } catch {
+            rejected = true
+        }
+
+        let remaining = library.assets.count
+        XCTAssertTrue(rejected)
+        XCTAssertEqual(remaining, 0)
     }
 }
 
+@MainActor
 final class BeautySchemeDocumentTests: XCTestCase {
     private let service = BeautySchemeDocumentService()
 
@@ -102,12 +118,28 @@ final class BeautySchemeDocumentTests: XCTestCase {
         )
 
         let data = try encodePayload(payload)
-        XCTAssertThrowsError(try service.decode(data))
+        let localService = service
+
+        var rejected = false
+        do {
+            _ = try localService.decode(data)
+        } catch {
+            rejected = true
+        }
+        XCTAssertTrue(rejected)
     }
 
     func testRejectsNamelessPreset() throws {
         let data = try service.encode(schemes: [BeautyScheme(name: "   ", channel: .wechat)])
-        XCTAssertThrowsError(try service.decode(data))
+        let localService = service
+
+        var rejected = false
+        do {
+            _ = try localService.decode(data)
+        } catch {
+            rejected = true
+        }
+        XCTAssertTrue(rejected)
     }
 
     func testDecodesLegacyPresetWithoutNewFields() throws {
@@ -149,8 +181,11 @@ final class BeautySchemeDocumentTests: XCTestCase {
         let imported = try service.decode(data)
         let count = model.importSchemes(imported)
 
+        let schemeCount = store.schemes.count
+        let importEvents = audit.events.filter { $0.kind == .schemeImported }.count
+
         XCTAssertEqual(count, 2)
-        XCTAssertEqual(store.schemes.count, 2)
-        XCTAssertEqual(audit.events.filter { $0.kind == .schemeImported }.count, 2)
+        XCTAssertEqual(schemeCount, 2)
+        XCTAssertEqual(importEvents, 2)
     }
 }
