@@ -1,4 +1,4 @@
-import Foundation
+﻿import Foundation
 
 enum InflateError: Error, Equatable {
     case truncated
@@ -57,9 +57,12 @@ struct Inflater {
         return output
     }
 
-    private static func limitReached(_ limit: Int?, _ output: [UInt8]) -> Bool {
-        guard let limit else { return false }
-        return output.count >= limit
+    private static func enforceLimit(_ limit: Int?, _ output: inout [UInt8]) throws {
+        guard let limit, output.count >= limit else { return }
+        if output.count > limit {
+            output.removeLast(output.count - limit)
+        }
+        throw LimitReached()
     }
 
     // MARK: - Blocks
@@ -92,7 +95,7 @@ struct Inflater {
         limit: Int?
     ) throws {
         while true {
-            if limitReached(limit, output) { throw LimitReached() }
+            try enforceLimit(limit, &output)
 
             let symbol = try literal.decode(&reader)
             if symbol < 256 {
@@ -118,7 +121,7 @@ struct Inflater {
             for index in 0..<length {
                 output.append(output[start + index])
             }
-            if limitReached(limit, output) { throw LimitReached() }
+            try enforceLimit(limit, &output)
         }
     }
 
