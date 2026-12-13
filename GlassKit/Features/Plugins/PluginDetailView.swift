@@ -188,11 +188,9 @@ struct PluginDetailView: View {
     }
 
     private var integrityTone: StatusPill.Tone {
-        switch record.integrityVerified {
-        case true: .success
-        case false: .danger
-        case nil: .neutral
-        }
+        if record.integrityVerified == true { return .success }
+        if record.integrityVerified == false { return .danger }
+        return .neutral
     }
 
     // MARK: - Dependencies
