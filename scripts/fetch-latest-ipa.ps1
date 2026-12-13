@@ -36,21 +36,25 @@ if ($LASTEXITCODE -ne 0) {
     throw "gh 未登录 GitHub。请执行：gh auth login（选择 GitHub.com，浏览器/设备码登录）。"
 }
 
-Write-Host "查询最近一次成功的构建..." -ForegroundColor Cyan
-$runsJson = & $gh run list -R $Repo --workflow $Workflow --status success --limit 1 --json databaseId,displayTitle,headSha,createdAt,number
-$runs = @($runsJson | ConvertFrom-Json)
-if ($runs.Count -eq 0 -or -not $runs[0]) {
-    throw "没有找到成功的构建。请先在 GitHub Actions 里运行 iOS Build。"
+Write-Host "查找最近一次带 IPA artifact 的构建..." -ForegroundColor Cyan
+$artifactsJson = & $gh api "repos/$Repo/actions/artifacts?per_page=50"
+$artifact = ($artifactsJson | ConvertFrom-Json).artifacts |
+    Where-Object { $_.name -eq $ArtifactName -and -not $_.expired } |
+    Sort-Object created_at -Descending |
+    Select-Object -First 1
+if (-not $artifact) {
+    throw "最近 50 个 artifact 里没有 GlassKit-unsigned-ipa。请先在 GitHub Actions 里运行 iOS Build。"
 }
-$run = $runs[0]
-Write-Host ("run #{0}  {1}  {2}" -f $run.number, $run.createdAt, $run.displayTitle)
+$runId = $artifact.workflow_run.id
+$run = & $gh api "repos/$Repo/actions/runs/$runId" | ConvertFrom-Json
+Write-Host ("run #{0}  {1}  artifact {2}" -f $run.run_number, $run.created_at, $artifact.created_at)
 
-$temp = Join-Path $env:TEMP ("glasskit-ipa-" + $run.databaseId)
+$temp = Join-Path $env:TEMP ("glasskit-ipa-" + $runId)
 Remove-Item $temp -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Path $temp -Force | Out-Null
 
 Write-Host "下载 IPA artifact..." -ForegroundColor Cyan
-& $gh run download $run.databaseId -R $Repo -n $ArtifactName -D $temp
+& $gh run download $runId -R $Repo -n $ArtifactName -D $temp
 if ($LASTEXITCODE -ne 0) { throw "artifact 下载失败。" }
 
 $ipa = Get-ChildItem $temp -Filter *.ipa -File | Select-Object -First 1
