@@ -13,15 +13,8 @@ struct GlassCard<Content: View>: View {
         content
             .padding(GlassTheme.Layout.cardPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: 26, style: .continuous)
-                    .fill(GlassTheme.Palette.card)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 26, style: .continuous)
-                    .strokeBorder(GlassTheme.Palette.stroke.opacity(0.5), lineWidth: 0.5)
-            )
-            .shadow(color: Color.black.opacity(0.03), radius: 8, x: 0, y: 3)
+            .glassSurface(cornerRadius: 26)
+            .shadow(color: Color.black.opacity(0.04), radius: 10, x: 0, y: 4)
     }
 }
 
@@ -61,7 +54,7 @@ struct StatusPill: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .foregroundStyle(foreground)
-            .background(foreground.opacity(0.14), in: Capsule())
+            .glassPill(tint: foreground.opacity(0.16))
     }
 
     private var foreground: Color {

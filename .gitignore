@@ -33,3 +33,4 @@ codemagic-artifacts/
 
 # Local build output
 dist/
+dist-fresh/

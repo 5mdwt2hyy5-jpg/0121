@@ -1,4 +1,4 @@
-name: iOS Build
+﻿name: iOS Build
 
 on:
   push:
@@ -19,7 +19,7 @@ env:
 jobs:
   tests:
     name: Unit tests (simulator)
-    runs-on: macos-15-intel
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - name: Install XcodeGen
@@ -78,7 +78,7 @@ jobs:
 
   unsigned-ipa:
     name: Unsigned IPA (for 爱思 signing)
-    runs-on: macos-15-intel
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - name: Install XcodeGen

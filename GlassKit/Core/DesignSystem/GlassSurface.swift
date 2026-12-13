@@ -15,7 +15,7 @@ struct GlassSurfaceModifier: ViewModifier {
         #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             content
-                .glassEffect(.regular.tint(tint), in: shape)
+                .glassEffect(.regular.tint(tint ?? .clear), in: shape)
                 .overlay(shape.strokeBorder(GlassTheme.Palette.stroke, lineWidth: 0.5))
         } else {
             fallback(content, shape: shape)
@@ -40,5 +40,47 @@ extension View {
         tint: Color? = GlassTheme.Palette.glassTint
     ) -> some View {
         modifier(GlassSurfaceModifier(cornerRadius: cornerRadius, tint: tint))
+    }
+
+    /// Uses the native Liquid Glass button styles on iOS 26+, and the standard
+    /// bordered styles everywhere else. The page layout is unchanged.
+    @ViewBuilder
+    func glassButtonStyle(prominent: Bool = false) -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            if prominent {
+                self.buttonStyle(.glassProminent)
+            } else {
+                self.buttonStyle(.glass)
+            }
+        } else {
+            fallbackButtonStyle(prominent: prominent)
+        }
+        #else
+        fallbackButtonStyle(prominent: prominent)
+        #endif
+    }
+
+    @ViewBuilder
+    private func fallbackButtonStyle(prominent: Bool) -> some View {
+        if prominent {
+            self.buttonStyle(.borderedProminent)
+        } else {
+            self.buttonStyle(.bordered)
+        }
+    }
+
+    /// Capsule-shaped glass for status pills. Tint is semantic, not decorative.
+    @ViewBuilder
+    func glassPill(tint: Color) -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            self.glassEffect(.regular.tint(tint), in: Capsule())
+        } else {
+            self.background(tint, in: Capsule())
+        }
+        #else
+        self.background(tint, in: Capsule())
+        #endif
     }
 }

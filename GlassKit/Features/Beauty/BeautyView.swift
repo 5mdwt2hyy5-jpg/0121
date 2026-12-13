@@ -1,4 +1,4 @@
-import PhotosUI
+﻿import PhotosUI
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -200,7 +200,7 @@ struct BeautyView: View {
                             Label(l10n.t(.beautyNewScheme), systemImage: "plus")
                                 .font(.subheadline)
                         }
-                        .buttonStyle(.bordered)
+                        .glassButtonStyle()
                         .tint(GlassTheme.Palette.accent)
                     }
                 } else {
@@ -306,7 +306,7 @@ struct BeautyView: View {
                 Label(l10n.t(.beautyFullPreview), systemImage: "rectangle.expand.vertical")
                     .font(.subheadline)
             }
-            .buttonStyle(.bordered)
+            .glassButtonStyle()
             .tint(GlassTheme.Palette.accent)
 
             Text(l10n.t(.beautyPreviewCaption))
@@ -433,7 +433,7 @@ struct BeautyView: View {
                         Label(l10n.t(.beautyExportAll), systemImage: "square.and.arrow.up")
                             .font(.subheadline)
                     }
-                    .buttonStyle(.bordered)
+                    .glassButtonStyle()
                     .tint(GlassTheme.Palette.accent)
 
                     if let exportURL {
@@ -451,7 +451,7 @@ struct BeautyView: View {
                         Label(l10n.t(.beautyImportSchemes), systemImage: "square.and.arrow.down")
                             .font(.subheadline)
                     }
-                    .buttonStyle(.bordered)
+                    .glassButtonStyle()
                     .tint(GlassTheme.Palette.accent)
 
                     if let importedCount {
