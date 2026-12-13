@@ -1,0 +1,19 @@
+{
+  "formatVersion": 1,
+  "generatedAt": "2026-12-01T00:00:00Z",
+  "sourceName": "Example Source (sample)",
+  "entries": [
+    {
+      "id": "com.example.glass-theme",
+      "latestVersion": "1.2.0",
+      "withdrawn": false,
+      "note": "示例：可用更新"
+    },
+    {
+      "id": "com.example.old-plugin",
+      "latestVersion": "2.0.0",
+      "withdrawn": true,
+      "note": "示例：已被来源撤回"
+    }
+  ]
+}
