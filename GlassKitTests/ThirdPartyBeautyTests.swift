@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 import UIKit
 import XCTest
 @testable import GlassKit
@@ -46,7 +46,7 @@ final class TargetAdapterTests: XCTestCase {
         XCTAssertNil(cleaned.bubbleStyle)
         XCTAssertNil(cleaned.glassMaterial)
         XCTAssertNil(cleaned.spacing)
-        XCTAssertNil(cleaned.iconAssetID)
+        XCTAssertNotNil(cleaned.iconAssetID) // Douyin supports icon replacement via re-signing
         XCTAssertEqual(cleaned.opacity, 0.8)
     }
 
