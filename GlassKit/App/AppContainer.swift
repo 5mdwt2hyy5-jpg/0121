@@ -13,6 +13,8 @@ final class AppContainer {
     let auditLog: AuditLogStore
     let beautyStore: BeautySchemeStore
     let pluginLibrary: PluginLibrary
+    let assetLibrary: AssetLibrary
+    let schemeDocumentService: BeautySchemeDocumentService
     let router: AppRouter
 
     let deviceInfoProvider: DeviceInfoProvider
@@ -33,6 +35,10 @@ final class AppContainer {
         let auditLog = AuditLogStore(store: dataStore)
         let beautyStore = BeautySchemeStore(store: dataStore)
         let pluginLibrary = PluginLibrary(store: dataStore)
+        let assetDirectory = (try? AssetLibrary.defaultDirectory())
+            ?? FileManager.default.temporaryDirectory.appendingPathComponent("GlassKitAssets", isDirectory: true)
+        let assetLibrary = AssetLibrary(store: dataStore, directory: assetDirectory)
+        let schemeDocumentService = BeautySchemeDocumentService()
         let router = AppRouter()
         let deviceInfoProvider = DeviceInfoProvider()
         let installedAppDetector = InstalledAppDetector()
@@ -43,6 +49,8 @@ final class AppContainer {
         self.auditLog = auditLog
         self.beautyStore = beautyStore
         self.pluginLibrary = pluginLibrary
+        self.assetLibrary = assetLibrary
+        self.schemeDocumentService = schemeDocumentService
         self.router = router
         self.deviceInfoProvider = deviceInfoProvider
         self.installedAppDetector = installedAppDetector
@@ -90,12 +98,17 @@ final class AppContainer {
         settings.reload()
         beautyStore.reload()
         pluginLibrary.reload()
+        assetLibrary.reload()
         auditLog.reload()
         homeModel.refresh()
     }
 
     func deleteDataFile(_ key: StorageKey) throws {
-        try dataStore.delete(key)
+        if key == .beautyAssets {
+            assetLibrary.deleteAllFiles()
+        } else {
+            try dataStore.delete(key)
+        }
         reloadAll()
     }
 

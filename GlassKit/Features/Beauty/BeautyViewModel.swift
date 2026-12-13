@@ -74,4 +74,25 @@ final class BeautyViewModel {
             lastError = .unsupportedOperation(error.localizedDescription)
         }
     }
+
+    /// Adds presets decoded from an imported file. Returns how many were stored;
+    /// identifiers were already remapped by the document service.
+    @discardableResult
+    func importSchemes(_ schemes: [BeautyScheme]) -> Int {
+        var imported = 0
+        for scheme in schemes {
+            do {
+                let created = try store.create(scheme)
+                auditLog.record(.schemeImported, subject: created.trimmedName)
+                imported += 1
+            } catch let error as AppError {
+                lastError = error
+                break
+            } catch {
+                lastError = .unsupportedOperation(error.localizedDescription)
+                break
+            }
+        }
+        return imported
+    }
 }

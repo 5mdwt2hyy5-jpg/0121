@@ -91,6 +91,53 @@ struct BeautySchemeEditorView: View {
             }
 
             Section {
+                VStack(alignment: .leading, spacing: GlassTheme.Spacing.xxs) {
+                    HStack {
+                        Text(l10n.t(.beautyFontScale))
+                        Spacer()
+                        Text("\(Int((draft.fontScale * 100).rounded()))%")
+                            .monospacedDigit()
+                            .foregroundStyle(GlassTheme.Palette.textSecondary)
+                    }
+                    Slider(
+                        value: $draft.fontScale,
+                        in: BeautyScheme.fontScaleRange,
+                        step: 0.05
+                    )
+                }
+            } header: {
+                Text(l10n.t(.beautyFontScale))
+            }
+
+            Section {
+                Picker(selection: $draft.backgroundAssetID) {
+                    Text(l10n.t(.commonNone)).tag(UUID?.none)
+                    ForEach(container.assetLibrary.assets(for: .wallpaper)) { asset in
+                        Text(asset.originalName).tag(Optional(asset.id))
+                    }
+                } label: {
+                    Text(l10n.t(.beautyWallpaper))
+                }
+
+                Picker(selection: $draft.iconAssetID) {
+                    Text(l10n.t(.commonNone)).tag(UUID?.none)
+                    ForEach(container.assetLibrary.assets(for: .icon)) { asset in
+                        Text(asset.originalName).tag(Optional(asset.id))
+                    }
+                } label: {
+                    Text(l10n.t(.beautyIcon))
+                }
+
+                NavigationLink {
+                    AssetLibraryView()
+                } label: {
+                    Label(l10n.t(.beautyAssetsSection), systemImage: "photo.on.rectangle")
+                }
+            } header: {
+                Text(l10n.t(.beautyAssetsSection))
+            }
+
+            Section {
                 BeautyPreviewCard(scheme: draft)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)

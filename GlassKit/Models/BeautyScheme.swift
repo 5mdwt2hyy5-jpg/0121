@@ -74,9 +74,14 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
     var cornerRadius: Double
     var createdAt: Date
     var updatedAt: Date
+    var backgroundAssetID: UUID?
+    var iconAssetID: UUID?
+    var fontScale: Double
 
     static let defaultCornerRadius: Double = 22
     static let cornerRadiusRange: ClosedRange<Double> = 8...28
+    static let defaultFontScale: Double = 1.0
+    static let fontScaleRange: ClosedRange<Double> = 0.85...1.25
 
     init(
         id: UUID = UUID(),
@@ -87,7 +92,10 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         background: BeautyBackground = .pureWhite,
         cornerRadius: Double = BeautyScheme.defaultCornerRadius,
         createdAt: Date = Date(),
-        updatedAt: Date = Date()
+        updatedAt: Date = Date(),
+        backgroundAssetID: UUID? = nil,
+        iconAssetID: UUID? = nil,
+        fontScale: Double = BeautyScheme.defaultFontScale
     ) {
         self.id = id
         self.name = name
@@ -98,6 +106,28 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         self.cornerRadius = cornerRadius
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+        self.backgroundAssetID = backgroundAssetID
+        self.iconAssetID = iconAssetID
+        self.fontScale = fontScale
+    }
+
+    /// Hand written decoding keeps presets written by earlier builds readable:
+    /// the asset identifiers and the text scale were added later and default to
+    /// "no wallpaper / no icon / 100%".
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        channel = try container.decode(SocialChannel.self, forKey: .channel)
+        font = try container.decodeIfPresent(BeautyFontStyle.self, forKey: .font) ?? .system
+        accent = try container.decodeIfPresent(BeautyAccent.self, forKey: .accent) ?? .sky
+        background = try container.decodeIfPresent(BeautyBackground.self, forKey: .background) ?? .pureWhite
+        cornerRadius = try container.decodeIfPresent(Double.self, forKey: .cornerRadius) ?? BeautyScheme.defaultCornerRadius
+        createdAt = try container.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
+        updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt) ?? Date()
+        backgroundAssetID = try container.decodeIfPresent(UUID.self, forKey: .backgroundAssetID)
+        iconAssetID = try container.decodeIfPresent(UUID.self, forKey: .iconAssetID)
+        fontScale = try container.decodeIfPresent(Double.self, forKey: .fontScale) ?? BeautyScheme.defaultFontScale
     }
 
     var trimmedName: String {
@@ -117,6 +147,9 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         accent = .sky
         background = .pureWhite
         cornerRadius = BeautyScheme.defaultCornerRadius
+        fontScale = BeautyScheme.defaultFontScale
+        backgroundAssetID = nil
+        iconAssetID = nil
         updatedAt = Date()
     }
 }

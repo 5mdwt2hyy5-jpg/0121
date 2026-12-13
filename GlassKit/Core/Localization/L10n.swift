@@ -43,6 +43,14 @@ enum L10nKey: String, CaseIterable {
     case beautyClientSection, beautyClientFootnote, beautyClientStatusNeedsPlugin
     case beautyImportExportTitle, beautyImportExportNote
     case beautySchemeChannel, beautySchemeUpdated, beautyNameRequired
+    case beautyAssetsSection, beautyAssetsEmptyTitle, beautyAssetsEmptyMessage
+    case beautyAssetImportPhotos, beautyAssetImportFiles, beautyAssetKindWallpaper
+    case beautyAssetKindIcon, beautyAssetDeleteConfirmTitle, beautyAssetDeleteConfirmMessage
+    case beautyWallpaper, beautyIcon, beautyFontScale, beautyFullPreview
+    case beautyExportSection, beautyExportAll, beautyExportReady, beautyExportNote
+    case beautyImportSchemes, beautyImportSuccess, beautyImportFailedTitle
+    case beautyPreviewScreenChat, beautyPreviewScreenTabBar, beautyPreviewScreenSearch
+    case beautyPreviewScreenProfile
 
     // Signing
     case signingTitle, signingSubtitle
@@ -92,10 +100,11 @@ enum L10nKey: String, CaseIterable {
     case auditSchemeCreated, auditSchemeUpdated, auditSchemeDeleted, auditSchemeDuplicated
     case auditPluginImported, auditPluginRemoved, auditPluginRejected
     case auditSettingsChanged, auditBackupExported, auditDataFileDeleted
+    case auditSchemeImported, auditAssetImported, auditAssetDeleted
 
     // Errors
     case errorTitle, errorGeneric, errorInvalidManifest, errorFileAccess
-    case errorStorage, errorPersistence
+    case errorStorage, errorPersistence, errorInvalidScheme, errorInvalidAsset
 }
 
 struct L10n {
@@ -219,6 +228,30 @@ struct L10n {
         .beautySchemeChannel: "客户端",
         .beautySchemeUpdated: "更新于 %@",
         .beautyNameRequired: "请填写方案名称。",
+        .beautyAssetsSection: "素材",
+        .beautyAssetsEmptyTitle: "还没有素材",
+        .beautyAssetsEmptyMessage: "从照片或文件导入壁纸与图标，只保存在本机。",
+        .beautyAssetImportPhotos: "从照片导入",
+        .beautyAssetImportFiles: "从文件导入",
+        .beautyAssetKindWallpaper: "壁纸",
+        .beautyAssetKindIcon: "图标",
+        .beautyAssetDeleteConfirmTitle: "删除素材？",
+        .beautyAssetDeleteConfirmMessage: "图片文件将从本机删除，使用它的方案会回到默认背景。",
+        .beautyWallpaper: "背景壁纸",
+        .beautyIcon: "应用图标",
+        .beautyFontScale: "字号",
+        .beautyFullPreview: "全屏预览",
+        .beautyExportSection: "导入与导出",
+        .beautyExportAll: "导出方案文件",
+        .beautyExportReady: "方案文件已生成，可用系统分享保存。",
+        .beautyExportNote: "导出为 GlassKit JSON，只包含方案参数；不含客户端修改，也不含素材图片。",
+        .beautyImportSchemes: "导入方案文件",
+        .beautyImportSuccess: "已导入 %ld 个方案。",
+        .beautyImportFailedTitle: "方案文件无法导入",
+        .beautyPreviewScreenChat: "聊天",
+        .beautyPreviewScreenTabBar: "底栏",
+        .beautyPreviewScreenSearch: "搜索",
+        .beautyPreviewScreenProfile: "资料",
 
         .signingTitle: "签名中心",
         .signingSubtitle: "签名方式说明与本机构建环境",
@@ -284,7 +317,7 @@ struct L10n {
         .profileBackup: "备份与导出",
         .profileBackupGenerate: "生成备份文件",
         .profileBackupReady: "备份文件已生成，可通过系统分享保存。",
-        .profileBackupNote: "备份包含设置、美化方案、插件清单与操作历史，不包含证书私钥。",
+        .profileBackupNote: "备份包含设置、美化方案、插件清单与操作历史，不包含证书私钥，也不包含素材图片。",
         .profileActivity: "操作历史",
         .profileRiskRecords: "风险记录",
         .profileAbout: "关于 GlassKit",
@@ -332,13 +365,18 @@ struct L10n {
         .auditSettingsChanged: "修改了设置",
         .auditBackupExported: "导出了备份",
         .auditDataFileDeleted: "删除了数据文件",
+        .auditSchemeImported: "导入了美化方案",
+        .auditAssetImported: "导入了素材",
+        .auditAssetDeleted: "删除了素材",
 
         .errorTitle: "操作失败",
         .errorGeneric: "请稍后重试。",
         .errorInvalidManifest: "插件清单缺少必填字段或格式不正确。",
         .errorFileAccess: "无法访问该文件。",
         .errorStorage: "本地存储不可用，数据不会被保存。",
-        .errorPersistence: "保存失败。"
+        .errorPersistence: "保存失败。",
+        .errorInvalidScheme: "方案文件缺少字段或版本不受支持。",
+        .errorInvalidAsset: "这张图片无法读取。"
     ]
 
     static let english: [L10nKey: String] = [
@@ -447,6 +485,30 @@ struct L10n {
         .beautySchemeChannel: "Client",
         .beautySchemeUpdated: "Updated %@",
         .beautyNameRequired: "Enter a name for the preset.",
+        .beautyAssetsSection: "Assets",
+        .beautyAssetsEmptyTitle: "No assets yet",
+        .beautyAssetsEmptyMessage: "Import wallpapers and icons from Photos or Files. They stay on this device.",
+        .beautyAssetImportPhotos: "Import from Photos",
+        .beautyAssetImportFiles: "Import from Files",
+        .beautyAssetKindWallpaper: "Wallpaper",
+        .beautyAssetKindIcon: "Icon",
+        .beautyAssetDeleteConfirmTitle: "Delete asset?",
+        .beautyAssetDeleteConfirmMessage: "The image is removed from this device and presets using it fall back to the default background.",
+        .beautyWallpaper: "Wallpaper",
+        .beautyIcon: "App icon",
+        .beautyFontScale: "Text size",
+        .beautyFullPreview: "Full preview",
+        .beautyExportSection: "Import & export",
+        .beautyExportAll: "Export presets",
+        .beautyExportReady: "Preset file created. Use the share sheet to save it.",
+        .beautyExportNote: "Exported as GlassKit JSON with preset values only; it contains no client modifications and no asset images.",
+        .beautyImportSchemes: "Import preset file",
+        .beautyImportSuccess: "Imported %ld preset(s).",
+        .beautyImportFailedTitle: "Preset file rejected",
+        .beautyPreviewScreenChat: "Chat",
+        .beautyPreviewScreenTabBar: "Tab bar",
+        .beautyPreviewScreenSearch: "Search",
+        .beautyPreviewScreenProfile: "Profile",
 
         .signingTitle: "Signing",
         .signingSubtitle: "Signing modes and this build's environment",
@@ -512,7 +574,7 @@ struct L10n {
         .profileBackup: "Backup & export",
         .profileBackupGenerate: "Create backup file",
         .profileBackupReady: "Backup created. Use the system share sheet to save it.",
-        .profileBackupNote: "A backup contains settings, beauty presets, plugin manifests and activity history. It never contains private keys.",
+        .profileBackupNote: "A backup contains settings, beauty presets, plugin manifests and activity history. It never contains private keys or asset images.",
         .profileActivity: "Activity",
         .profileRiskRecords: "Risk records",
         .profileAbout: "About GlassKit",
@@ -560,12 +622,17 @@ struct L10n {
         .auditSettingsChanged: "Changed settings",
         .auditBackupExported: "Exported backup",
         .auditDataFileDeleted: "Deleted data file",
+        .auditSchemeImported: "Imported beauty presets",
+        .auditAssetImported: "Imported asset",
+        .auditAssetDeleted: "Deleted asset",
 
         .errorTitle: "Something went wrong",
         .errorGeneric: "Please try again.",
         .errorInvalidManifest: "The manifest is missing required fields or is malformed.",
         .errorFileAccess: "The file could not be accessed.",
         .errorStorage: "Local storage is unavailable; changes will not be saved.",
-        .errorPersistence: "Saving failed."
+        .errorPersistence: "Saving failed.",
+        .errorInvalidScheme: "The preset file is missing fields or uses an unsupported version.",
+        .errorInvalidAsset: "This image could not be read."
     ]
 }

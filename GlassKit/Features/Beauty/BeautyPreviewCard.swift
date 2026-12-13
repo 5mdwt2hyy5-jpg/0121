@@ -4,6 +4,7 @@ import UIKit
 /// A preview of the preset rendered with GlassKit's own sample content. It is
 /// clearly labelled so it can never be mistaken for a modified WeChat or QQ.
 struct BeautyPreviewCard: View {
+    @Environment(AppContainer.self) private var container
     @Environment(AppSettings.self) private var settings
     let scheme: BeautyScheme
 
@@ -16,9 +17,28 @@ struct BeautyPreviewCard: View {
             : scheme.trimmedName
     }
 
+    private var wallpaper: UIImage? {
+        guard let id = scheme.backgroundAssetID,
+              let asset = container.assetLibrary.asset(id: id) else { return nil }
+        return container.assetLibrary.image(for: asset)
+    }
+
+    private var icon: UIImage? {
+        guard let id = scheme.iconAssetID,
+              let asset = container.assetLibrary.asset(id: id) else { return nil }
+        return container.assetLibrary.image(for: asset)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: GlassTheme.Spacing.sm) {
-            HStack(alignment: .firstTextBaseline) {
+            HStack(alignment: .center, spacing: GlassTheme.Spacing.xs) {
+                if let icon {
+                    Image(uiImage: icon)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 22, height: 22)
+                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                }
                 StatusPill(text: l10n.t(.beautyPreviewBadge), tone: .info)
                 Spacer(minLength: GlassTheme.Spacing.sm)
                 Text(displayName)
@@ -27,8 +47,14 @@ struct BeautyPreviewCard: View {
             }
 
             ZStack {
-                RoundedRectangle(cornerRadius: scheme.cornerRadius, style: .continuous)
-                    .fill(scheme.background.color)
+                if let wallpaper {
+                    Image(uiImage: wallpaper)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    RoundedRectangle(cornerRadius: scheme.cornerRadius, style: .continuous)
+                        .fill(scheme.background.color)
+                }
 
                 VStack(alignment: .leading, spacing: GlassTheme.Spacing.xs) {
                     bubble(LocalizedText(zhHans: "在吗？", en: "You there?").value(for: language), incoming: true)
@@ -38,6 +64,7 @@ struct BeautyPreviewCard: View {
                 .padding(GlassTheme.Spacing.md)
             }
             .frame(height: 170)
+            .clipShape(RoundedRectangle(cornerRadius: scheme.cornerRadius, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: scheme.cornerRadius, style: .continuous)
                     .strokeBorder(GlassTheme.Palette.stroke, lineWidth: 0.5)
@@ -52,6 +79,8 @@ struct BeautyPreviewCard: View {
                 Text(scheme.font.localizedTitle.value(for: language))
                 Text("·")
                 Text("\(Int(scheme.cornerRadius)) pt")
+                Text("·")
+                Text("\(Int((scheme.fontScale * 100).rounded()))%")
             }
             .font(.caption2)
             .foregroundStyle(GlassTheme.Palette.textSecondary)
@@ -65,7 +94,7 @@ struct BeautyPreviewCard: View {
         HStack {
             if !incoming { Spacer(minLength: 48) }
             Text(text)
-                .font(.system(.footnote, design: scheme.font.design))
+                .font(.system(size: 13 * scheme.fontScale, design: scheme.font.design))
                 .foregroundStyle(GlassTheme.Palette.textPrimary)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)

@@ -10,6 +10,8 @@ enum AppError: Error, LocalizedError, Equatable {
     case invalidPluginManifest(String)
     case fileAccessDenied(String)
     case unsupportedOperation(String)
+    case invalidSchemeDocument(String)
+    case invalidAsset(String)
 
     var errorDescription: String? {
         switch self {
@@ -25,6 +27,10 @@ enum AppError: Error, LocalizedError, Equatable {
             "File access denied: \(detail)"
         case .unsupportedOperation(let detail):
             "Unsupported operation: \(detail)"
+        case .invalidSchemeDocument(let detail):
+            "Invalid preset document: \(detail)"
+        case .invalidAsset(let detail):
+            "Invalid asset: \(detail)"
         }
     }
 }

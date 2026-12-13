@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Each item describes a real client adaptation. None of them is active today;
 /// the detail screen says so explicitly and links to the matching risk.
@@ -66,6 +67,10 @@ struct BeautyView: View {
     @State private var channel: SocialChannel = .wechat
     @State private var editorRoute: BeautyEditorRoute?
     @State private var pendingDeletion: BeautyScheme?
+    @State private var showSchemeImporter = false
+    @State private var exportURL: URL?
+    @State private var importedCount: Int?
+    @State private var importError: String?
 
     private var l10n: L10n { settings.l10n }
 
@@ -76,6 +81,7 @@ struct BeautyView: View {
                     channelPicker
                     schemesSection
                     previewSection
+                    assetsSection
                     clientSection
                     importExportSection
                 }
@@ -104,10 +110,25 @@ struct BeautyView: View {
                         BeautySchemeEditorView(scheme: .newDraft(channel: channel), isNew: true)
                     case .edit(let scheme):
                         BeautySchemeEditorView(scheme: scheme, isNew: false)
+                    case .preview(let scheme):
+                        BeautyFullPreviewView(scheme: scheme)
                     }
                 }
                 .environment(container)
                 .environment(container.settings)
+            }
+            .fileImporter(
+                isPresented: $showSchemeImporter,
+                allowedContentTypes: [.json],
+                allowsMultipleSelection: false
+            ) { result in
+                switch result {
+                case .success(let urls):
+                    guard let url = urls.first else { return }
+                    importSchemes(from: url)
+                case .failure(let error):
+                    importError = error.localizedDescription
+                }
             }
             .alert(
                 l10n.t(.beautyDeleteConfirmTitle),
@@ -217,17 +238,67 @@ struct BeautyView: View {
     }
 
     private var previewSection: some View {
-        let scheme = container.beautyModel.schemes(for: channel).first
-            ?? BeautyScheme(name: "", channel: channel)
+        let scheme = previewScheme
 
         return VStack(alignment: .leading, spacing: GlassTheme.Spacing.sm) {
             SectionHeader(title: l10n.t(.beautyPreviewBadge))
             BeautyPreviewCard(scheme: scheme)
+            Button {
+                editorRoute = .preview(scheme)
+            } label: {
+                Label(l10n.t(.beautyFullPreview), systemImage: "rectangle.expand.vertical")
+                    .font(.subheadline)
+            }
+            .buttonStyle(.bordered)
+            .tint(GlassTheme.Palette.accent)
+
             Text(l10n.t(.beautyPreviewCaption))
                 .font(.caption)
                 .foregroundStyle(GlassTheme.Palette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private var previewScheme: BeautyScheme {
+        container.beautyModel.schemes(for: channel).first
+            ?? BeautyScheme(name: "", channel: channel)
+    }
+
+    private var assetsSection: some View {
+        VStack(alignment: .leading, spacing: GlassTheme.Spacing.sm) {
+            SectionHeader(title: l10n.t(.beautyAssetsSection))
+            GlassCard {
+                NavigationLink {
+                    AssetLibraryView()
+                } label: {
+                    HStack(spacing: GlassTheme.Spacing.sm) {
+                        Image(systemName: "photo.on.rectangle")
+                            .foregroundStyle(GlassTheme.Palette.accent)
+                            .frame(width: 24)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(l10n.t(.beautyAssetsSection))
+                                .font(.subheadline)
+                                .foregroundStyle(GlassTheme.Palette.textPrimary)
+                            Text(assetSummary)
+                                .font(.caption)
+                                .foregroundStyle(GlassTheme.Palette.textSecondary)
+                        }
+                        Spacer(minLength: GlassTheme.Spacing.sm)
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(GlassTheme.Palette.textTertiary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private var assetSummary: String {
+        let wallpapers = container.assetLibrary.assets(for: .wallpaper).count
+        let icons = container.assetLibrary.assets(for: .icon).count
+        return "\(l10n.t(.beautyAssetKindWallpaper)) \(wallpapers) · \(l10n.t(.beautyAssetKindIcon)) \(icons)"
     }
 
     private var clientSection: some View {
@@ -263,12 +334,88 @@ struct BeautyView: View {
     }
 
     private var importExportSection: some View {
-        GlassCard {
-            PlannedFeatureNote(
-                title: l10n.t(.beautyImportExportTitle),
-                detail: l10n.t(.beautyImportExportNote),
-                stage: l10n.t(.stageTwo)
-            )
+        VStack(alignment: .leading, spacing: GlassTheme.Spacing.sm) {
+            SectionHeader(title: l10n.t(.beautyExportSection))
+
+            GlassCard {
+                VStack(alignment: .leading, spacing: GlassTheme.Spacing.sm) {
+                    Button {
+                        exportAllSchemes()
+                    } label: {
+                        Label(l10n.t(.beautyExportAll), systemImage: "square.and.arrow.up")
+                            .font(.subheadline)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(GlassTheme.Palette.accent)
+
+                    if let exportURL {
+                        ShareLink(item: exportURL) {
+                            Label(l10n.t(.beautyExportReady), systemImage: "doc.text")
+                                .font(.caption)
+                        }
+                    }
+
+                    DividerLine()
+
+                    Button {
+                        showSchemeImporter = true
+                    } label: {
+                        Label(l10n.t(.beautyImportSchemes), systemImage: "square.and.arrow.down")
+                            .font(.subheadline)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(GlassTheme.Palette.accent)
+
+                    if let importedCount {
+                        Text(String(format: l10n.t(.beautyImportSuccess), importedCount))
+                            .font(.caption)
+                            .foregroundStyle(GlassTheme.Palette.success)
+                    }
+
+                    if let importError {
+                        Text(importError)
+                            .font(.caption)
+                            .foregroundStyle(GlassTheme.Palette.danger)
+                    }
+                }
+            }
+
+            Text(l10n.t(.beautyExportNote))
+                .font(.caption)
+                .foregroundStyle(GlassTheme.Palette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func exportAllSchemes() {
+        do {
+            exportURL = try container.schemeDocumentService.writeExportFile(schemes: container.beautyModel.allSchemes)
+            importError = nil
+        } catch let error as AppError {
+            importError = error.localizedDescription
+        } catch {
+            importError = l10n.t(.errorPersistence)
+        }
+    }
+
+    private func importSchemes(from url: URL) {
+        let didAccess = url.startAccessingSecurityScopedResource()
+        defer {
+            if didAccess { url.stopAccessingSecurityScopedResource() }
+        }
+
+        do {
+            let data = try Data(contentsOf: url)
+            let schemes = try container.schemeDocumentService.decode(data)
+            let count = container.beautyModel.importSchemes(schemes)
+            importedCount = count
+            importError = nil
+        } catch let error as AppError {
+            importError = error.localizedDescription
+            importedCount = nil
+        } catch {
+            importError = l10n.t(.errorInvalidScheme)
+            importedCount = nil
         }
     }
 }
@@ -276,11 +423,13 @@ struct BeautyView: View {
 enum BeautyEditorRoute: Identifiable {
     case new(SocialChannel)
     case edit(BeautyScheme)
+    case preview(BeautyScheme)
 
     var id: String {
         switch self {
         case .new(let channel): "new-\(channel.rawValue)"
         case .edit(let scheme): scheme.id.uuidString
+        case .preview(let scheme): "preview-\(scheme.id.uuidString)"
         }
     }
 }
