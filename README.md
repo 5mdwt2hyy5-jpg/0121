@@ -2,7 +2,7 @@
 
 iOS 原生社交应用美化与分析平台。第一、第二阶段已完成：工程结构、原生设计系统、五个页面、本地数据层、插件清单导入与兼容性规则、签名环境检测；美化中心现已支持素材库（壁纸 / 图标）、全屏多界面预览、方案 JSON 导入导出与字号调节。
 
-> **构建状态（2026-12-13）**：已在 GitHub Actions 的 macOS runner 上完成首次真实编译。52 个单元测试全部通过，未签名 `GlassKit-unsigned.ipa` 构建成功（arm64、`com.glasskit.app`、最低 iOS 17.0）。仓库：<https://github.com/5mdwt2hyy5-jpg/0121>。真机安装与界面实测尚未进行，Sideloadly 签名需要免费 Apple ID + 双重认证。
+> **构建状态（2026-12-13）**：GitHub Actions 上第一、第二阶段均已通过。61 个单元测试 0 失败，未签名 `GlassKit-unsigned.ipa` 构建成功（arm64、`com.glasskit.app`、最低 iOS 17.0）。第一阶段已在真机安装并成功打开；第二阶段的素材导入、全屏预览与方案导入导出待真机回归验证。仓库：<https://github.com/5mdwt2hyy5-jpg/0121>
 
 ---
 
