@@ -40,6 +40,7 @@ struct PluginManifest: Identifiable, Codable, Hashable {
     var requiredAppGroups: [String]
     var riskLevel: RiskLevel
     var integrity: PluginIntegrity
+    var conflictsWith: [String]
     var installNotes: String
     var uninstallNotes: String
 
@@ -57,6 +58,7 @@ struct PluginManifest: Identifiable, Codable, Hashable {
         requiredAppGroups: [String] = [],
         riskLevel: RiskLevel = .medium,
         integrity: PluginIntegrity = PluginIntegrity(),
+        conflictsWith: [String] = [],
         installNotes: String = "",
         uninstallNotes: String = ""
     ) {
@@ -73,6 +75,7 @@ struct PluginManifest: Identifiable, Codable, Hashable {
         self.requiredAppGroups = requiredAppGroups
         self.riskLevel = riskLevel
         self.integrity = integrity
+        self.conflictsWith = conflictsWith
         self.installNotes = installNotes
         self.uninstallNotes = uninstallNotes
     }
@@ -92,6 +95,7 @@ struct PluginManifest: Identifiable, Codable, Hashable {
         requiredAppGroups = try container.decodeIfPresent([String].self, forKey: .requiredAppGroups) ?? []
         riskLevel = try container.decodeIfPresent(RiskLevel.self, forKey: .riskLevel) ?? .medium
         integrity = try container.decodeIfPresent(PluginIntegrity.self, forKey: .integrity) ?? PluginIntegrity()
+        conflictsWith = try container.decodeIfPresent([String].self, forKey: .conflictsWith) ?? []
         installNotes = try container.decodeIfPresent(String.self, forKey: .installNotes) ?? ""
         uninstallNotes = try container.decodeIfPresent(String.self, forKey: .uninstallNotes) ?? ""
     }
@@ -116,6 +120,9 @@ struct PluginManifest: Identifiable, Codable, Hashable {
                 throw AppError.invalidPluginManifest("invalid dependency '\(dependency.id)'")
             }
         }
+        guard !conflictsWith.contains(trimmedID) else {
+            throw AppError.invalidPluginManifest("plugin conflicts with itself")
+        }
 
         var copy = self
         copy.id = trimmedID
@@ -136,12 +143,43 @@ struct PluginRecord: Identifiable, Codable, Hashable {
     var manifest: PluginManifest
     var importedAt: Date
     var sourceFileName: String
+    var packageFileName: String?
+    var computedDigest: String?
+    var payloadFiles: [String]
+    var integrityVerified: Bool?
 
     var id: String { manifest.id }
 
-    init(manifest: PluginManifest, importedAt: Date = Date(), sourceFileName: String) {
+    init(
+        manifest: PluginManifest,
+        importedAt: Date = Date(),
+        sourceFileName: String,
+        packageFileName: String? = nil,
+        computedDigest: String? = nil,
+        payloadFiles: [String] = [],
+        integrityVerified: Bool? = nil
+    ) {
         self.manifest = manifest
         self.importedAt = importedAt
         self.sourceFileName = sourceFileName
+        self.packageFileName = packageFileName
+        self.computedDigest = computedDigest
+        self.payloadFiles = payloadFiles
+        self.integrityVerified = integrityVerified
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        manifest = try container.decode(PluginManifest.self, forKey: .manifest)
+        importedAt = try container.decode(Date.self, forKey: .importedAt)
+        sourceFileName = try container.decode(String.self, forKey: .sourceFileName)
+        packageFileName = try container.decodeIfPresent(String.self, forKey: .packageFileName)
+        computedDigest = try container.decodeIfPresent(String.self, forKey: .computedDigest)
+        payloadFiles = try container.decodeIfPresent([String].self, forKey: .payloadFiles) ?? []
+        integrityVerified = try container.decodeIfPresent(Bool.self, forKey: .integrityVerified)
+    }
+
+    var hasPackage: Bool {
+        packageFileName != nil
     }
 }

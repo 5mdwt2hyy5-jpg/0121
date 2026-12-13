@@ -12,6 +12,7 @@ enum AppError: Error, LocalizedError, Equatable {
     case unsupportedOperation(String)
     case invalidSchemeDocument(String)
     case invalidAsset(String)
+    case pluginIntegrityMismatch(String)
 
     var errorDescription: String? {
         switch self {
@@ -31,6 +32,8 @@ enum AppError: Error, LocalizedError, Equatable {
             "Invalid preset document: \(detail)"
         case .invalidAsset(let detail):
             "Invalid asset: \(detail)"
+        case .pluginIntegrityMismatch(let detail):
+            "Plugin integrity mismatch: \(detail)"
         }
     }
 }

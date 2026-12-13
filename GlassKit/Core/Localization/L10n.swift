@@ -81,6 +81,14 @@ enum L10nKey: String, CaseIterable {
     case pluginsDeleteConfirmTitle, pluginsDeleteConfirmMessage, pluginsRemove
     case pluginsPlannedNote, pluginsImportFailedTitle
     case pluginsSourceFile, pluginsCopyExample, pluginsPlannedTitle
+    case pluginsImportPackage, pluginsPackageSection, pluginsPackageFile, pluginsPackageSize
+    case pluginsPayloadFiles, pluginsIntegrityVerified, pluginsIntegrityMismatch
+    case pluginsIntegrityUndeclared, pluginsDeletePackage, pluginsDeletePackageMessage
+    case pluginsExportPackage, pluginsDependents, pluginsConflicts, pluginsCycle
+    case pluginsUpdateSection, pluginsImportIndex, pluginsIndexSource
+    case pluginsIndexImportedAt, pluginsIndexEntries, pluginsUpdateAvailable
+    case pluginsWithdrawn, pluginsWithdrawnMessage, pluginsNoUpdateInfo
+    case pluginsRemoveWithDependents, pluginsFilterAll
 
     // Profile
     case profileTitle, profileAppearance, profileLanguage
@@ -109,11 +117,12 @@ enum L10nKey: String, CaseIterable {
     case auditSettingsChanged, auditBackupExported, auditDataFileDeleted
     case auditSchemeImported, auditAssetImported, auditAssetDeleted
     case auditIPAAnalyzed
+    case auditPluginIndexImported
 
     // Errors
     case errorTitle, errorGeneric, errorInvalidManifest, errorFileAccess
     case errorStorage, errorPersistence, errorInvalidScheme, errorInvalidAsset
-    case errorInvalidIPA
+    case errorInvalidIPA, errorPluginIntegrity
 }
 
 struct L10n {
@@ -340,6 +349,31 @@ struct L10n {
         .pluginsSourceFile: "清单文件",
         .pluginsCopyExample: "复制示例",
         .pluginsPlannedTitle: "安装包管理与冲突检测",
+        .pluginsImportPackage: "导入插件包",
+        .pluginsPackageSection: "插件包",
+        .pluginsPackageFile: "包文件",
+        .pluginsPackageSize: "包大小",
+        .pluginsPayloadFiles: "包内文件",
+        .pluginsIntegrityVerified: "完整性校验通过",
+        .pluginsIntegrityMismatch: "完整性校验失败",
+        .pluginsIntegrityUndeclared: "清单未声明摘要，无法校验完整性",
+        .pluginsDeletePackage: "删除插件包",
+        .pluginsDeletePackageMessage: "将从沙盒删除插件包文件，清单记录保留。",
+        .pluginsExportPackage: "导出插件包",
+        .pluginsDependents: "被依赖",
+        .pluginsConflicts: "冲突",
+        .pluginsCycle: "依赖环",
+        .pluginsUpdateSection: "更新检查",
+        .pluginsImportIndex: "导入更新索引",
+        .pluginsIndexSource: "索引来源",
+        .pluginsIndexImportedAt: "索引导入时间",
+        .pluginsIndexEntries: "索引条目",
+        .pluginsUpdateAvailable: "可更新至 %@",
+        .pluginsWithdrawn: "已被来源撤回",
+        .pluginsWithdrawnMessage: "来源索引把该插件标记为已撤回，建议先移除并核对来源。",
+        .pluginsNoUpdateInfo: "未导入更新索引，无法判断是否有新版本。",
+        .pluginsRemoveWithDependents: "以下插件依赖它：%@。移除后它们会缺少依赖。",
+        .pluginsFilterAll: "全部",
 
         .profileTitle: "我的",
         .profileAppearance: "外观",
@@ -404,6 +438,7 @@ struct L10n {
         .auditAssetImported: "导入了素材",
         .auditAssetDeleted: "删除了素材",
         .auditIPAAnalyzed: "分析了 IPA",
+        .auditPluginIndexImported: "导入了插件更新索引",
 
         .errorTitle: "操作失败",
         .errorGeneric: "请稍后重试。",
@@ -413,7 +448,8 @@ struct L10n {
         .errorPersistence: "保存失败。",
         .errorInvalidScheme: "方案文件缺少字段或版本不受支持。",
         .errorInvalidAsset: "这张图片无法读取。",
-        .errorInvalidIPA: "不是有效的 IPA / ZIP 文件。"
+        .errorInvalidIPA: "不是有效的 IPA / ZIP 文件。",
+        .errorPluginIntegrity: "插件包完整性校验失败，已拒绝导入。"
     ]
 
     static let english: [L10nKey: String] = [
@@ -625,6 +661,31 @@ struct L10n {
         .pluginsSourceFile: "Manifest file",
         .pluginsCopyExample: "Copy example",
         .pluginsPlannedTitle: "Package management and conflicts",
+        .pluginsImportPackage: "Import plugin package",
+        .pluginsPackageSection: "Plugin package",
+        .pluginsPackageFile: "Package file",
+        .pluginsPackageSize: "Package size",
+        .pluginsPayloadFiles: "Files in package",
+        .pluginsIntegrityVerified: "Integrity verified",
+        .pluginsIntegrityMismatch: "Integrity check failed",
+        .pluginsIntegrityUndeclared: "No digest declared, integrity cannot be checked",
+        .pluginsDeletePackage: "Delete package",
+        .pluginsDeletePackageMessage: "The package file is removed from the sandbox; the manifest record is kept.",
+        .pluginsExportPackage: "Export package",
+        .pluginsDependents: "Required by",
+        .pluginsConflicts: "Conflicts",
+        .pluginsCycle: "Dependency cycle",
+        .pluginsUpdateSection: "Update check",
+        .pluginsImportIndex: "Import update index",
+        .pluginsIndexSource: "Index source",
+        .pluginsIndexImportedAt: "Index imported",
+        .pluginsIndexEntries: "Index entries",
+        .pluginsUpdateAvailable: "Update to %@ available",
+        .pluginsWithdrawn: "Withdrawn by source",
+        .pluginsWithdrawnMessage: "The source index marks this plugin as withdrawn. Remove it and verify the source.",
+        .pluginsNoUpdateInfo: "No update index imported, so updates cannot be determined.",
+        .pluginsRemoveWithDependents: "These plugins depend on it: %@. Removing it leaves them without a dependency.",
+        .pluginsFilterAll: "All",
 
         .profileTitle: "Profile",
         .profileAppearance: "Appearance",
@@ -689,6 +750,7 @@ struct L10n {
         .auditAssetImported: "Imported asset",
         .auditAssetDeleted: "Deleted asset",
         .auditIPAAnalyzed: "Analysed IPA",
+        .auditPluginIndexImported: "Imported plugin update index",
 
         .errorTitle: "Something went wrong",
         .errorGeneric: "Please try again.",
@@ -698,6 +760,7 @@ struct L10n {
         .errorPersistence: "Saving failed.",
         .errorInvalidScheme: "The preset file is missing fields or uses an unsupported version.",
         .errorInvalidAsset: "This image could not be read.",
-        .errorInvalidIPA: "This is not a valid IPA / ZIP file."
+        .errorInvalidIPA: "This is not a valid IPA / ZIP file.",
+        .errorPluginIntegrity: "The plugin package failed its integrity check and was rejected."
     ]
 }

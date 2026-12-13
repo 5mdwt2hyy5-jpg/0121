@@ -39,6 +39,17 @@ final class AssetLibrary {
             .appendingPathComponent("Assets", isDirectory: true)
     }
 
+    /// Packages live next to assets but in their own folder.
+    static func defaultPackageDirectory(fileManager: FileManager = .default) -> URL {
+        let support = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? fileManager.temporaryDirectory
+        let directory = support
+            .appendingPathComponent("GlassKit", isDirectory: true)
+            .appendingPathComponent("Packages", isDirectory: true)
+        try? fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+        return directory
+    }
+
     func assets(for kind: BeautyAssetKind) -> [BeautyAsset] {
         assets
             .filter { $0.kind == kind }

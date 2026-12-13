@@ -13,6 +13,7 @@ final class AppContainer {
     let auditLog: AuditLogStore
     let beautyStore: BeautySchemeStore
     let pluginLibrary: PluginLibrary
+    let pluginIndexStore: PluginIndexStore
     let assetLibrary: AssetLibrary
     let schemeDocumentService: BeautySchemeDocumentService
     let analysisStore: AnalysisStore
@@ -36,7 +37,8 @@ final class AppContainer {
         let settings = AppSettings(store: dataStore)
         let auditLog = AuditLogStore(store: dataStore)
         let beautyStore = BeautySchemeStore(store: dataStore)
-        let pluginLibrary = PluginLibrary(store: dataStore)
+        let pluginLibrary = PluginLibrary(store: dataStore, packageDirectory: AssetLibrary.defaultPackageDirectory())
+        let pluginIndexStore = PluginIndexStore(store: dataStore)
         let assetDirectory = (try? AssetLibrary.defaultDirectory())
             ?? FileManager.default.temporaryDirectory.appendingPathComponent("GlassKitAssets", isDirectory: true)
         let assetLibrary = AssetLibrary(store: dataStore, directory: assetDirectory)
@@ -55,6 +57,7 @@ final class AppContainer {
         self.auditLog = auditLog
         self.beautyStore = beautyStore
         self.pluginLibrary = pluginLibrary
+        self.pluginIndexStore = pluginIndexStore
         self.assetLibrary = assetLibrary
         self.schemeDocumentService = schemeDocumentService
         self.analysisStore = analysisStore
@@ -79,7 +82,8 @@ final class AppContainer {
             library: pluginLibrary,
             engine: compatibilityEngine,
             auditLog: auditLog,
-            deviceInfoProvider: deviceInfoProvider
+            deviceInfoProvider: deviceInfoProvider,
+            indexStore: pluginIndexStore
         )
         self.backupService = BackupService(
             settings: settings,
@@ -107,6 +111,7 @@ final class AppContainer {
         settings.reload()
         beautyStore.reload()
         pluginLibrary.reload()
+        pluginIndexStore.reload()
         assetLibrary.reload()
         analysisStore.reload()
         auditLog.reload()

@@ -6,48 +6,110 @@ struct PluginsView: View {
     @Environment(AppContainer.self) private var container
     @Environment(AppSettings.self) private var settings
 
+    @State private var filter: PluginFilter = .all
     @State private var showImporter = false
+    @State private var pendingKind: ImportKind = .manifest
     @State private var showFormatSheet = false
-    @State private var pendingDeletion: PluginRecord?
-    @State private var showImportError = false
+    @State private var activeAlert: PluginAlert?
 
     private var l10n: L10n { settings.l10n }
     private var language: AppLanguage { settings.language }
     private var model: PluginsViewModel { container.pluginsModel }
 
+    enum PluginFilter: String, CaseIterable, Identifiable {
+        case all
+        case wechat
+        case qq
+
+        var id: String { rawValue }
+
+        func title(_ l10n: L10n, _ language: AppLanguage) -> String {
+            switch self {
+            case .all: l10n.t(.pluginsFilterAll)
+            case .wechat: SocialChannel.wechat.displayName.value(for: language)
+            case .qq: SocialChannel.qq.displayName.value(for: language)
+            }
+        }
+    }
+
+    enum ImportKind {
+        case manifest
+        case package
+        case index
+    }
+
+    enum PluginAlert: Identifiable {
+        case importFailure
+        case indexFailure
+        case delete(PluginRecord)
+
+        var id: String {
+            switch self {
+            case .importFailure: "import"
+            case .indexFailure: "index"
+            case .delete(let record): "delete-\(record.id)"
+            }
+        }
+    }
+
+    private var filteredRecords: [PluginRecord] {
+        model.records.filter { record in
+            switch filter {
+            case .all: return true
+            case .wechat: return !record.manifest.supportedWeChatVersions.isEmpty
+            case .qq: return !record.manifest.supportedQQVersions.isEmpty
+            }
+        }
+    }
+
     var body: some View {
         NavigationStack {
             List {
+                filterSection
                 pluginsSection
+                indexSection
                 importSection
-                plannedSection
             }
             .scrollContentBackground(.hidden)
             .background(ScreenBackground())
             .navigationTitle(l10n.t(.pluginsTitle))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showImporter = true
+                    Menu {
+                        Button {
+                            pendingKind = .manifest
+                            showImporter = true
+                        } label: {
+                            Label(l10n.t(.pluginsImportButton), systemImage: "doc")
+                        }
+                        Button {
+                            pendingKind = .package
+                            showImporter = true
+                        } label: {
+                            Label(l10n.t(.pluginsImportPackage), systemImage: "shippingbox")
+                        }
+                        Button {
+                            pendingKind = .index
+                            showImporter = true
+                        } label: {
+                            Label(l10n.t(.pluginsImportIndex), systemImage: "arrow.triangle.2.circlepath")
+                        }
                     } label: {
-                        Image(systemName: "square.and.arrow.down")
+                        Image(systemName: "plus")
                     }
-                    .accessibilityLabel(l10n.t(.pluginsImportButton))
                 }
             }
             .fileImporter(
                 isPresented: $showImporter,
-                allowedContentTypes: [.json],
+                allowedContentTypes: [.data, .zip, .json],
                 allowsMultipleSelection: false
             ) { result in
                 switch result {
                 case .success(let urls):
                     guard let url = urls.first else { return }
-                    if !model.importManifest(from: url) {
-                        showImportError = true
-                    }
+                    handleImport(url)
                 case .failure:
-                    showImportError = true
+                    activeAlert = pendingKind == .index ? .indexFailure : .importFailure
                 }
             }
             .sheet(isPresented: $showFormatSheet) {
@@ -58,47 +120,44 @@ struct PluginsView: View {
                 }
             }
             .alert(
-                l10n.t(.pluginsImportFailedTitle),
-                isPresented: $showImportError
-            ) {
-                Button(l10n.t(.commonDone), role: .cancel) {
-                    model.clearImportError()
-                }
-            } message: {
-                Text(importErrorMessage)
-            }
-            .confirmationDialog(
-                l10n.t(.pluginsDeleteConfirmTitle),
+                alertTitle,
                 isPresented: Binding(
-                    get: { pendingDeletion != nil },
-                    set: { if !$0 { pendingDeletion = nil } }
-                ),
-                titleVisibility: .visible,
-                presenting: pendingDeletion
-            ) { record in
-                Button(l10n.t(.pluginsRemove), role: .destructive) {
-                    model.remove(record)
-                    pendingDeletion = nil
-                }
-                Button(l10n.t(.commonCancel), role: .cancel) {
-                    pendingDeletion = nil
-                }
-            } message: { _ in
-                Text(l10n.t(.pluginsDeleteConfirmMessage))
+                    get: { activeAlert != nil },
+                    set: { if !$0 { activeAlert = nil } }
+                )
+            ) {
+                alertActions
+            } message: {
+                Text(alertMessage)
             }
+        }
+    }
+
+    // MARK: - Sections
+
+    private var filterSection: some View {
+        Section {
+            Picker(selection: $filter) {
+                ForEach(PluginFilter.allCases) { filter in
+                    Text(filter.title(l10n, language)).tag(filter)
+                }
+            } label: {
+                Text(l10n.t(.pluginsMySection))
+            }
+            .pickerStyle(.segmented)
         }
     }
 
     private var pluginsSection: some View {
         Section {
-            if model.records.isEmpty {
+            if filteredRecords.isEmpty {
                 EmptyStateView(
                     systemImage: "puzzlepiece.extension",
                     title: l10n.t(.pluginsEmptyTitle),
                     message: l10n.t(.pluginsEmptyMessage)
                 )
             } else {
-                ForEach(model.records) { record in
+                ForEach(filteredRecords) { record in
                     NavigationLink {
                         PluginDetailView(record: record)
                     } label: {
@@ -106,7 +165,7 @@ struct PluginsView: View {
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         Button(role: .destructive) {
-                            pendingDeletion = record
+                            activeAlert = .delete(record)
                         } label: {
                             Label(l10n.t(.commonDelete), systemImage: "trash")
                         }
@@ -120,40 +179,111 @@ struct PluginsView: View {
 
     private func pluginRow(_ record: PluginRecord) -> some View {
         let compatibility = model.compatibility(for: record)
+        let update = model.updateStatus(for: record)
+        let issues = model.dependencyAnalysis.issues(for: record.id)
 
-        return VStack(alignment: .leading, spacing: GlassTheme.Spacing.xxs) {
-            HStack(alignment: .firstTextBaseline) {
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: GlassTheme.Spacing.xs) {
                 Text(record.manifest.name)
                     .font(.subheadline.weight(.medium))
                 Text(record.manifest.version)
                     .font(.caption)
                     .foregroundStyle(GlassTheme.Palette.textSecondary)
                 Spacer(minLength: GlassTheme.Spacing.sm)
+                if update.isWithdrawn {
+                    StatusPill(text: l10n.t(.pluginsWithdrawn), tone: .danger)
+                }
+            }
+
+            HStack(spacing: GlassTheme.Spacing.xxs) {
                 StatusPill(
                     text: record.manifest.riskLevel.localizedTitle.value(for: language),
                     tone: record.manifest.riskLevel.pillTone
                 )
-            }
-            HStack(spacing: GlassTheme.Spacing.xs) {
-                Text(record.manifest.author)
-                    .font(.caption)
-                    .foregroundStyle(GlassTheme.Palette.textSecondary)
-                Spacer(minLength: GlassTheme.Spacing.sm)
                 StatusPill(
                     text: compatibility.status.localizedTitle.value(for: language),
                     tone: compatibility.status.pillTone
                 )
+                if update.isOutdated, let latest = update.latestVersion {
+                    StatusPill(text: String(format: l10n.t(.pluginsUpdateAvailable), latest), tone: .info)
+                }
+                if !issues.isEmpty {
+                    StatusPill(text: "\(issues.count)", tone: .warning)
+                }
+                Spacer(minLength: 0)
             }
         }
         .padding(.vertical, 2)
     }
 
+    private var indexSection: some View {
+        Section {
+            if let index = model.index {
+                InfoRow(label: l10n.t(.pluginsIndexSource), value: index.sourceName ?? model.indexSourceFileName ?? "—")
+                InfoRow(
+                    label: l10n.t(.pluginsIndexImportedAt),
+                    value: model.indexImportedAt?.formatted(date: .abbreviated, time: .shortened) ?? "—"
+                )
+                InfoRow(label: l10n.t(.pluginsIndexEntries), value: "\(index.entries.count)")
+                ForEach(recordsWithUpdates) { record in
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(record.manifest.name)
+                            .font(.subheadline)
+                        Spacer()
+                        if let status = model.updateStatus(for: record).latestVersion {
+                            StatusPill(
+                                text: String(format: l10n.t(.pluginsUpdateAvailable), status),
+                                tone: .info
+                            )
+                        }
+                    }
+                }
+                Button {
+                    pendingKind = .index
+                    showImporter = true
+                } label: {
+                    Label(l10n.t(.pluginsImportIndex), systemImage: "arrow.triangle.2.circlepath")
+                }
+            } else {
+                EmptyStateView(
+                    systemImage: "arrow.triangle.2.circlepath",
+                    title: l10n.t(.pluginsUpdateSection),
+                    message: l10n.t(.pluginsNoUpdateInfo)
+                )
+                Button {
+                    pendingKind = .index
+                    showImporter = true
+                } label: {
+                    Label(l10n.t(.pluginsImportIndex), systemImage: "arrow.triangle.2.circlepath")
+                }
+            }
+        } header: {
+            Text(l10n.t(.pluginsUpdateSection))
+        } footer: {
+            Text(l10n.t(.pluginsImportHint))
+        }
+    }
+
+    private var recordsWithUpdates: [PluginRecord] {
+        model.records.filter { record in
+            let status = model.updateStatus(for: record)
+            return status.isOutdated || status.isWithdrawn
+        }
+    }
+
     private var importSection: some View {
         Section {
             Button {
+                pendingKind = .manifest
                 showImporter = true
             } label: {
-                Label(l10n.t(.pluginsImportButton), systemImage: "square.and.arrow.down")
+                Label(l10n.t(.pluginsImportButton), systemImage: "doc")
+            }
+            Button {
+                pendingKind = .package
+                showImporter = true
+            } label: {
+                Label(l10n.t(.pluginsImportPackage), systemImage: "shippingbox")
             }
             Button {
                 showFormatSheet = true
@@ -161,24 +291,55 @@ struct PluginsView: View {
                 Label(l10n.t(.pluginsManifestFormatTitle), systemImage: "doc.text.magnifyingglass")
             }
         } header: {
-            Text(l10n.t(.pluginsImportButton))
+            Text(l10n.t(.commonAdd))
         } footer: {
-            Text(l10n.t(.pluginsImportHint))
+            Text(l10n.t(.pluginsPlannedNote))
         }
     }
 
-    private var plannedSection: some View {
-        Section {
-            PlannedFeatureNote(
-                title: l10n.t(.pluginsPlannedTitle),
-                detail: l10n.t(.pluginsPlannedNote),
-                stage: l10n.t(.stageFour)
-            )
+    // MARK: - Actions
+
+    private func handleImport(_ url: URL) {
+        switch pendingKind {
+        case .manifest:
+            if !model.importManifest(from: url) { activeAlert = .importFailure }
+        case .package:
+            if !model.importPackage(from: url) { activeAlert = .importFailure }
+        case .index:
+            if !model.importIndex(from: url) { activeAlert = .indexFailure }
+        }
+    }
+
+    private var alertTitle: String {
+        switch activeAlert {
+        case .delete?: l10n.t(.pluginsDeleteConfirmTitle)
+        case .importFailure?: l10n.t(.pluginsImportFailedTitle)
+        case .indexFailure?: l10n.t(.errorTitle)
+        case nil: l10n.t(.errorTitle)
+        }
+    }
+
+    private var alertMessage: String {
+        switch activeAlert {
+        case .delete(let record)?:
+            let dependents = model.dependents(of: record)
+            if dependents.isEmpty {
+                return l10n.t(.pluginsDeleteConfirmMessage)
+            }
+            return String(format: l10n.t(.pluginsRemoveWithDependents), dependents.joined(separator: "、"))
+        case .importFailure?:
+            return importErrorMessage
+        case .indexFailure?:
+            return model.indexError?.localizedDescription ?? l10n.t(.errorInvalidManifest)
+        case nil:
+            return ""
         }
     }
 
     private var importErrorMessage: String {
         switch model.importError {
+        case .pluginIntegrityMismatch?:
+            l10n.t(.errorPluginIntegrity)
         case .invalidPluginManifest?:
             l10n.t(.errorInvalidManifest)
         case .fileAccessDenied?, .storageUnavailable?, .encodingFailed?, .decodingFailed?,
@@ -188,288 +349,22 @@ struct PluginsView: View {
             l10n.t(.errorGeneric)
         }
     }
-}
-
-struct PluginDetailView: View {
-    @Environment(AppContainer.self) private var container
-    @Environment(AppSettings.self) private var settings
-
-    let record: PluginRecord
-
-    @State private var showDeleteConfirmation = false
-
-    private var l10n: L10n { settings.l10n }
-    private var language: AppLanguage { settings.language }
-    private var manifest: PluginManifest { record.manifest }
-
-    var body: some View {
-        List {
-            headerSection
-            compatibilitySection
-            dependenciesSection
-            capabilitiesSection
-            integritySection
-            notesSection
-            removalSection
-        }
-        .scrollContentBackground(.hidden)
-        .background(ScreenBackground())
-        .navigationTitle(manifest.name)
-        .navigationBarTitleDisplayMode(.inline)
-        .alert(
-            l10n.t(.pluginsDeleteConfirmTitle),
-            isPresented: $showDeleteConfirmation
-        ) {
-            Button(l10n.t(.pluginsRemove), role: .destructive) {
-                container.pluginsModel.remove(record)
-            }
-            Button(l10n.t(.commonCancel), role: .cancel) {}
-        } message: {
-            Text(l10n.t(.pluginsDeleteConfirmMessage))
-        }
-    }
-
-    private var headerSection: some View {
-        Section {
-            HStack(alignment: .firstTextBaseline) {
-                Text(manifest.name)
-                    .font(.headline)
-                Spacer(minLength: GlassTheme.Spacing.sm)
-                StatusPill(
-                    text: manifest.riskLevel.localizedTitle.value(for: language),
-                    tone: manifest.riskLevel.pillTone
-                )
-            }
-            InfoRow(label: l10n.t(.pluginsVersion), value: manifest.version, monospaced: true)
-            InfoRow(label: l10n.t(.pluginsAuthor), value: manifest.author)
-            InfoRow(label: l10n.t(.pluginsSource), value: manifest.source)
-            InfoRow(label: l10n.t(.pluginsSupportedIOS), value: manifest.minimumIOSVersion, monospaced: true)
-            InfoRow(
-                label: l10n.t(.pluginsImportedAt),
-                value: record.importedAt.formatted(date: .abbreviated, time: .shortened)
-            )
-            InfoRow(label: l10n.t(.pluginsSourceFile), value: record.sourceFileName)
-        }
-    }
-
-    private var compatibilitySection: some View {
-        let result = container.pluginsModel.compatibility(for: record)
-
-        return Section {
-            HStack {
-                Text(l10n.t(.pluginsCompatibility))
-                    .font(.subheadline)
-                Spacer()
-                StatusPill(
-                    text: result.status.localizedTitle.value(for: language),
-                    tone: result.status.pillTone
-                )
-            }
-
-            if result.issues.isEmpty {
-                Text(result.status.localizedTitle.value(for: language))
-                    .font(.footnote)
-                    .foregroundStyle(GlassTheme.Palette.textSecondary)
-            } else {
-                ForEach(result.issues) { issue in
-                    VStack(alignment: .leading, spacing: GlassTheme.Spacing.xxs) {
-                        HStack(alignment: .firstTextBaseline, spacing: GlassTheme.Spacing.xs) {
-                            StatusPill(
-                                text: issue.severity.localizedTitle.value(for: language),
-                                tone: issue.severity.pillTone
-                            )
-                            Text(issue.message.value(for: language))
-                                .font(.footnote)
-                        }
-                        Text(issue.resolution.value(for: language))
-                            .font(.caption)
-                            .foregroundStyle(GlassTheme.Palette.textSecondary)
-                    }
-                    .padding(.vertical, 2)
-                }
-            }
-        } header: {
-            Text(l10n.t(.pluginsCompatibility))
-        }
-    }
-
-    private var dependenciesSection: some View {
-        let dependencies = container.pluginsModel.dependencies(for: record)
-
-        return Section {
-            if dependencies.isEmpty {
-                Text(l10n.t(.commonNone))
-                    .font(.footnote)
-                    .foregroundStyle(GlassTheme.Palette.textSecondary)
-            } else {
-                ForEach(dependencies) { entry in
-                    HStack(alignment: .firstTextBaseline) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(entry.dependency.id)
-                                .font(.subheadline)
-                            Text(entry.dependency.minimumVersion)
-                                .font(.caption)
-                                .foregroundStyle(GlassTheme.Palette.textSecondary)
-                        }
-                        Spacer(minLength: GlassTheme.Spacing.sm)
-                        if let installed = entry.installed {
-                            StatusPill(text: installed.version, tone: .success)
-                        } else {
-                            StatusPill(text: l10n.t(.commonNone), tone: .danger)
-                        }
-                    }
-                }
-            }
-        } header: {
-            Text(l10n.t(.pluginsDependencies))
-        }
-    }
-
-    private var capabilitiesSection: some View {
-        Section {
-            if manifest.requiredEntitlements.isEmpty && manifest.requiredAppGroups.isEmpty {
-                Text(l10n.t(.commonNone))
-                    .font(.footnote)
-                    .foregroundStyle(GlassTheme.Palette.textSecondary)
-            } else {
-                ForEach(manifest.requiredEntitlements, id: \.self) { entitlement in
-                    Text(entitlement)
-                        .font(.system(.footnote, design: .monospaced))
-                }
-                ForEach(manifest.requiredAppGroups, id: \.self) { group in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(l10n.t(.pluginsAppGroups))
-                            .font(.caption2)
-                            .foregroundStyle(GlassTheme.Palette.textSecondary)
-                        Text(group)
-                            .font(.system(.footnote, design: .monospaced))
-                    }
-                }
-            }
-        } header: {
-            Text(l10n.t(.pluginsEntitlements))
-        }
-    }
-
-    private var integritySection: some View {
-        Section {
-            if manifest.integrity.isDeclared {
-                InfoRow(label: l10n.t(.pluginsIntegrity), value: manifest.integrity.algorithm)
-                Text(manifest.integrity.digest)
-                    .font(.system(.caption, design: .monospaced))
-                    .textSelection(.enabled)
-                Text(l10n.t(.pluginsIntegrityUnverified))
-                    .font(.caption)
-                    .foregroundStyle(GlassTheme.Palette.textSecondary)
-            } else {
-                Text(l10n.t(.pluginsIntegrityUnverified))
-                    .font(.footnote)
-                    .foregroundStyle(GlassTheme.Palette.textSecondary)
-            }
-        } header: {
-            Text(l10n.t(.pluginsIntegrity))
-        }
-    }
 
     @ViewBuilder
-    private var notesSection: some View {
-        if !manifest.installNotes.isEmpty || !manifest.uninstallNotes.isEmpty {
-            Section {
-                if !manifest.installNotes.isEmpty {
-                    VStack(alignment: .leading, spacing: GlassTheme.Spacing.xxs) {
-                        Text(l10n.t(.pluginsInstallNotes))
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(GlassTheme.Palette.textSecondary)
-                        Text(manifest.installNotes)
-                            .font(.footnote)
-                    }
-                }
-                if !manifest.uninstallNotes.isEmpty {
-                    VStack(alignment: .leading, spacing: GlassTheme.Spacing.xxs) {
-                        Text(l10n.t(.pluginsUninstallNotes))
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(GlassTheme.Palette.textSecondary)
-                        Text(manifest.uninstallNotes)
-                            .font(.footnote)
-                    }
-                }
+    private var alertActions: some View {
+        if case .some(.delete(let record)) = activeAlert {
+            Button(l10n.t(.commonDelete), role: .destructive) {
+                model.remove(record)
+                activeAlert = nil
             }
-        }
-    }
-
-    private var removalSection: some View {
-        Section {
-            Button(l10n.t(.pluginsRemove), role: .destructive) {
-                showDeleteConfirmation = true
+            Button(l10n.t(.commonCancel), role: .cancel) {
+                activeAlert = nil
             }
-        } footer: {
-            Text(l10n.t(.pluginsPlannedNote))
-        }
-    }
-}
-
-struct ManifestFormatView: View {
-    @Environment(AppSettings.self) private var settings
-    @Environment(\.dismiss) private var dismiss
-
-    @State private var didCopy = false
-
-    private var l10n: L10n { settings.l10n }
-
-    private var example: String {
-        """
-        {
-          "id": "com.example.glass-theme",
-          "name": "Glass Theme",
-          "version": "1.0.0",
-          "author": "example",
-          "source": "https://example.com/plugin",
-          "minimumIOSVersion": "17.0",
-          "supportedWeChatVersions": ["8.0.50"],
-          "supportedQQVersions": [],
-          "dependencies": [
-            { "id": "com.example.core", "minimumVersion": "1.0.0" }
-          ],
-          "requiredEntitlements": [],
-          "requiredAppGroups": [],
-          "riskLevel": "high",
-          "integrity": { "algorithm": "sha256", "digest": "…" },
-          "installNotes": "…",
-          "uninstallNotes": "…"
-        }
-        """
-    }
-
-    var body: some View {
-        List {
-            Section {
-                Text(l10n.t(.pluginsManifestFormatNote))
-                    .font(.footnote)
-            }
-            Section {
-                Text(example)
-                    .font(.system(.caption, design: .monospaced))
-                    .textSelection(.enabled)
-            }
-            Section {
-                Button {
-                    UIPasteboard.general.string = example
-                    didCopy = true
-                } label: {
-                    Label(
-                        didCopy ? l10n.t(.commonCopied) : l10n.t(.pluginsCopyExample),
-                        systemImage: didCopy ? "checkmark" : "doc.on.doc"
-                    )
-                }
-            }
-        }
-        .scrollContentBackground(.hidden)
-        .background(ScreenBackground())
-        .navigationTitle(l10n.t(.pluginsManifestFormatTitle))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button(l10n.t(.commonClose)) { dismiss() }
+        } else {
+            Button(l10n.t(.commonDone), role: .cancel) {
+                model.clearImportError()
+                model.clearIndexError()
+                activeAlert = nil
             }
         }
     }
