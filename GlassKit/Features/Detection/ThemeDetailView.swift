@@ -1,4 +1,5 @@
 ﻿import SwiftUI
+import UIKit
 
 /// Detail for a built-in theme: preview, supported surfaces, real requirements
 /// and the entry point to the shared detection engine.
@@ -49,8 +50,8 @@ struct ThemeDetailView: View {
             } header: {
                 Text(t("主题预览", "Preview"))
             } footer: {
-                Text(t("这是 GlassKit 内的模拟预览，不代表目标 App 已经应用。",
-                       "This is a simulation inside GlassKit; it does not mean the target app has been themed."))
+                Text(t("这是本应用内的模拟预览，不代表目标 App 已经应用。",
+                       "This is a simulation inside this app; it does not mean the target app has been themed."))
             }
 
             Section {
@@ -111,6 +112,11 @@ struct ThemeDetailView: View {
                 } label: {
                     Label(t("检测应用环境", "Check environment"), systemImage: "checkmark.shield")
                 }
+                NavigationLink {
+                    PermissionGuideView()
+                } label: {
+                    Label(t("证书与权限说明", "Certificates & permissions"), systemImage: "questionmark.circle")
+                }
 
                 Button {
                     saveTheme()
@@ -137,9 +143,26 @@ struct ThemeDetailView: View {
     private func saveTheme() {
         var copy = scheme
         copy.name = preset.name.value(for: language)
+
+        let primary = UIColor(Color(hex: preset.primaryHex) ?? Color.blue)
+        let secondary = UIColor(Color(hex: preset.secondaryHex) ?? Color.teal)
+        if copy.backgroundAssetID == nil,
+           let data = ThemeImageGenerator.wallpaper(primary: primary, secondary: secondary),
+           let asset = try? container.assetLibrary.importImage(data: data, kind: .wallpaper, originalName: "theme-wallpaper.jpg") {
+            copy.backgroundAssetID = asset.id
+        }
+        if copy.leftBubbleImageID == nil,
+           let data = ThemeImageGenerator.bubbleImage(primary: primary, secondary: secondary),
+           let asset = try? container.assetLibrary.importImage(data: data, kind: .bubble, originalName: "theme-bubble.jpg") {
+            copy.leftBubbleImageID = asset.id
+            copy.rightBubbleImageID = asset.id
+            copy.bubbleImageInset = 20
+        }
+
         switch container.beautyModel.save(copy) {
         case .created, .updated:
-            savedMessage = t("已保存，可在美化页继续编辑。", "Saved; continue editing in Beauty.")
+            savedMessage = t("已生成配套图片并保存。当前只能替换 IPA 里的图片资源；颜色、气泡和字体不会写入客户端。",
+                             "Theme images were generated and saved. Only image resources inside the IPA can be replaced; colours, bubbles and fonts are not written to the client.")
         case .invalidName:
             savedMessage = t("名称不能为空。", "Name cannot be empty.")
         case .failed:

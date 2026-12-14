@@ -1,4 +1,4 @@
-import PhotosUI
+﻿import PhotosUI
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -28,23 +28,23 @@ enum ClientAdaptationArea: String, CaseIterable, Identifiable {
         switch self {
         case .chat:
             LocalizedText(
-                zhHans: "聊天界面的气泡颜色、字体、圆角与背景属于客户端界面资源。要真正改变它，需要在目标客户端进程内加载受支持的兼容插件，或使用你自己的客户端修改方案；GlassKit 目前只能预览外观。",
-                en: "Bubble colours, fonts, corner radii and the background belong to the client's own UI resources. Changing them for real requires a supported compatibility plugin loaded inside the target client, or your own client modification. GlassKit can only preview the look today."
+                zhHans: "聊天界面的气泡颜色、字体、圆角与背景属于客户端界面资源。要真正改变它，需要在目标客户端进程内加载受支持的兼容插件，或使用你自己的客户端修改方案；本应用目前只能预览外观。",
+                en: "Bubble colours, fonts, corner radii and the background belong to the client's own UI resources. Changing them for real requires a supported compatibility plugin loaded inside the target client, or your own client modification. This app can only preview the look today."
             )
         case .tabBar:
             LocalizedText(
-                zhHans: "客户端底栏由目标客户端自己绘制，第三方应用无法替换。GlassKit 的预览只展示配色方案，不会影响目标客户端的底栏。",
-                en: "The client tab bar is drawn by the target client itself and cannot be replaced by another app. GlassKit's preview only shows the palette; it never affects the target client's bar."
+                zhHans: "客户端底栏由目标客户端自己绘制，第三方应用无法替换。本应用的预览只展示配色方案，不会影响目标客户端的底栏。",
+                en: "The client tab bar is drawn by the target client itself and cannot be replaced by another app. This app's preview only shows the palette; it never affects the target client's bar."
             )
         case .search:
             LocalizedText(
-                zhHans: "搜索页的圆角与背景同样属于客户端资源，需要插件适配；GlassKit 不做任何注入。",
-                en: "The search screen's corners and background are also client resources that need plugin adaptation. GlassKit performs no injection."
+                zhHans: "搜索页的圆角与背景同样属于客户端资源，需要插件适配；本应用不做任何注入。",
+                en: "The search screen's corners and background are also client resources that need plugin adaptation. This app performs no injection."
             )
         case .profile:
             LocalizedText(
-                zhHans: "个人资料页包含头像、背景图与文字样式。GlassKit 可以生成配套素材，但应用素材仍然依赖客户端修改能力。",
-                en: "The profile screen combines avatar, background image and typography. GlassKit can produce matching assets, but applying them still depends on client modification."
+                zhHans: "个人资料页包含头像、背景图与文字样式。本应用可以生成配套素材，但应用素材仍然依赖客户端修改能力。",
+                en: "The profile screen combines avatar, background image and typography. This app can produce matching assets, but applying them still depends on client modification."
             )
         case .launch:
             LocalizedText(

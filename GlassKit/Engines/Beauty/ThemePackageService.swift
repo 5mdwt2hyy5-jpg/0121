@@ -13,7 +13,7 @@ enum ThemePackageError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .invalidFormat: "不是 GlassKit 主题包"
+        case .invalidFormat: "不是本应用主题包"
         case .unsupportedVersion: "主题包版本不受支持"
         case .missingManifest: "主题包缺少 manifest.json"
         case .missingTheme: "主题包缺少 theme.json"

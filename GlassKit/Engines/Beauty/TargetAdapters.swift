@@ -14,8 +14,8 @@ protocol TargetAdapter: Sendable {
 extension TargetAdapter {
     func requirement(for capability: BeautyCapability) -> CapabilityRequirement {
         requirements[capability] ?? .unsupported(LocalizedText(
-            zhHans: "该客户端没有公开的适配方式，GlassKit 不提供此开关。",
-            en: "This client has no known adaptation path, so GlassKit does not offer this control."
+            zhHans: "该客户端没有公开的适配方式，本应用不提供此开关。",
+            en: "This client has no known adaptation path, so This app does not offer this control."
         ))
     }
 
@@ -29,13 +29,13 @@ extension TargetAdapter {
 }
 
 private let pluginDetail = LocalizedText(
-    zhHans: "需要你自行提供的、声明支持该客户端界面配置的插件。GlassKit 无法验证插件是否真的实现了这项效果，也不会安装或注入插件。",
-    en: "Requires a plugin you supply that declares support for this client's appearance. GlassKit cannot verify the plugin implements it, and never installs or injects plugins."
+    zhHans: "需要你自行提供的、声明支持该客户端界面配置的插件。本应用无法验证插件是否真的实现了这项效果，也不会安装或注入插件。",
+    en: "Requires a plugin you supply that declares support for this client's appearance. This app cannot verify the plugin implements it, and never installs or injects plugins."
 )
 
 private let resignDetail = LocalizedText(
-    zhHans: "替换图标或图片资源会改变客户端文件，必须由你在合法授权下重新签名；GlassKit 不修改、不签名、不安装客户端。",
-    en: "Replacing icons or image assets changes client files and requires you to re-sign the app under your own authorisation; GlassKit does not modify, sign or install the client."
+    zhHans: "替换图标或图片资源会改变客户端文件，必须由你在合法授权下重新签名；本应用不修改、不签名、不安装客户端。",
+    en: "Replacing icons or image assets changes client files and requires you to re-sign the app under your own authorisation; This app does not modify, sign or install the client."
 )
 
 struct WeChatAdapter: TargetAdapter {
@@ -44,7 +44,7 @@ struct WeChatAdapter: TargetAdapter {
 
     let notes: [LocalizedText] = [
         LocalizedText(zhHans: "微信的界面资源属于客户端私有实现，实际生效依赖受支持的插件或修改版客户端。", en: "WeChat's UI is a private implementation; applying changes depends on a supported plugin or a modified client."),
-        LocalizedText(zhHans: "GlassKit 只能保存主题并提供预览，不会修改微信。", en: "GlassKit only stores themes and renders previews; it never modifies WeChat.")
+        LocalizedText(zhHans: "本应用只能保存主题并提供预览，不会修改微信。", en: "This app only stores themes and renders previews; it never modifies WeChat.")
     ]
 
     let requirements: [BeautyCapability: CapabilityRequirement] = [
@@ -75,7 +75,7 @@ struct QQAdapter: TargetAdapter {
     ]
 
     let notes: [LocalizedText] = [
-        LocalizedText(zhHans: "QQ 的界面配置同样需要受支持的插件；GlassKit 不提供客户端修改能力。", en: "QQ appearance changes also need a supported plugin; GlassKit has no client modification capability."),
+        LocalizedText(zhHans: "QQ 的界面配置同样需要受支持的插件；本应用不提供客户端修改能力。", en: "QQ appearance changes also need a supported plugin; This app has no client modification capability."),
         LocalizedText(zhHans: "QQ 没有公开的毛玻璃接口，因此不提供该开关。", en: "QQ exposes no public glass-material hook, so that control is not offered.")
     ]
 
@@ -135,7 +135,7 @@ struct CustomAdapter: TargetAdapter {
 
     let notes: [LocalizedText] = [
         LocalizedText(zhHans: "自定义 App 没有可验证的适配信息，所有效果都只保存配置与预览；实际应用仍需你自行确认目标 App 的支持方式。", en: "A custom app has no verifiable adaptation data. Every effect is configuration and preview only; applying it depends on your own confirmation of what the target supports."),
-        LocalizedText(zhHans: "GlassKit 不会注入、修改或签名任何第三方 App。", en: "GlassKit never injects into, modifies or signs a third-party app.")
+        LocalizedText(zhHans: "本应用不会注入、修改或签名任何第三方 App。", en: "This app never injects into, modifies or signs a third-party app.")
     ]
 
     let requirements: [BeautyCapability: CapabilityRequirement] = [

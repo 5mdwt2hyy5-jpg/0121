@@ -1,7 +1,7 @@
-import Foundation
+﻿import Foundation
 
 /// Builds the adaptation plan for one scheme. Capabilities are declared by
-/// plugin manifests (`wechat.chat`, `qq.tabBar`, …); GlassKit cannot verify that
+/// plugin manifests (`wechat.chat`, `qq.tabBar`, …); This app cannot verify that
 /// a plugin really implements them, only that its manifest claims so.
 struct AdaptationEngine {
     func build(
@@ -54,8 +54,8 @@ struct AdaptationEngine {
         }
 
         let notes = LocalizedText(
-            zhHans: "能力标识由插件清单声明，GlassKit 无法验证插件是否真的实现；客户端版本未知时，覆盖结论只代表「声明可用」。本报告不包含任何客户端代码或修改指令。",
-            en: "Capability identifiers come from plugin manifests; GlassKit cannot verify that a plugin implements them. With an unknown client version, coverage only means \"declared available\". This report contains no client code and no modification instructions."
+            zhHans: "能力标识由插件清单声明，本应用无法验证插件是否真的实现；客户端版本未知时，覆盖结论只代表「声明可用」。本报告不包含任何客户端代码或修改指令。",
+            en: "Capability identifiers come from plugin manifests; This app cannot verify that a plugin implements them. With an unknown client version, coverage only means \"declared available\". This report contains no client code and no modification instructions."
         )
 
         return AdaptationReport(

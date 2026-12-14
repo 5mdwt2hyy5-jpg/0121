@@ -98,7 +98,7 @@ struct BeautyPreviewCard: View {
                 VStack(alignment: .leading, spacing: scheme.spacing ?? GlassTheme.Spacing.xs) {
                     bubble(LocalizedText(zhHans: "在吗？", en: "You there?").value(for: language), incoming: true)
                     bubble(LocalizedText(zhHans: "在的，稍等。", en: "Yes, one moment.").value(for: language), incoming: false)
-                    bubble(LocalizedText(zhHans: "这个气泡颜色来自 GlassKit 预览。", en: "This bubble style is a GlassKit preview.").value(for: language), incoming: true)
+                    bubble(LocalizedText(zhHans: "这个气泡颜色来自模拟预览。", en: "This bubble style is a preview.").value(for: language), incoming: true)
                 }
                 .padding(GlassTheme.Spacing.md)
             }

@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 
 /// Read-only editorial page: release notes, tutorials and compatibility
 /// notices bundled with the app. There is no community backend, so nothing here
@@ -32,7 +32,7 @@ struct DiscoverView: View {
                     }
                     .padding(.vertical, 4)
                 } header: {
-                    Text(t("GlassKit 设计原则", "Design principles"))
+                    Text(t("设计原则", "Design principles"))
                 }
 
                 Section {
@@ -55,14 +55,14 @@ struct DiscoverView: View {
                 Section {
                     article(
                         title: t("导入 IPA 并查看真实结构", "Import an IPA and inspect it"),
-                        body: t("在美化页或签名中心选择 .ipa。GlassKit 会复制到沙盒并解析 Info.plist、描述文件、Mach-O 与签名状态，全程只读。",
-                               "Choose an .ipa in Beauty or Signing. GlassKit copies it into the sandbox and reads Info.plist, the profile, Mach-O and signature state, read-only."),
+                        body: t("在美化页或签名中心选择 .ipa。本应用会复制到沙盒并解析 Info.plist、描述文件、Mach-O 与签名状态，全程只读。",
+                               "Choose an .ipa in Beauty or Signing. This app copies it into the sandbox and reads Info.plist, the profile, Mach-O and signature state, read-only."),
                         symbol: "doc.zipper"
                     )
                     article(
                         title: t("用爱思签名安装", "Sign and install with 爱思"),
-                        body: t("导出未签名 IPA 后，在爱思工具箱的 IPA 签名里用你的免费 Apple ID 重签。GlassKit 不接触密码，也不伪造签名。",
-                               "After exporting the unsigned IPA, re-sign it with your free Apple ID in 爱思's IPA signing tool. GlassKit never touches the password and never fakes a signature."),
+                        body: t("导出未签名 IPA 后，在爱思工具箱的 IPA 签名里用你的免费 Apple ID 重签。本应用不接触密码，也不伪造签名。",
+                               "After exporting the unsigned IPA, re-sign it with your free Apple ID in 爱思's IPA signing tool. This app never touches the password and never fakes a signature."),
                         symbol: "signature"
                     )
                 } header: {
@@ -78,8 +78,8 @@ struct DiscoverView: View {
                     )
                     article(
                         title: t("自定义 App", "Custom app"),
-                        body: t("自定义目标没有经过验证的适配信息，GlassKit 只保存主题，不承诺任何客户端效果。",
-                               "A custom target has no verified adaptation data. GlassKit stores the theme and promises no client-side effect."),
+                        body: t("自定义目标没有经过验证的适配信息，本应用只保存主题，不承诺任何客户端效果。",
+                               "A custom target has no verified adaptation data. This app stores the theme and promises no client-side effect."),
                         symbol: "app.dashed"
                     )
                 } header: {

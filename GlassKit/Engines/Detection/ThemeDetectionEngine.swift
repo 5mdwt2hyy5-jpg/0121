@@ -1,4 +1,4 @@
-import Foundation
+﻿import Foundation
 
 /// One detection engine shared by every theme. Items are generated from the
 /// theme's real requirements and the user's imported data; nothing is faked.
@@ -34,7 +34,7 @@ struct ThemeDetectionEngine {
                 result: t("未导入", "Not imported", language),
                 reason: t("还没有与目标 App 匹配的 IPA 分析记录。", "No IPA analysis matches the target app yet.", language),
                 requirement: t("导入目标 App 的 IPA", "Import the target app's IPA", language),
-                solution: t("在美化页导入 IPA，GlassKit 会自动分析并复用。", "Import the IPA in Beauty; GlassKit analyses and reuses it automatically.", language),
+                solution: t("在美化页导入 IPA，本应用会自动分析并复用。", "Import the IPA in Beauty; this app analyses and reuses it automatically.", language),
                 language: language
             ))
         }
@@ -131,8 +131,8 @@ struct ThemeDetectionEngine {
                 analysis.hasCodeSignature ? .satisfied : .needsConfig,
                 result: analysis.hasCodeSignature ? t("已签名", "Signed", language) : t("未签名", "Unsigned", language),
                 reason: analysis.hasCodeSignature
-                    ? t("检测到 LC_CODE_SIGNATURE；GlassKit 只做结构检查，不验证 Apple 信任链。",
-                        "LC_CODE_SIGNATURE is present; GlassKit only checks structure, not Apple's trust chain.", language)
+                    ? t("检测到 LC_CODE_SIGNATURE；本应用只做结构检查，不验证 Apple 信任链。",
+                        "LC_CODE_SIGNATURE is present; this app only checks structure, not Apple's trust chain.", language)
                     : t("包内没有可用的代码签名，处理或安装前需要重签。", "The bundle has no usable code signature and must be re-signed before install.", language),
                 requirement: t("可安装或可重签的 IPA", "Installable or re-signable IPA", language),
                 solution: analysis.hasCodeSignature ? nil : t("处理后在爱思助手中用你的 Apple ID 重新签名。", "After processing, re-sign in 爱思 with your Apple ID.", language),
@@ -147,7 +147,7 @@ struct ThemeDetectionEngine {
                 "certificate", t("签名证书", "Signing certificate", language), .needsConfig,
                 result: t("未导入", "Not imported", language),
                 reason: t("没有可用于重签的证书文件。", "No certificate file is available for re-signing.", language),
-                requirement: t("有效的 .cer 证书（私钥不进入 GlassKit）", "A valid .cer certificate (private keys never enter GlassKit)", language),
+                requirement: t("有效的 .cer 证书（私钥不进入本应用）", "A valid .cer certificate (private keys never enter this app)", language),
                 solution: t("在“我的 → 证书与描述文件”导入证书；爱思签名会自动使用你的 Apple ID。",
                            "Import a certificate in Me → Certificates; 爱思 signing uses your Apple ID automatically.", language),
                 language: language
@@ -278,8 +278,8 @@ struct ThemeDetectionEngine {
                 result: matches ? t("已导入声明 \(capability) 的插件", "Plugin declaring \(capability) imported", language)
                                 : t("缺少 \(capability)", "Missing \(capability)", language),
                 reason: matches
-                    ? t("插件清单声明了该能力，但 GlassKit 无法验证实现是否真的生效。",
-                        "The manifest declares the capability, but GlassKit cannot verify the implementation works.", language)
+                    ? t("插件清单声明了该能力，但本应用无法验证实现是否真的生效。",
+                        "The manifest declares the capability, but this app cannot verify the implementation works.", language)
                     : t("没有插件声明该能力。", "No imported plugin declares this capability.", language),
                 requirement: capability,
                 solution: matches ? nil : t("导入声明该能力的合法插件，或改用图片替换方案。",
@@ -294,7 +294,7 @@ struct ThemeDetectionEngine {
             items.append(item(
                 "engine", t("处理引擎", "Processing engine", language), .satisfied,
                 result: t("图片替换引擎可用", "Image replacement engine available", language),
-                reason: t("GlassKit 可以替换 PNG/JPEG 并重新打包。", "GlassKit can replace PNG/JPEG files and repack the IPA.", language),
+                reason: t("本应用可以替换 PNG/JPEG 并重新打包。", "this app can replace PNG/JPEG files and repack the IPA.", language),
                 requirement: t("受支持的白名单图片路径", "Whitelisted image paths", language),
                 solution: nil,
                 language: language
@@ -323,7 +323,7 @@ struct ThemeDetectionEngine {
             items.append(item(
                 "engine", t("处理引擎", "Processing engine", language), .unsatisfied,
                 result: t("不支持", "Unsupported", language),
-                reason: t("GlassKit 不注入动态库、不绕过签名或沙盒。", "GlassKit does not inject dylibs or bypass signing/sandboxing.", language),
+                reason: t("本应用不注入动态库、不绕过签名或沙盒。", "this app does not inject dylibs or bypass signing/sandboxing.", language),
                 requirement: t("无", "None", language),
                 solution: nil,
                 language: language
@@ -334,7 +334,7 @@ struct ThemeDetectionEngine {
         items.append(item(
             "resign", t("重新签名与验证", "Re-sign and verify", language), .needsConfig,
             result: t("必须使用爱思助手", "Must use 爱思", language),
-            reason: t("GlassKit 不持有私钥、不签名，也不伪造签名验证结果。", "GlassKit holds no private key, does not sign and never fakes verification.", language),
+            reason: t("本应用不持有私钥、不签名，也不伪造签名验证结果。", "this app holds no private key, does not sign and never fakes verification.", language),
             requirement: t("你的 Apple ID 与爱思签名环境", "Your Apple ID and 爱思 signing environment", language),
             solution: t("处理后在爱思工具箱的 IPA 签名中用你的 Apple ID 重签，再安装验证。",
                         "After processing, re-sign in 爱思's IPA signing tool with your Apple ID, then install to verify.", language),
@@ -389,11 +389,11 @@ struct ThemeDetectionEngine {
         let rule = AdaptationRuleCatalog.rule(for: scheme)
         var result: [ThemeRequirement] = [
             ThemeRequirement(id: "ipa", title: t("目标 IPA 文件", "Target IPA file", language),
-                             detail: t("与目标 App Bundle ID 匹配的 .ipa，GlassKit 只读解析。", "An .ipa matching the target bundle ID; read-only analysis.", language), required: true),
+                             detail: t("与目标 App Bundle ID 匹配的 .ipa，本应用只读解析。", "An .ipa matching the target bundle ID; read-only analysis.", language), required: true),
             ThemeRequirement(id: "rule", title: t("适配规则 \(rule.ruleVersion)", "Adaptation rule \(rule.ruleVersion)", language),
                              detail: rule.name.value(for: language), required: true),
             ThemeRequirement(id: "cert", title: t("签名证书", "Signing certificate", language),
-                             detail: t("有效 .cer；GlassKit 不保存私钥。", "A valid .cer; GlassKit never stores private keys.", language), required: true),
+                             detail: t("有效 .cer；本应用不保存私钥。", "A valid .cer; this app never stores private keys.", language), required: true),
             ThemeRequirement(id: "profile", title: t("描述文件", "Provisioning profile", language),
                              detail: t("覆盖目标 Bundle ID 且在有效期内。", "Covers the target bundle ID and is unexpired.", language), required: true)
         ]
@@ -404,7 +404,7 @@ struct ThemeDetectionEngine {
         }
         if rule.requiresPlugin, let capability = rule.pluginCapability {
             result.append(ThemeRequirement(id: "plugin", title: t("插件能力 \(capability)", "Plugin capability \(capability)", language),
-                                           detail: t("由你自行提供并确认合法；GlassKit 不加载插件。", "You supply it; GlassKit never loads plugins.", language), required: true))
+                                           detail: t("由你自行提供并确认合法；本应用不加载插件。", "You supply it; this app never loads plugins.", language), required: true))
         }
         if !rule.requiredAppGroups.isEmpty {
             result.append(ThemeRequirement(id: "groups", title: "App Groups", detail: rule.requiredAppGroups.joined(separator: ", "), required: true))

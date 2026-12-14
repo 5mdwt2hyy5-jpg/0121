@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 
 /// Detail for a theme the user saved. It reuses the same detection engine and
 /// never claims that previewing equals applying.
@@ -34,8 +34,8 @@ struct UserThemeDetailView: View {
             } header: {
                 Text(t("主题预览", "Preview"))
             } footer: {
-                Text(t("GlassKit 内模拟预览；不代表目标 App 已应用。",
-                       "A simulation inside GlassKit; not proof the target app has been themed."))
+                Text(t("本应用内模拟预览；不代表目标 App 已应用。",
+                       "A simulation inside this app; not proof the target app has been themed."))
             }
 
             Section {
@@ -74,6 +74,11 @@ struct UserThemeDetailView: View {
                     ThemeDetectionView(scheme: scheme, themeTitle: scheme.name)
                 } label: {
                     Label(t("检测应用环境", "Check environment"), systemImage: "checkmark.shield")
+                }
+                NavigationLink {
+                    PermissionGuideView()
+                } label: {
+                    Label(t("证书与权限说明", "Certificates & permissions"), systemImage: "questionmark.circle")
                 }
                 Button {
                     showEditor = true

@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 import UIKit
 
 struct BeautyFullPreviewView: View {
@@ -193,7 +193,7 @@ struct BeautyFullPreviewView: View {
 
             bubble(LocalizedText(zhHans: "在吗？", en: "You there?").value(for: language), incoming: true)
             bubble(LocalizedText(zhHans: "在的，稍等。", en: "Yes, one moment.").value(for: language), incoming: false)
-            bubble(LocalizedText(zhHans: "这是 GlassKit 的聊天界面预览。", en: "This is GlassKit's chat preview.").value(for: language), incoming: true)
+            bubble(LocalizedText(zhHans: "这是本应用的聊天界面预览。", en: "This is a chat preview.").value(for: language), incoming: true)
             Spacer(minLength: 0)
 
             HStack(spacing: GlassTheme.Spacing.xs) {

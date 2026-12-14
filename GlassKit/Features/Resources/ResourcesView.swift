@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 
 /// Unified resource hub. Themes, plugins and image assets are distinct sections
 /// so the same item is never listed twice. Everything shown comes from the
@@ -34,6 +34,17 @@ struct ResourcesView: View {
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    IPACard()
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                } header: {
+                    Text(t("IPA 文件", "IPA file"))
+                } footer: {
+                    Text(t("导入后可分析、替换图片并导出；安装需由爱思等工具重签完成，本应用不能直接安装 IPA。",
+                           "Import to analyse, replace images and export; installation needs re-signing in 爱思 or another tool. This app cannot install an IPA directly."))
+                }
+
                 Section {
                     Picker(t("资源类型", "Resource type"), selection: $segment) {
                         ForEach(Segment.allCases) { item in

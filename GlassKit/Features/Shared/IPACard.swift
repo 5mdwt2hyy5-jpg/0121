@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 import UniformTypeIdentifiers
 import UIKit
 
@@ -92,7 +92,7 @@ struct IPACard: View {
             }
             Button(t("取消", "Cancel"), role: .cancel) { pendingDeletion = nil }
         } message: {
-            Text(t("只会删除 GlassKit 内的副本，不影响原始文件。", "Only GlassKit's copy is removed; the original file is untouched."))
+            Text(t("只会删除本应用内的副本，不影响原始文件。", "Only this app's copy is removed; the original file is untouched."))
         }
     }
 
@@ -182,6 +182,11 @@ struct IPACard: View {
                 Spacer()
 
                 Menu {
+                    if let url = container.ipaAnalysisService.storedFileURL(for: analysis) {
+                        ShareLink(item: url) {
+                            Label(t("导出原始 IPA", "Export original IPA"), systemImage: "square.and.arrow.up")
+                        }
+                    }
                     Button(t("删除记录", "Delete record"), role: .destructive) {
                         pendingDeletion = analysis
                     }

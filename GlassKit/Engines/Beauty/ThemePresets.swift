@@ -170,6 +170,21 @@ enum ThemeImageGenerator {
         ]
     }
 
+    static func wallpaper(primary: UIColor, secondary: UIColor, size: CGSize = CGSize(width: 512, height: 1024)) -> Data? {
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { context in
+            let cg = context.cgContext
+            let colors = [primary.withAlphaComponent(0.85).cgColor, secondary.withAlphaComponent(0.55).cgColor] as CFArray
+            guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) else { return }
+            cg.drawLinearGradient(
+                gradient,
+                start: .zero,
+                end: CGPoint(x: size.width, y: size.height),
+                options: []
+            )
+        }
+        return image.jpegData(compressionQuality: 0.9)
+    }
     static func bubbleImage(primary: UIColor, secondary: UIColor, translucent: Bool = false) -> Data? {
         let size = CGSize(width: 240, height: 120)
         let renderer = UIGraphicsImageRenderer(size: size)

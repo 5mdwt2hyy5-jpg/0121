@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 import UIKit
 
 /// Shared detection screen for every theme. Items are produced by
@@ -164,6 +164,11 @@ struct ThemeDetectionView: View {
                 CertificatesView()
             } label: {
                 Label(t("管理证书与描述文件", "Manage certificates"), systemImage: "checkmark.seal")
+            }
+            NavigationLink {
+                PermissionGuideView()
+            } label: {
+                Label(t("证书与权限说明", "Certificates & permissions"), systemImage: "questionmark.circle")
             }
         } header: {
             Text(t("下一步", "Next step"))

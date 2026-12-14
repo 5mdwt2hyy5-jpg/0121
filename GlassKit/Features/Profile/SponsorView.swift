@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 
 /// Sponsorship is not connected to any payment provider yet. This page only
 /// explains that, instead of showing a fake purchase button.
@@ -15,8 +15,8 @@ struct SponsorView: View {
             Section {
                 Label(t("没有内购，也没有订阅", "No in-app purchase or subscription"), systemImage: "heart.slash")
                     .font(.headline)
-                Text(t("GlassKit 当前完全离线，赞助渠道尚未接入。这里不会出现假的支付按钮或二维码。",
-                       "GlassKit is fully offline and no sponsorship channel is connected. There is no fake payment button or QR code here."))
+                Text(t("本应用当前完全离线，赞助渠道尚未接入。这里不会出现假的支付按钮或二维码。",
+                       "This app is fully offline and no sponsorship channel is connected. There is no fake payment button or QR code here."))
                     .font(.footnote)
                     .foregroundStyle(GlassTheme.Palette.textSecondary)
             }
@@ -30,7 +30,7 @@ struct SponsorView: View {
         }
         .scrollContentBackground(.hidden)
         .background(ScreenBackground())
-        .navigationTitle(t("赞助 GlassKit", "Sponsor GlassKit"))
+        .navigationTitle(t("赞助本应用", "Sponsor this app"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }
