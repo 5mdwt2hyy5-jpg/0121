@@ -1,4 +1,4 @@
-import Foundation
+﻿import Foundation
 
 /// Every user facing label in GlassKit. Keeping the keys in an enum means a
 /// missing translation is a compile error instead of a raw key in the UI, and
@@ -105,7 +105,7 @@ enum L10nKey: String, CaseIterable {
 
     // Profile
     case profileTitle, profileAppearance, profileLanguage
-    case profileCertificates, profileSigningSection, profileSigningNote, profileIPARecords, profileRecordsSection, profileSponsor, profileMoreSection
+    case profileCertificates, profileSigningSection, profileSigningNote, profileIPARecords, profileRecordsSection, profileSponsor, profileMoreSection, profileDetectionReports
     case profilePluginsPolicySection, profileLocalOnlyNote, profilePolicyLocalOnly
     case profileDataSection, profileDataFiles, profileBackup, profileBackupGenerate
     case profileBackupReady, profileBackupNote, profileActivity, profileRiskRecords
@@ -132,6 +132,7 @@ enum L10nKey: String, CaseIterable {
     case auditSettingsChanged, auditBackupExported, auditDataFileDeleted
     case auditSchemeImported, auditAssetImported, auditAssetDeleted
     case auditIPAAnalyzed
+    case auditThemeDetected, auditThemeProcessed
     case auditPluginIndexImported
     case auditClientVerified
 
@@ -436,6 +437,7 @@ struct L10n {
         .profileSigningSection: "签名与证书",
         .profileSigningNote: "证书、描述文件与签名配置集中在这里；GlassKit 只解析文件，不会读取密码或私钥。",
         .profileIPARecords: "IPA 处理记录",
+        .profileDetectionReports: "主题检测报告",
         .profileRecordsSection: "文件与记录",
         .profileSponsor: "赞助 GlassKit",
         .profileMoreSection: "更多",
@@ -501,6 +503,8 @@ struct L10n {
         .auditAssetImported: "导入了素材",
         .auditAssetDeleted: "删除了素材",
         .auditIPAAnalyzed: "分析了 IPA",
+        .auditThemeDetected: "检测了主题环境",
+        .auditThemeProcessed: "处理了 IPA 资源",
         .auditPluginIndexImported: "导入了插件更新索引",
         .auditClientVerified: "记录了客户端验证",
 
@@ -796,6 +800,7 @@ struct L10n {
         .profileSigningSection: "Signing & certificates",
         .profileSigningNote: "Certificates, profiles and signing settings live here. GlassKit only parses files; passwords and private keys are never read.",
         .profileIPARecords: "IPA processing records",
+        .profileDetectionReports: "Theme detection reports",
         .profileRecordsSection: "Files & records",
         .profileSponsor: "Sponsor GlassKit",
         .profileMoreSection: "More",
@@ -861,6 +866,8 @@ struct L10n {
         .auditAssetImported: "Imported asset",
         .auditAssetDeleted: "Deleted asset",
         .auditIPAAnalyzed: "Analysed IPA",
+        .auditThemeDetected: "Checked theme environment",
+        .auditThemeProcessed: "Processed IPA resources",
         .auditPluginIndexImported: "Imported plugin update index",
         .auditClientVerified: "Recorded client verification",
 

@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 import UIKit
 
 extension RiskLevel {
@@ -63,6 +63,18 @@ extension VerificationOutcome {
         case .works: .success
         case .partial: .warning
         case .broken: .danger
+        }
+    }
+}
+
+extension DetectionStatus {
+    var pillTone: StatusPill.Tone {
+        switch self {
+        case .satisfied: .success
+        case .needsConfig: .info
+        case .unsatisfied, .failed: .danger
+        case .researching: .warning
+        case .notApplicable: .neutral
         }
     }
 }

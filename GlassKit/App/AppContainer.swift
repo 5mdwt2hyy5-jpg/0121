@@ -17,6 +17,8 @@ final class AppContainer {
     let assetLibrary: AssetLibrary
     let schemeDocumentService: BeautySchemeDocumentService
     let analysisStore: AnalysisStore
+    let detectionStore: DetectionReportStore
+    let themeDetectionEngine: ThemeDetectionEngine
     let ipaAnalysisService: IPAAnalysisService
     let ipaProcessingService: IPAProcessingService
     let verificationStore: VerificationStore
@@ -54,6 +56,8 @@ final class AppContainer {
         let assetLibrary = AssetLibrary(store: dataStore, directory: assetDirectory)
         let schemeDocumentService = BeautySchemeDocumentService()
         let analysisStore = AnalysisStore(store: dataStore)
+        let detectionStore = DetectionReportStore(store: dataStore)
+        let themeDetectionEngine = ThemeDetectionEngine()
         let ipaDirectory = (try? IPAAnalysisService.defaultDirectory())
             ?? FileManager.default.temporaryDirectory.appendingPathComponent("GlassKitIPAs", isDirectory: true)
         let ipaAnalysisService = IPAAnalysisService(directory: ipaDirectory)
@@ -80,6 +84,8 @@ final class AppContainer {
         self.assetLibrary = assetLibrary
         self.schemeDocumentService = schemeDocumentService
         self.analysisStore = analysisStore
+        self.detectionStore = detectionStore
+        self.themeDetectionEngine = themeDetectionEngine
         self.ipaAnalysisService = ipaAnalysisService
         self.ipaProcessingService = ipaProcessingService
         self.verificationStore = verificationStore
@@ -138,6 +144,7 @@ final class AppContainer {
         pluginIndexStore.reload()
         assetLibrary.reload()
         analysisStore.reload()
+        detectionStore.reload()
         verificationStore.reload()
         certificateVault.reload()
         auditLog.reload()

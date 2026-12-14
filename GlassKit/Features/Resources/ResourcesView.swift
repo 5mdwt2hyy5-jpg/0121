@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 
 /// Unified resource hub. Themes, plugins and image assets are distinct sections
 /// so the same item is never listed twice. Everything shown comes from the
@@ -68,7 +68,11 @@ struct ResourcesView: View {
         Group {
             Section {
                 ForEach(ThemePresetCatalog.all) { preset in
-                    presetRow(preset)
+                    NavigationLink {
+                        ThemeDetailView(preset: preset)
+                    } label: {
+                        presetRow(preset)
+                    }
                 }
             } header: {
                 Text(t("内置主题", "Built-in themes"))
@@ -114,26 +118,8 @@ struct ResourcesView: View {
 
             Spacer(minLength: 8)
 
-            Menu {
-                ForEach(SocialChannel.allCases) { channel in
-                    Button(channel.displayName.value(for: language)) {
-                        apply(preset, to: channel)
-                    }
-                }
-            } label: {
-                Text(t("使用", "Use"))
-                    .font(.subheadline.weight(.medium))
-            }
-            .buttonStyle(.bordered)
         }
         .padding(.vertical, 2)
-    }
-
-    private func apply(_ preset: ThemePreset, to channel: SocialChannel) {
-        var scheme = preset.scheme(channel: channel, language: language)
-        scheme.name = preset.name.value(for: language)
-        _ = container.beautyModel.save(scheme)
-        container.router.open(.beauty)
     }
 
     // MARK: - Plugins

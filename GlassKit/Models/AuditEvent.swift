@@ -1,4 +1,4 @@
-import Foundation
+﻿import Foundation
 
 enum AuditEventKind: String, Codable, CaseIterable, Hashable {
     case schemeCreated
@@ -17,6 +17,8 @@ enum AuditEventKind: String, Codable, CaseIterable, Hashable {
     case ipaAnalyzed
     case pluginIndexImported
     case clientVerified
+    case themeDetected
+    case themeProcessed
 
     var titleKey: L10nKey {
         switch self {
@@ -36,6 +38,8 @@ enum AuditEventKind: String, Codable, CaseIterable, Hashable {
         case .ipaAnalyzed: .auditIPAAnalyzed
         case .pluginIndexImported: .auditPluginIndexImported
         case .clientVerified: .auditClientVerified
+        case .themeDetected: .auditThemeDetected
+        case .themeProcessed: .auditThemeProcessed
         }
     }
 
@@ -48,6 +52,8 @@ enum AuditEventKind: String, Codable, CaseIterable, Hashable {
         case .dataFileDeleted: .medium
         case .ipaAnalyzed: .medium
         case .clientVerified: .medium
+        case .themeDetected: .medium
+        case .themeProcessed: .high
         case .schemeCreated, .schemeUpdated, .schemeDeleted, .schemeDuplicated,
              .settingsChanged, .backupExported, .schemeImported, .assetImported,
              .assetDeleted, .pluginIndexImported:

@@ -49,6 +49,16 @@ struct ProfileView: View {
                         }
                     }
                     NavigationLink {
+                        DetectionReportsView()
+                    } label: {
+                        HStack {
+                            Label(l10n.t(.profileDetectionReports), systemImage: "checkmark.shield")
+                            Spacer()
+                            Text("\(container.detectionStore.reports.count)")
+                                .foregroundStyle(GlassTheme.Palette.textSecondary)
+                        }
+                    }
+                    NavigationLink {
                         ActivityLogView()
                     } label: {
                         Label(l10n.t(.profileActivity), systemImage: "clock.arrow.circlepath")
