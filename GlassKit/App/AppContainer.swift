@@ -18,6 +18,7 @@ final class AppContainer {
     let schemeDocumentService: BeautySchemeDocumentService
     let analysisStore: AnalysisStore
     let ipaAnalysisService: IPAAnalysisService
+    let ipaProcessingService: IPAProcessingService
     let verificationStore: VerificationStore
     let certificateVault: CertificateVault
     let environmentProbe: RuntimeEnvironmentProbe
@@ -56,6 +57,9 @@ final class AppContainer {
         let ipaDirectory = (try? IPAAnalysisService.defaultDirectory())
             ?? FileManager.default.temporaryDirectory.appendingPathComponent("GlassKitIPAs", isDirectory: true)
         let ipaAnalysisService = IPAAnalysisService(directory: ipaDirectory)
+        let processedDirectory = (try? IPAProcessingService.defaultDirectory())
+            ?? FileManager.default.temporaryDirectory.appendingPathComponent("GlassKitProcessed", isDirectory: true)
+        let ipaProcessingService = IPAProcessingService(outputDirectory: processedDirectory)
         let verificationStore = VerificationStore(store: dataStore)
         let certificateDirectory = (try? CertificateVault.defaultDirectory())
             ?? FileManager.default.temporaryDirectory.appendingPathComponent("GlassKitCertificates", isDirectory: true)
@@ -77,6 +81,7 @@ final class AppContainer {
         self.schemeDocumentService = schemeDocumentService
         self.analysisStore = analysisStore
         self.ipaAnalysisService = ipaAnalysisService
+        self.ipaProcessingService = ipaProcessingService
         self.verificationStore = verificationStore
         self.certificateVault = certificateVault
         self.environmentProbe = environmentProbe

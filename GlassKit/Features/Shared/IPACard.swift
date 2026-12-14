@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 import UniformTypeIdentifiers
 import UIKit
 
@@ -165,6 +165,13 @@ struct IPACard: View {
                     IPAAnalysisDetailView(analysis: analysis)
                 } label: {
                     Text(t("查看分析", "View analysis"))
+                }
+                .buttonStyle(.bordered)
+
+                NavigationLink {
+                    IPAProcessView(analysis: analysis)
+                } label: {
+                    Text(t("处理", "Process"))
                 }
                 .buttonStyle(.bordered)
 

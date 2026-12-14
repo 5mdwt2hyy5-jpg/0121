@@ -1,0 +1,215 @@
+import PhotosUI
+import SwiftUI
+
+/// Whitelisted image replacement inside an imported IPA. The output is a new,
+/// unsigned IPA; signing is still done by the user in 爱思.
+struct IPAProcessView: View {
+    @Environment(AppContainer.self) private var container
+    @Environment(AppSettings.self) private var settings
+
+    let analysis: IPAAnalysis
+
+    @State private var inventory: [IPAImageEntry] = []
+    @State private var selected: IPAImageEntry?
+    @State private var photoItem: PhotosPickerItem?
+    @State private var isProcessing = false
+    @State private var result: IPAProcessResult?
+    @State private var errorMessage: String?
+    @State private var isLoading = true
+
+    private var language: AppLanguage { settings.language }
+    private func t(_ zh: String, _ en: String) -> String {
+        LocalizedText(zhHans: zh, en: en).value(for: language)
+    }
+
+    private var sourceURL: URL? {
+        container.ipaAnalysisService.storedFileURL(for: analysis)
+    }
+
+    var body: some View {
+        List {
+            Section {
+                LabeledContent(t("源文件", "Source"), value: analysis.fileName)
+                if let bundle = analysis.bundleIdentifier {
+                    LabeledContent("Bundle ID", value: bundle)
+                }
+                if let version = analysis.version {
+                    LabeledContent(t("版本", "Version"), value: version)
+                }
+                if sourceURL == nil {
+                    Text(t("原始 IPA 副本已被清理，无法处理。请重新导入。",
+                           "The stored IPA copy is gone. Import it again to process."))
+                        .font(.footnote)
+                        .foregroundStyle(GlassTheme.Palette.danger)
+                }
+            } header: {
+                Text(t("处理对象", "Target"))
+            } footer: {
+                Text(t("只替换 Payload 内的 PNG/JPEG 图片；不修改 Info.plist、二进制或 Assets.car。输出一定未签名，需要爱思重签。",
+                       "Only PNG/JPEG files inside Payload are replaced. Info.plist, the binary and Assets.car are never modified. The output is always unsigned and must be re-signed in 爱思."))
+            }
+
+            Section {
+                if isLoading {
+                    HStack {
+                        ProgressView()
+                        Text(t("正在读取图片资源…", "Reading image resources…"))
+                            .foregroundStyle(GlassTheme.Palette.textSecondary)
+                    }
+                } else if inventory.isEmpty {
+                    Text(t("这个 IPA 里没有可直接替换的 PNG/JPEG 图片。",
+                           "This IPA has no directly replaceable PNG/JPEG files."))
+                        .font(.footnote)
+                        .foregroundStyle(GlassTheme.Palette.textSecondary)
+                } else {
+                    ForEach(inventory) { entry in
+                        Button {
+                            selected = entry
+                        } label: {
+                            HStack(alignment: .top, spacing: 10) {
+                                Image(systemName: entry.fileName.hasPrefix("AppIcon") ? "app.badge" : "photo")
+                                    .foregroundStyle(GlassTheme.Palette.accent)
+                                    .frame(width: 22)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(entry.fileName)
+                                        .font(.subheadline)
+                                        .lineLimit(1)
+                                    Text(subtitle(entry))
+                                        .font(.caption2)
+                                        .foregroundStyle(GlassTheme.Palette.textSecondary)
+                                        .lineLimit(1)
+                                }
+                                Spacer()
+                                if selected?.path == entry.path {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .foregroundStyle(GlassTheme.Palette.accent)
+                                }
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            } header: {
+                Text(t("可替换图片", "Replaceable images"))
+            }
+
+            if let selected {
+                Section {
+                    PhotosPicker(selection: $photoItem, matching: .images) {
+                        Label(
+                            t("选择图片替换 \(selected.fileName)", "Choose a replacement for \(selected.fileName)"),
+                            systemImage: "photo.badge.plus"
+                        )
+                    }
+                    .disabled(isProcessing)
+
+                    if isProcessing {
+                        HStack {
+                            ProgressView()
+                            Text(t("正在重打包…", "Repacking…"))
+                                .foregroundStyle(GlassTheme.Palette.textSecondary)
+                        }
+                    }
+
+                    if let errorMessage {
+                        Text(errorMessage)
+                            .font(.footnote)
+                            .foregroundStyle(GlassTheme.Palette.danger)
+                    }
+                } header: {
+                    Text(t("替换", "Replace"))
+                } footer: {
+                    Text(t("图片会自动缩放到原文件尺寸，避免尺寸不符。",
+                           "The image is resized to the original pixel dimensions."))
+                }
+            }
+
+            if let result {
+                Section {
+                    LabeledContent(t("输出文件", "Output"), value: result.outputFileName)
+                    LabeledContent(t("替换数量", "Replaced"), value: "\(result.replacedPaths.count)")
+                    LabeledContent(t("移除签名文件", "Signature files removed"), value: "\(result.removedSignatureFiles.count)")
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("SHA-256")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(GlassTheme.Palette.textSecondary)
+                        Text(result.beforeSHA256)
+                            .font(.caption2.monospaced())
+                            .lineLimit(1)
+                        Text(result.afterSHA256)
+                            .font(.caption2.monospaced())
+                            .lineLimit(1)
+                    }
+                    ShareLink(item: result.outputURL) {
+                        Label(t("导出处理后的 IPA", "Export processed IPA"), systemImage: "square.and.arrow.up")
+                    }
+                    ForEach(result.warnings, id: \.self) { warning in
+                        Text(warning)
+                            .font(.caption2)
+                            .foregroundStyle(GlassTheme.Palette.warning)
+                    }
+                } header: {
+                    Text(t("处理结果", "Result"))
+                } footer: {
+                    Text(t("校验值不同说明文件确实发生了变化；这不代表签名有效。",
+                           "Different checksums prove the file changed; they do not mean the signature is valid."))
+                }
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(ScreenBackground())
+        .navigationTitle(t("处理 IPA", "Process IPA"))
+        .navigationBarTitleDisplayMode(.inline)
+        .task {
+            await loadInventory()
+        }
+        .onChange(of: photoItem?.itemIdentifier) { _, _ in
+            guard let item = photoItem, let selected else { return }
+            handlePicked(item, target: selected)
+        }
+    }
+
+    private func subtitle(_ entry: IPAImageEntry) -> String {
+        let size = ByteCountFormatter.string(fromByteCount: Int64(entry.byteCount), countStyle: .file)
+        let dimensions = entry.pixelWidth > 0 ? "\(entry.pixelWidth)×\(entry.pixelHeight) · " : ""
+        return "\(dimensions)\(size) · \(entry.path)"
+    }
+
+    private func loadInventory() async {
+        guard let sourceURL else {
+            isLoading = false
+            return
+        }
+        do {
+            inventory = try await container.ipaProcessingService.inventory(sourceURL: sourceURL)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+        isLoading = false
+    }
+
+    private func handlePicked(_ item: PhotosPickerItem, target: IPAImageEntry) {
+        Task {
+            guard let data = try? await item.loadTransferable(type: Data.self) else { return }
+            await process(path: target.path, imageData: data)
+        }
+    }
+
+    private func process(path: String, imageData: Data) async {
+        guard let sourceURL else { return }
+        isProcessing = true
+        errorMessage = nil
+        defer {
+            isProcessing = false
+            photoItem = nil
+        }
+        do {
+            result = try await container.ipaProcessingService.process(
+                sourceURL: sourceURL,
+                mutations: [IPAMutation(path: path, data: imageData)]
+            )
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+}
