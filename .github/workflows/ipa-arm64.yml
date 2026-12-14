@@ -45,7 +45,7 @@ jobs:
             -sdk iphoneos \
             -derivedDataPath build \
             MARKETING_VERSION="$MARKETING_VERSION" \
-            CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" \
+            CURRENT_PROJECT_VERSION="$((1000 + GITHUB_RUN_NUMBER))" \
             PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
@@ -71,7 +71,7 @@ jobs:
             --ipa "build/${APP_NAME}-unsigned.ipa" \
             --expected-bundle-id "$BUNDLE_ID" \
             --expected-version "$MARKETING_VERSION" \
-            --expected-build "${GITHUB_RUN_NUMBER}" \
+            --expected-build "$((1000 + GITHUB_RUN_NUMBER))" \
             --report build/ipa-report.txt
 
       - name: Upload IPA and report
