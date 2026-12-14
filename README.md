@@ -2,7 +2,7 @@
 
 iOS 原生第三方 App 美化与分析平台。美化对象是用户手机里的微信、QQ、抖音，而不是 GlassKit 自己：每个 App 有独立适配器、独立主题与独立能力表。已完成的模块包括原生设计系统与五个页面、本地数据层、插件清单与插件包管理、兼容性与依赖分析、签名环境检测、IPA 静态诊断、主题工坊（颜色/圆角/字号/透明度/毛玻璃/壁纸/图标、实时预览、撤销重做、图片取色、导入导出）、适配评估与人工验证记录。
 
-> **构建状态（2026-12-13）**：第一至第六阶段以及第三方 App 美化重构均已通过构建。114 个单元测试 0 失败，未签名 `GlassKit-unsigned.ipa` 构建成功（arm64、`com.glasskit.app`、iOS 17.0+、1.3.0），并已确认 `PrivacyInfo.xcprivacy` 随包分发。仓库：<https://github.com/5mdwt2hyy5-jpg/0121>
+> **构建状态（2026-12-13）**：第一至第六阶段以及第三方 App 美化重构均已通过构建。114 个单元测试 0 失败，未签名 `GlassKit-unsigned.ipa` 构建成功（arm64、`com.glasskit.app`、iOS 17.0+、1.3.1），并已确认 `PrivacyInfo.xcprivacy` 随包分发。仓库：<https://github.com/5mdwt2hyy5-jpg/0121>
 
 ---
 

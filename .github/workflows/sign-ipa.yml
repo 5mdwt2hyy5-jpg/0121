@@ -1,0 +1,160 @@
+name: Sign IPA (macOS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run ID containing the GlassKit-unsigned-ipa artifact"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  APP_NAME: GlassKit
+  BUNDLE_ID: com.glasskit.app
+
+jobs:
+  sign:
+    name: Sign unsigned IPA
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate signing secrets
+        env:
+          P12: ${{ secrets.IOS_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
+          PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          for name in P12 P12_PASSWORD PROFILE TEAM_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing required secret: $name"
+              exit 1
+            fi
+          done
+          echo "Signing secrets are present."
+
+      - name: Download unsigned IPA
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p unsigned
+          gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n GlassKit-unsigned-ipa -D unsigned
+          ls -lh unsigned
+
+      - name: Import certificate and profile
+        env:
+          P12: ${{ secrets.IOS_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
+          PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/work"
+          mkdir -p "$WORK"
+          echo "$P12" | base64 -D > "$WORK/cert.p12"
+          echo "$PROFILE" | base64 -D > "$WORK/profile.mobileprovision"
+
+          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASSWORD=$(openssl rand -hex 24)
+          echo "$KEYCHAIN_PASSWORD" > "$WORK/keychain.pass"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$WORK/cert.p12" -k "$KEYCHAIN" -P "$P12_PASSWORD" -A
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" >/dev/null
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+
+          security cms -D -i "$WORK/profile.mobileprovision" > "$WORK/profile.plist"
+          UUID=$(/usr/libexec/PlistBuddy -c "Print :UUID" "$WORK/profile.plist")
+          APP_ID=$(/usr/libexec/PlistBuddy -c "Print :Entitlements:application-identifier" "$WORK/profile.plist")
+          case "$APP_ID" in
+            "$TEAM_ID.$BUNDLE_ID" | "$TEAM_ID.*") ;;
+            *)
+              echo "::error::Provisioning profile application-identifier ($APP_ID) does not match $TEAM_ID.$BUNDLE_ID"
+              exit 1
+              ;;
+          esac
+
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$WORK/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$UUID.mobileprovision"
+          /usr/libexec/PlistBuddy -c "Print :Entitlements" "$WORK/profile.plist" >/dev/null
+          plutil -extract Entitlements xml1 -o "$WORK/entitlements.plist" "$WORK/profile.plist"
+
+          IDENTITY=$(security find-identity -v -p codesigning "$KEYCHAIN" | sed -n 's/.*"\(.*\)".*/\1/p' | head -1)
+          if [ -z "$IDENTITY" ]; then
+            echo "::error::No codesigning identity found in the imported certificate"
+            exit 1
+          fi
+          echo "IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
+          echo "TEAM_ID=$TEAM_ID" >> "$GITHUB_ENV"
+          echo "WORK=$WORK" >> "$GITHUB_ENV"
+
+      - name: Sign app bundle
+        env:
+          KEYCHAIN: ${{ runner.temp }}/signing.keychain-db
+        run: |
+          set -euo pipefail
+          unzip -q unsigned/GlassKit-unsigned.ipa -d unsigned/unpacked
+          APP="unsigned/unpacked/Payload/$APP_NAME.app"
+          test -d "$APP"
+
+          # Sign nested code first (frameworks, dylibs, extensions).
+          find "$APP" -type d -name "*.framework" -prune -print0 | while IFS= read -r -d '' item; do
+            codesign --force --sign "$IDENTITY" --keychain "$KEYCHAIN" --timestamp=none "$item"
+          done
+          find "$APP" -type f -name "*.dylib" -print0 | while IFS= read -r -d '' item; do
+            codesign --force --sign "$IDENTITY" --keychain "$KEYCHAIN" --timestamp=none "$item"
+          done
+          find "$APP" -type d -name "*.appex" -print0 | while IFS= read -r -d '' item; do
+            codesign --force --sign "$IDENTITY" --entitlements "$WORK/entitlements.plist" --keychain "$KEYCHAIN" --timestamp=none "$item"
+          done
+
+          codesign --force --sign "$IDENTITY" \
+            --entitlements "$WORK/entitlements.plist" \
+            --generate-entitlement-der \
+            --keychain "$KEYCHAIN" \
+            --timestamp=none \
+            "$APP"
+
+          codesign --verify --deep --strict --verbose=2 "$APP"
+
+      - name: Verify and package signed IPA
+        run: |
+          set -euo pipefail
+          cd unsigned/unpacked
+          zip -qry "$RUNNER_TEMP/GlassKit-signed.ipa" Payload
+          cd "$RUNNER_TEMP"
+          unzip -q GlassKit-signed.ipa -d signed-check
+          codesign --verify --deep --strict --verbose=2 "signed-check/Payload/$APP_NAME.app"
+          codesign -dv --verbose=4 "signed-check/Payload/$APP_NAME.app" 2>&1 | tee signed-report.txt
+          {
+            echo ""
+            echo "sha256: $(shasum -a 256 GlassKit-signed.ipa | awk '{print $1}')"
+            echo "bundle: $BUNDLE_ID"
+            echo "team: $TEAM_ID"
+            echo "signed_at: $(date -u +%FT%TZ)"
+          } >> signed-report.txt
+
+      - name: Upload signed IPA and report
+        uses: actions/upload-artifact@v4
+        with:
+          name: GlassKit-signed-ipa
+          path: |
+            ${{ runner.temp }}/GlassKit-signed.ipa
+            ${{ runner.temp }}/signed-report.txt
+          if-no-files-found: error
+
+      - name: Cleanup keychain
+        if: always()
+        run: |
+          set +e
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" >/dev/null 2>&1
+          rm -f "$RUNNER_TEMP/work/cert.p12" "$RUNNER_TEMP/work/keychain.pass"

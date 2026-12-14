@@ -37,6 +37,7 @@ struct SigningView: View {
             ipaSection
             modesSection
             diagnosticsSection
+            remoteSigningSection
         }
         .scrollContentBackground(.hidden)
         .background(ScreenBackground())
@@ -225,6 +226,28 @@ struct SigningView: View {
         }
     }
 
+    private func t(_ zh: String, _ en: String) -> String {
+        LocalizedText(zhHans: zh, en: en).value(for: language)
+    }
+
+    private var remoteSigningSection: some View {
+        Section {
+            HStack {
+                Label(t("GitHub 签名工作流", "GitHub signing workflow"), systemImage: "cloud")
+                Spacer()
+                StatusPill(text: t("需要配置", "Needs setup"), tone: .info)
+            }
+            Text(t("需要你自己的 .p12、.mobileprovision、Team ID 与 GitHub Secrets；工作流不接收 Apple ID 密码，也不会伪造签名。",
+                   "Requires your own .p12, .mobileprovision, Team ID and GitHub secrets; the workflow never takes an Apple ID password or fakes a signature."))
+                .font(.caption)
+                .foregroundStyle(GlassTheme.Palette.textSecondary)
+        } header: {
+            Text(t("远程签名服务", "Remote signing"))
+        } footer: {
+            Text(t("配置方法见 docs/SIGNING.md。没有 p12 时继续使用爱思签名。",
+                   "See docs/SIGNING.md. Keep using 爱思 when you have no p12."))
+        }
+    }
     private var diagnosticsSection: some View {
         Section {
             Text(l10n.t(.signingDiagnosticsNote))
