@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// Native five tab layout. The bar itself is the system TabView bar; on iOS 26
-/// it renders with Liquid Glass automatically and GlassKit never draws a
-/// replacement bar.
+/// Four native tabs. Beauty is the default workspace. The tab bar itself is the
+/// system TabView bar (Liquid Glass on iOS 26+); GlassKit never draws its own.
 struct RootTabView: View {
     @Environment(AppContainer.self) private var container
     @Environment(AppSettings.self) private var settings
@@ -12,29 +11,23 @@ struct RootTabView: View {
         let l10n = settings.l10n
 
         TabView(selection: $router.selectedTab) {
-            HomeView()
-                .tabItem {
-                    Label { Text(l10n.t(.tabHome)) } icon: { Image(systemName: AppTab.home.symbolName) }
-                }
-                .tag(AppTab.home)
-
             BeautyView()
                 .tabItem {
                     Label { Text(l10n.t(.tabBeauty)) } icon: { Image(systemName: AppTab.beauty.symbolName) }
                 }
                 .tag(AppTab.beauty)
 
-            SigningView()
+            ResourcesView()
                 .tabItem {
-                    Label { Text(l10n.t(.tabSigning)) } icon: { Image(systemName: AppTab.signing.symbolName) }
+                    Label { Text(l10n.t(.tabResources)) } icon: { Image(systemName: AppTab.resources.symbolName) }
                 }
-                .tag(AppTab.signing)
+                .tag(AppTab.resources)
 
-            PluginsView()
+            DiscoverView()
                 .tabItem {
-                    Label { Text(l10n.t(.tabPlugins)) } icon: { Image(systemName: AppTab.plugins.symbolName) }
+                    Label { Text(l10n.t(.tabDiscover)) } icon: { Image(systemName: AppTab.discover.symbolName) }
                 }
-                .tag(AppTab.plugins)
+                .tag(AppTab.discover)
 
             ProfileView()
                 .tabItem {
@@ -42,5 +35,6 @@ struct RootTabView: View {
                 }
                 .tag(AppTab.profile)
         }
+        .tint(GlassTheme.Palette.accent)
     }
 }

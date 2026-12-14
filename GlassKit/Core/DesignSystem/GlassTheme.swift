@@ -12,7 +12,12 @@ enum GlassTheme {
 
         /// Desaturated light blue. Deliberately not saturated and never purple.
         /// Matches the reference design: iOS system green for actions and toggles.
-        static let accent = Color(uiColor: .systemGreen)
+        /// Light blue brand accent, used sparingly for controls and links.
+        static let accent = Color(uiColor: UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(red: 0.55, green: 0.72, blue: 0.96, alpha: 1.0)
+                : UIColor(red: 0.33, green: 0.55, blue: 0.92, alpha: 1.0)
+        })
 
         static let accentSoft = accent.opacity(0.12)
         static let glassTint = accent.opacity(0.10)

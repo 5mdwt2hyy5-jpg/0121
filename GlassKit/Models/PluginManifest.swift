@@ -1,4 +1,4 @@
-import Foundation
+﻿import Foundation
 
 struct PluginDependency: Codable, Hashable, Identifiable {
     var id: String
@@ -142,6 +142,7 @@ struct PluginManifest: Identifiable, Codable, Hashable {
         case .wechat: supportedWeChatVersions
         case .qq: supportedQQVersions
         case .douyin: supportedDouyinVersions
+        case .custom: []
         }
     }
 }

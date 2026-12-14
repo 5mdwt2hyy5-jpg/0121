@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 
 struct GlassCard<Content: View>: View {
     private let cornerRadius: CGFloat
@@ -13,8 +13,14 @@ struct GlassCard<Content: View>: View {
         content
             .padding(GlassTheme.Layout.cardPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .glassSurface(cornerRadius: GlassPolicy.cardCornerRadius)
-            .shadow(color: Color.black.opacity(0.04), radius: 10, x: 0, y: 4)
+            .background(
+                RoundedRectangle(cornerRadius: GlassPolicy.cardCornerRadius, style: .continuous)
+                    .fill(GlassTheme.Palette.card)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: GlassPolicy.cardCornerRadius, style: .continuous)
+                    .strokeBorder(GlassTheme.Palette.stroke.opacity(0.6), lineWidth: 0.5)
+            )
     }
 }
 
@@ -54,7 +60,7 @@ struct StatusPill: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .foregroundStyle(foreground)
-            .glassPill(tint: foreground.opacity(0.16))
+            .background(foreground.opacity(0.14), in: Capsule())
     }
 
     private var foreground: Color {

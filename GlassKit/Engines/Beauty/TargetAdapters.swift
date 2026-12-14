@@ -1,4 +1,4 @@
-import Foundation
+﻿import Foundation
 
 /// Declares what one client can expose and what it takes to make a change real.
 /// Requirements are static and honest: GlassKit cannot inject into any client,
@@ -129,8 +129,36 @@ struct DouyinAdapter: TargetAdapter {
     ]
 }
 
+struct CustomAdapter: TargetAdapter {
+    let channel: SocialChannel = .custom
+    let supportedCapabilities: Set<BeautyCapability> = Set(BeautyCapability.allCases).subtracting([.glassMaterial])
+
+    let notes: [LocalizedText] = [
+        LocalizedText(zhHans: "自定义 App 没有可验证的适配信息，所有效果都只保存配置与预览；实际应用仍需你自行确认目标 App 的支持方式。", en: "A custom app has no verifiable adaptation data. Every effect is configuration and preview only; applying it depends on your own confirmation of what the target supports."),
+        LocalizedText(zhHans: "GlassKit 不会注入、修改或签名任何第三方 App。", en: "GlassKit never injects into, modifies or signs a third-party app.")
+    ]
+
+    let requirements: [BeautyCapability: CapabilityRequirement] = [
+        .primaryColor: .plugin("custom.appearance", pluginDetail),
+        .secondaryColor: .plugin("custom.appearance", pluginDetail),
+        .navigationColor: .plugin("custom.appearance", pluginDetail),
+        .backgroundColor: .plugin("custom.appearance", pluginDetail),
+        .backgroundImage: .plugin("custom.background", pluginDetail),
+        .bubbleColor: .plugin("custom.chat", pluginDetail),
+        .bubbleStyle: .plugin("custom.chat", pluginDetail),
+        .fontColor: .plugin("custom.appearance", pluginDetail),
+        .fontSize: .plugin("custom.appearance", pluginDetail),
+        .iconReplacement: .resign(resignDetail),
+        .buttonStyle: .plugin("custom.appearance", pluginDetail),
+        .cornerRadius: .plugin("custom.appearance", pluginDetail),
+        .opacity: .plugin("custom.appearance", pluginDetail),
+        .spacing: .plugin("custom.layout", pluginDetail),
+        .glassMaterial: .unsupported(LocalizedText(zhHans: "自定义 App 没有可验证的 Liquid Glass 适配方式。", en: "No verifiable Liquid Glass hook exists for a custom app."))
+    ]
+}
+
 enum TargetAdapters {
-    static let all: [any TargetAdapter] = [WeChatAdapter(), QQAdapter(), DouyinAdapter()]
+    static let all: [any TargetAdapter] = [WeChatAdapter(), QQAdapter(), DouyinAdapter(), CustomAdapter()]
 
     static func adapter(for channel: SocialChannel) -> any TargetAdapter {
         all.first { $0.channel == channel } ?? WeChatAdapter()
@@ -148,9 +176,9 @@ extension BeautyScheme {
         if !supported.contains(.secondaryColor) { copy.secondaryHex = nil }
         if !supported.contains(.navigationColor) { copy.navigationHex = nil }
         if !supported.contains(.backgroundColor) { copy.backgroundHex = nil }
-        if !supported.contains(.backgroundImage) { copy.backgroundAssetID = nil }
-        if !supported.contains(.bubbleColor) { copy.bubbleHex = nil }
-        if !supported.contains(.bubbleStyle) { copy.bubbleStyle = nil }
+        if !supported.contains(.backgroundImage) { copy.backgroundAssetID = nil; copy.leftBubbleImageID = nil; copy.rightBubbleImageID = nil; copy.bubbleImageInset = nil }
+        if !supported.contains(.bubbleColor) { copy.bubbleHex = nil; copy.leftBubbleHex = nil; copy.rightBubbleHex = nil }
+        if !supported.contains(.bubbleStyle) { copy.bubbleStyle = nil; copy.leftBubbleStyle = nil; copy.rightBubbleStyle = nil }
         if !supported.contains(.fontColor) { copy.fontHex = nil }
         if !supported.contains(.fontSize) { copy.fontScale = BeautyScheme.defaultFontScale }
         if !supported.contains(.iconReplacement) { copy.iconAssetID = nil }

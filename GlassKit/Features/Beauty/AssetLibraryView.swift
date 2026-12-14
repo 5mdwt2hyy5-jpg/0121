@@ -71,7 +71,7 @@ struct AssetLibraryView: View {
                             Label(l10n.t(.beautyAssetImportPhotos), systemImage: "photo")
                                 .font(.subheadline)
                         }
-                        .glassButtonStyle()
+                        .buttonStyle(.bordered)
                         .tint(GlassTheme.Palette.accent)
 
                         Button {
@@ -80,7 +80,7 @@ struct AssetLibraryView: View {
                             Label(l10n.t(.beautyAssetImportFiles), systemImage: "folder")
                                 .font(.subheadline)
                         }
-                        .glassButtonStyle()
+                        .buttonStyle(.bordered)
                         .tint(GlassTheme.Palette.accent)
 
                         Text(l10n.t(.beautyAssetsEmptyMessage))

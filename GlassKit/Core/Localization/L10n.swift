@@ -6,7 +6,7 @@ import Foundation
 enum L10nKey: String, CaseIterable {
     // App & tabs
     case appName
-    case tabHome, tabBeauty, tabSigning, tabPlugins, tabProfile
+    case tabHome, tabBeauty, tabSigning, tabPlugins, tabProfile, tabResources, tabDiscover
 
     // Common
     case commonCancel, commonSave, commonDelete, commonEdit, commonDone, commonClose
@@ -105,6 +105,7 @@ enum L10nKey: String, CaseIterable {
 
     // Profile
     case profileTitle, profileAppearance, profileLanguage
+    case profileCertificates, profileSigningSection, profileSigningNote, profileIPARecords, profileRecordsSection, profileSponsor, profileMoreSection
     case profilePluginsPolicySection, profileLocalOnlyNote, profilePolicyLocalOnly
     case profileDataSection, profileDataFiles, profileBackup, profileBackupGenerate
     case profileBackupReady, profileBackupNote, profileActivity, profileRiskRecords
@@ -163,6 +164,8 @@ struct L10n {
         .tabSigning: "签名",
         .tabPlugins: "插件",
         .tabProfile: "我的",
+        .tabResources: "资源",
+        .tabDiscover: "发现",
 
         .commonCancel: "取消",
         .commonSave: "保存",
@@ -429,6 +432,13 @@ struct L10n {
 
         .profileTitle: "我的",
         .profileAppearance: "外观",
+        .profileCertificates: "证书与描述文件",
+        .profileSigningSection: "签名与证书",
+        .profileSigningNote: "证书、描述文件与签名配置集中在这里；GlassKit 只解析文件，不会读取密码或私钥。",
+        .profileIPARecords: "IPA 处理记录",
+        .profileRecordsSection: "文件与记录",
+        .profileSponsor: "赞助 GlassKit",
+        .profileMoreSection: "更多",
         .profileLanguage: "语言",
         .profilePluginsPolicySection: "插件来源",
         .profilePolicyLocalOnly: "仅本地清单",
@@ -514,6 +524,8 @@ struct L10n {
         .tabSigning: "Signing",
         .tabPlugins: "Plugins",
         .tabProfile: "Profile",
+        .tabResources: "Resources",
+        .tabDiscover: "Discover",
 
         .commonCancel: "Cancel",
         .commonSave: "Save",
@@ -780,6 +792,13 @@ struct L10n {
 
         .profileTitle: "Profile",
         .profileAppearance: "Appearance",
+        .profileCertificates: "Certificates & profiles",
+        .profileSigningSection: "Signing & certificates",
+        .profileSigningNote: "Certificates, profiles and signing settings live here. GlassKit only parses files; passwords and private keys are never read.",
+        .profileIPARecords: "IPA processing records",
+        .profileRecordsSection: "Files & records",
+        .profileSponsor: "Sponsor GlassKit",
+        .profileMoreSection: "More",
         .profileLanguage: "Language",
         .profilePluginsPolicySection: "Plugin sources",
         .profilePolicyLocalOnly: "Local manifests only",

@@ -19,6 +19,7 @@ final class AppContainer {
     let analysisStore: AnalysisStore
     let ipaAnalysisService: IPAAnalysisService
     let verificationStore: VerificationStore
+    let certificateVault: CertificateVault
     let environmentProbe: RuntimeEnvironmentProbe
     let adaptationEngine: AdaptationEngine
     let router: AppRouter
@@ -56,6 +57,9 @@ final class AppContainer {
             ?? FileManager.default.temporaryDirectory.appendingPathComponent("GlassKitIPAs", isDirectory: true)
         let ipaAnalysisService = IPAAnalysisService(directory: ipaDirectory)
         let verificationStore = VerificationStore(store: dataStore)
+        let certificateDirectory = (try? CertificateVault.defaultDirectory())
+            ?? FileManager.default.temporaryDirectory.appendingPathComponent("GlassKitCertificates", isDirectory: true)
+        let certificateVault = CertificateVault(store: dataStore, directory: certificateDirectory)
         let environmentProbe = RuntimeEnvironmentProbe()
         let adaptationEngine = AdaptationEngine()
         let router = AppRouter()
@@ -74,6 +78,7 @@ final class AppContainer {
         self.analysisStore = analysisStore
         self.ipaAnalysisService = ipaAnalysisService
         self.verificationStore = verificationStore
+        self.certificateVault = certificateVault
         self.environmentProbe = environmentProbe
         self.adaptationEngine = adaptationEngine
         self.router = router
@@ -129,6 +134,7 @@ final class AppContainer {
         assetLibrary.reload()
         analysisStore.reload()
         verificationStore.reload()
+        certificateVault.reload()
         auditLog.reload()
         homeModel.refresh()
     }

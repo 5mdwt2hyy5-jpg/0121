@@ -1,8 +1,10 @@
-import Foundation
+﻿import Foundation
 
 enum BeautyAssetKind: String, Codable, CaseIterable, Identifiable, Hashable {
     case wallpaper
     case icon
+    case bubble
+    case sticker
 
     var id: String { rawValue }
 
@@ -10,6 +12,8 @@ enum BeautyAssetKind: String, Codable, CaseIterable, Identifiable, Hashable {
         switch self {
         case .wallpaper: LocalizedText(zhHans: "壁纸", en: "Wallpaper")
         case .icon: LocalizedText(zhHans: "图标", en: "Icon")
+        case .bubble: LocalizedText(zhHans: "气泡背景", en: "Bubble image")
+        case .sticker: LocalizedText(zhHans: "贴纸", en: "Sticker")
         }
     }
 }

@@ -74,6 +74,7 @@ struct BeautyView: View {
     @State private var importedCount: Int?
     @State private var importError: String?
     @State private var photoItem: PhotosPickerItem?
+    @State private var imageDraft: ImageThemeDraft?
 
     private var l10n: L10n { settings.l10n }
 
@@ -83,11 +84,13 @@ struct BeautyView: View {
                 VStack(alignment: .leading, spacing: GlassTheme.Spacing.xl) {
                     RiskNoticeBanner(text: l10n.t(.riskBanner))
                     channelPicker
-                    clientSection
-                    adaptationSection
+                    IPACard(channel: channel)
+                    quickActionsSection
                     schemesSection
                     previewSection
+                    adaptationSection
                     assetsSection
+                    clientSection
                     importExportSection
                 }
                 .padding(.horizontal, GlassTheme.Layout.contentPadding)
@@ -105,18 +108,15 @@ struct BeautyView: View {
                     }
                     .accessibilityLabel(l10n.t(.beautyFromImage))
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        editorRoute = .new(channel)
-                    } label: {
-                        Image(systemName: "plus")
-                    }
-                    .accessibilityLabel(l10n.t(.beautyNewScheme))
-                }
             }
             .onChange(of: photoItem?.itemIdentifier) { _, _ in
                 guard let item = photoItem else { return }
                 makeThemeFromImage(item)
+            }
+            .sheet(item: $imageDraft) { draft in
+                NavigationStack {
+                    ImageThemeSheet(draft: draft, channel: channel)
+                }
             }
             .sheet(item: $editorRoute) { route in
                 NavigationStack {
@@ -166,6 +166,48 @@ struct BeautyView: View {
         }
     }
 
+    private func t(_ zh: String, _ en: String) -> String {
+        LocalizedText(zhHans: zh, en: en).value(for: settings.language)
+    }
+
+    private var quickActionsSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionHeader(title: t("快捷操作", "Quick actions"))
+            HStack(spacing: 10) {
+                Button {
+                    editorRoute = .new(channel)
+                } label: {
+                    Label(l10n.t(.beautyNewScheme), systemImage: "plus")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+
+                PhotosPicker(selection: $photoItem, matching: .images) {
+                    Label(t("图片生成", "From image"), systemImage: "wand.and.stars")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+            }
+            HStack(spacing: 10) {
+                NavigationLink {
+                    AdaptationView(scheme: previewScheme)
+                } label: {
+                    Label(t("适配检测", "Adaptation"), systemImage: "checkmark.shield")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+
+                Button {
+                    container.router.open(.resources)
+                } label: {
+                    Label(t("插件与素材", "Plugins & assets"), systemImage: "square.stack.3d.up")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+            }
+        }
+    }
+
     private var channelPicker: some View {
         Picker(selection: $channel) {
             ForEach(SocialChannel.allCases) { channel in
@@ -200,7 +242,7 @@ struct BeautyView: View {
                             Label(l10n.t(.beautyNewScheme), systemImage: "plus")
                                 .font(.subheadline)
                         }
-                        .glassButtonStyle(prominent: true)
+                        .buttonStyle(.borderedProminent)
                         .tint(GlassTheme.Palette.accent)
                     }
                 } else {
@@ -279,18 +321,14 @@ struct BeautyView: View {
     private func makeThemeFromImage(_ item: PhotosPickerItem) {
         Task {
             defer { photoItem = nil }
-
             guard let data = try? await item.loadTransferable(type: Data.self),
-                  let image = UIImage(data: data),
-                  let palette = ImagePalette.palette(from: image) else {
-                return
-            }
-
-            var draft = BeautyScheme.newDraft(channel: channel)
-            draft.name = "\(l10n.t(.beautyFromImage)) \(Date().formatted(date: .numeric, time: .shortened))"
-            draft.primaryHex = palette.primary
-            draft.secondaryHex = palette.secondary
-            _ = container.beautyModel.save(draft)
+                  let image = UIImage(data: data) else { return }
+            let variants = ThemeImageGenerator.variants(from: image)
+            guard !variants.isEmpty else { return }
+            imageDraft = ImageThemeDraft(
+                name: "\(l10n.t(.beautyFromImage)) \(Date().formatted(date: .numeric, time: .shortened))",
+                variants: variants
+            )
         }
     }
 
@@ -306,7 +344,7 @@ struct BeautyView: View {
                 Label(l10n.t(.beautyFullPreview), systemImage: "rectangle.expand.vertical")
                     .font(.subheadline)
             }
-            .glassButtonStyle()
+            .buttonStyle(.bordered)
             .tint(GlassTheme.Palette.accent)
 
             Text(l10n.t(.beautyPreviewCaption))
@@ -433,7 +471,7 @@ struct BeautyView: View {
                         Label(l10n.t(.beautyExportAll), systemImage: "square.and.arrow.up")
                             .font(.subheadline)
                     }
-                    .glassButtonStyle()
+                    .buttonStyle(.bordered)
                     .tint(GlassTheme.Palette.accent)
 
                     if let exportURL {
@@ -451,7 +489,7 @@ struct BeautyView: View {
                         Label(l10n.t(.beautyImportSchemes), systemImage: "square.and.arrow.down")
                             .font(.subheadline)
                     }
-                    .glassButtonStyle()
+                    .buttonStyle(.bordered)
                     .tint(GlassTheme.Palette.accent)
 
                     if let importedCount {

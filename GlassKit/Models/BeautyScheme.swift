@@ -98,6 +98,39 @@ enum ThemeButtonStyle: String, Codable, CaseIterable, Identifiable, Hashable {
 
 /// A theme for one third-party client. It only stores configuration values;
 /// nothing here is executable code.
+enum ThemeStyle: String, Codable, CaseIterable, Identifiable, Hashable {
+    case iosNative
+    case qqBubble
+    case liquidGlass
+    case cute
+    case anime
+    case minimal
+
+    var id: String { rawValue }
+
+    var localizedTitle: LocalizedText {
+        switch self {
+        case .iosNative: LocalizedText(zhHans: "iOS 原生", en: "iOS native")
+        case .qqBubble: LocalizedText(zhHans: "QQ 个性气泡", en: "QQ bubble")
+        case .liquidGlass: LocalizedText(zhHans: "Liquid Glass", en: "Liquid Glass")
+        case .cute: LocalizedText(zhHans: "可爱萌系", en: "Cute")
+        case .anime: LocalizedText(zhHans: "动漫个性", en: "Anime")
+        case .minimal: LocalizedText(zhHans: "极简高级", en: "Minimal")
+        }
+    }
+
+    var symbolName: String {
+        switch self {
+        case .iosNative: "message"
+        case .qqBubble: "bubble.left.and.bubble.right"
+        case .liquidGlass: "sparkles"
+        case .cute: "heart"
+        case .anime: "star"
+        case .minimal: "circle.dashed"
+        }
+    }
+}
+
 struct BeautyScheme: Identifiable, Codable, Hashable {
     var id: UUID
     var name: String
@@ -123,6 +156,14 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
     var glassMaterial: Bool?
     var spacing: Double?
     var isFavorite: Bool
+    var style: ThemeStyle?
+    var leftBubbleHex: String?
+    var rightBubbleHex: String?
+    var leftBubbleStyle: BubbleStyle?
+    var rightBubbleStyle: BubbleStyle?
+    var leftBubbleImageID: UUID?
+    var rightBubbleImageID: UUID?
+    var bubbleImageInset: Double?
 
     static let defaultCornerRadius: Double = 22
     static let cornerRadiusRange: ClosedRange<Double> = 8...28
@@ -130,6 +171,7 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
     static let fontScaleRange: ClosedRange<Double> = 0.85...1.25
     static let opacityRange: ClosedRange<Double> = 0.5...1.0
     static let spacingRange: ClosedRange<Double> = 4...24
+    static let bubbleInsetRange: ClosedRange<Double> = 0...60
 
     init(
         id: UUID = UUID(),
@@ -155,6 +197,14 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         opacity: Double? = nil,
         glassMaterial: Bool? = nil,
         spacing: Double? = nil,
+        style: ThemeStyle? = nil,
+        leftBubbleHex: String? = nil,
+        rightBubbleHex: String? = nil,
+        leftBubbleStyle: BubbleStyle? = nil,
+        rightBubbleStyle: BubbleStyle? = nil,
+        leftBubbleImageID: UUID? = nil,
+        rightBubbleImageID: UUID? = nil,
+        bubbleImageInset: Double? = nil,
         isFavorite: Bool = false
     ) {
         self.id = id
@@ -180,6 +230,14 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         self.opacity = opacity
         self.glassMaterial = glassMaterial
         self.spacing = spacing
+        self.style = style
+        self.leftBubbleHex = leftBubbleHex
+        self.rightBubbleHex = rightBubbleHex
+        self.leftBubbleStyle = leftBubbleStyle
+        self.rightBubbleStyle = rightBubbleStyle
+        self.leftBubbleImageID = leftBubbleImageID
+        self.rightBubbleImageID = rightBubbleImageID
+        self.bubbleImageInset = bubbleImageInset
         self.isFavorite = isFavorite
     }
 
@@ -212,6 +270,14 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         glassMaterial = try container.decodeIfPresent(Bool.self, forKey: .glassMaterial)
         spacing = try container.decodeIfPresent(Double.self, forKey: .spacing)
         isFavorite = try container.decodeIfPresent(Bool.self, forKey: .isFavorite) ?? false
+        style = try container.decodeIfPresent(ThemeStyle.self, forKey: .style)
+        leftBubbleHex = try container.decodeIfPresent(String.self, forKey: .leftBubbleHex)
+        rightBubbleHex = try container.decodeIfPresent(String.self, forKey: .rightBubbleHex)
+        leftBubbleStyle = try container.decodeIfPresent(BubbleStyle.self, forKey: .leftBubbleStyle)
+        rightBubbleStyle = try container.decodeIfPresent(BubbleStyle.self, forKey: .rightBubbleStyle)
+        leftBubbleImageID = try container.decodeIfPresent(UUID.self, forKey: .leftBubbleImageID)
+        rightBubbleImageID = try container.decodeIfPresent(UUID.self, forKey: .rightBubbleImageID)
+        bubbleImageInset = try container.decodeIfPresent(Double.self, forKey: .bubbleImageInset)
     }
 
     var trimmedName: String {
@@ -245,6 +311,14 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         opacity = nil
         glassMaterial = nil
         spacing = nil
+        style = nil
+        leftBubbleHex = nil
+        rightBubbleHex = nil
+        leftBubbleStyle = nil
+        rightBubbleStyle = nil
+        leftBubbleImageID = nil
+        rightBubbleImageID = nil
+        bubbleImageInset = nil
         updatedAt = Date()
     }
 }

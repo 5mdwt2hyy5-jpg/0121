@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 
 struct BeautySchemeEditorView: View {
     @Environment(AppContainer.self) private var container
@@ -28,6 +28,7 @@ struct BeautySchemeEditorView: View {
             identitySection
             colorsSection
             styleSection
+            bubbleSection
             assetsSection
             unsupportedSection
             previewSection
@@ -103,6 +104,18 @@ struct BeautySchemeEditorView: View {
             }
             TextField(l10n.t(.beautyEditorNamePlaceholder), text: $draft.name)
                 .textInputAutocapitalization(.never)
+
+            Picker(selection: Binding(
+                get: { draft.style ?? .iosNative },
+                set: { draft.style = $0 }
+            )) {
+                ForEach(ThemeStyle.allCases) { style in
+                    Label(style.localizedTitle.value(for: language), systemImage: style.symbolName)
+                        .tag(style)
+                }
+            } label: {
+                Text("风格")
+            }
         } header: {
             Text(l10n.t(.beautyEditorName))
         } footer: {
@@ -155,6 +168,16 @@ struct BeautySchemeEditorView: View {
                 ColorPicker(
                     capTitle(.bubbleColor),
                     selection: colorBinding(\.bubbleHex, fallback: draft.accent.color),
+                    supportsOpacity: false
+                )
+                ColorPicker(
+                    "左侧气泡颜色",
+                    selection: colorBinding(\.leftBubbleHex, fallback: draft.bubbleHex.flatMap(Color.init(hex:)) ?? draft.accent.color),
+                    supportsOpacity: false
+                )
+                ColorPicker(
+                    "右侧气泡颜色",
+                    selection: colorBinding(\.rightBubbleHex, fallback: draft.bubbleHex.flatMap(Color.init(hex:)) ?? draft.accent.color),
                     supportsOpacity: false
                 )
             }
@@ -267,6 +290,63 @@ struct BeautySchemeEditorView: View {
             }
         } header: {
             Text(l10n.t(.beautyStyleSection))
+        }
+    }
+
+    private var bubbleSection: some View {
+        Section {
+            if supports(.bubbleStyle) {
+                Picker(selection: leftStyleBinding) {
+                    ForEach(BubbleStyle.allCases) { style in
+                        Text(style.localizedTitle.value(for: language)).tag(style)
+                    }
+                } label: {
+                    Text("左侧气泡样式")
+                }
+
+                Picker(selection: rightStyleBinding) {
+                    ForEach(BubbleStyle.allCases) { style in
+                        Text(style.localizedTitle.value(for: language)).tag(style)
+                    }
+                } label: {
+                    Text("右侧气泡样式")
+                }
+            }
+
+            if supports(.bubbleStyle) {
+                Picker(selection: leftImageBinding) {
+                    Text("无图片").tag(Optional<UUID>.none)
+                    ForEach(container.assetLibrary.assets(for: .bubble)) { asset in
+                        Text(asset.originalName).tag(Optional(asset.id))
+                    }
+                } label: {
+                    Text("左侧气泡图片")
+                }
+
+                Picker(selection: rightImageBinding) {
+                    Text("无图片").tag(Optional<UUID>.none)
+                    ForEach(container.assetLibrary.assets(for: .bubble)) { asset in
+                        Text(asset.originalName).tag(Optional(asset.id))
+                    }
+                } label: {
+                    Text("右侧气泡图片")
+                }
+
+                VStack(alignment: .leading, spacing: GlassTheme.Spacing.xxs) {
+                    HStack {
+                        Text("图片保护区域")
+                        Spacer()
+                        Text("\(Int(draft.bubbleImageInset ?? 18)) pt")
+                            .monospacedDigit()
+                            .foregroundStyle(GlassTheme.Palette.textSecondary)
+                    }
+                    Slider(value: insetBinding, in: BeautyScheme.bubbleInsetRange, step: 1)
+                }
+            }
+        } header: {
+            Text("左右气泡")
+        } footer: {
+            Text("图片气泡按九宫格保护区域拉伸，避免圆角变形。左右两侧可以独立设置颜色、样式和图片。")
         }
     }
 
@@ -389,6 +469,32 @@ struct BeautySchemeEditorView: View {
     }
 
     private var resolvedOpacity: Double { draft.opacity ?? 1.0 }
+    private var leftStyleBinding: Binding<BubbleStyle> {
+        Binding(
+            get: { draft.leftBubbleStyle ?? draft.bubbleStyle ?? .rounded },
+            set: { draft.leftBubbleStyle = $0 }
+        )
+    }
+
+    private var rightStyleBinding: Binding<BubbleStyle> {
+        Binding(
+            get: { draft.rightBubbleStyle ?? draft.bubbleStyle ?? .rounded },
+            set: { draft.rightBubbleStyle = $0 }
+        )
+    }
+
+    private var leftImageBinding: Binding<UUID?> {
+        Binding(get: { draft.leftBubbleImageID }, set: { draft.leftBubbleImageID = $0 })
+    }
+
+    private var rightImageBinding: Binding<UUID?> {
+        Binding(get: { draft.rightBubbleImageID }, set: { draft.rightBubbleImageID = $0 })
+    }
+
+    private var insetBinding: Binding<Double> {
+        Binding(get: { draft.bubbleImageInset ?? 18 }, set: { draft.bubbleImageInset = $0 })
+    }
+
     private var resolvedSpacing: Double { draft.spacing ?? 10 }
 
     private var opacityBinding: Binding<Double> {

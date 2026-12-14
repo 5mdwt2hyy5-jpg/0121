@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 import UIKit
 
 /// A preview of the preset rendered with GlassKit's own sample content. It is
@@ -43,6 +43,14 @@ struct BeautyPreviewCard: View {
 
     private var bubbleColor: Color {
         scheme.bubbleHex.flatMap(Color.init(hex:)) ?? primary
+    }
+
+    private var incomingColor: Color {
+        scheme.leftBubbleHex.flatMap(Color.init(hex:)) ?? bubbleColor
+    }
+
+    private var outgoingColor: Color {
+        scheme.rightBubbleHex.flatMap(Color.init(hex:)) ?? bubbleColor
     }
 
     private var textColor: Color {
@@ -118,25 +126,43 @@ struct BeautyPreviewCard: View {
         }
         .padding(GlassTheme.Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassSurface()
+        .background(GlassTheme.Palette.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(GlassTheme.Palette.stroke.opacity(0.6), lineWidth: 0.5))
     }
 
     private func bubble(_ text: String, incoming: Bool) -> some View {
-        HStack {
+        let style = incoming ? scheme.leftBubbleStyle : scheme.rightBubbleStyle
+        let radius: CGFloat = {
+            switch style {
+            case .capsule: 999
+            case .minimal: 6
+            default: max(6, scheme.cornerRadius * 0.7)
+            }
+        }()
+        let tint = incoming ? incomingColor : outgoingColor
+        let imageID = incoming ? scheme.leftBubbleImageID : scheme.rightBubbleImageID
+        let image = imageID.flatMap { container.assetLibrary.asset(id: $0) }.flatMap { container.assetLibrary.image(for: $0) }
+        let inset = CGFloat(scheme.bubbleImageInset ?? 18)
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+
+        return HStack {
             if !incoming { Spacer(minLength: 48) }
             Text(text)
                 .font(.system(size: 13 * scheme.fontScale, design: scheme.font.design))
-                .foregroundStyle(incoming ? textColor : textColor)
+                .foregroundStyle(textColor)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(
-                    incoming
-                        ? (scheme.glassMaterial == true
-                            ? AnyShapeStyle(Material.ultraThinMaterial)
-                            : AnyShapeStyle(secondary.opacity(0.28 * opacity)))
-                        : AnyShapeStyle(bubbleColor.opacity(0.30 * opacity)),
-                    in: RoundedRectangle(cornerRadius: bubbleRadius, style: .continuous)
-                )
+                .background {
+                    if let image {
+                        Image(uiImage: image)
+                            .resizable(capInsets: EdgeInsets(top: inset, leading: inset, bottom: inset, trailing: inset), resizingMode: .stretch)
+                            .clipShape(shape)
+                    } else if scheme.glassMaterial == true {
+                        shape.fill(Material.ultraThinMaterial)
+                    } else {
+                        shape.fill(tint.opacity(0.30 * opacity))
+                    }
+                }
             if incoming { Spacer(minLength: 48) }
         }
     }

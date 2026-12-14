@@ -1,4 +1,4 @@
-import Foundation
+﻿import Foundation
 
 /// Names of the JSON documents GlassKit owns. Keeping them in one enum makes
 /// file based backup, inspection and deletion straightforward.
@@ -11,6 +11,7 @@ enum StorageKey: String, CaseIterable, Identifiable {
     case ipaAnalyses = "ipa-analyses"
     case pluginIndex = "plugin-index"
     case clientVerifications = "client-verifications"
+    case certificates = "certificates"
 
     var id: String { rawValue }
     var fileName: String { "\(rawValue).json" }
@@ -25,6 +26,7 @@ enum StorageKey: String, CaseIterable, Identifiable {
         case .ipaAnalyses: LocalizedText(zhHans: "IPA 分析记录", en: "IPA analyses")
         case .pluginIndex: LocalizedText(zhHans: "插件更新索引", en: "Plugin update index")
         case .clientVerifications: LocalizedText(zhHans: "客户端验证记录", en: "Client verifications")
+        case .certificates: LocalizedText(zhHans: "证书与描述文件", en: "Certificates & profiles")
         }
     }
 }

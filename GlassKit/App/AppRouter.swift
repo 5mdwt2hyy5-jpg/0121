@@ -2,30 +2,27 @@ import Foundation
 import Observation
 
 enum AppTab: String, CaseIterable, Identifiable, Hashable {
-    case home
     case beauty
-    case signing
-    case plugins
+    case resources
+    case discover
     case profile
 
     var id: String { rawValue }
 
     var titleKey: L10nKey {
         switch self {
-        case .home: .tabHome
         case .beauty: .tabBeauty
-        case .signing: .tabSigning
-        case .plugins: .tabPlugins
+        case .resources: .tabResources
+        case .discover: .tabDiscover
         case .profile: .tabProfile
         }
     }
 
     var symbolName: String {
         switch self {
-        case .home: "house"
         case .beauty: "paintbrush.pointed"
-        case .signing: "signature"
-        case .plugins: "puzzlepiece.extension"
+        case .resources: "square.stack.3d.up"
+        case .discover: "safari"
         case .profile: "person.crop.circle"
         }
     }
@@ -34,7 +31,7 @@ enum AppTab: String, CaseIterable, Identifiable, Hashable {
 @MainActor
 @Observable
 final class AppRouter {
-    var selectedTab: AppTab = .home
+    var selectedTab: AppTab = .beauty
 
     func open(_ tab: AppTab) {
         selectedTab = tab

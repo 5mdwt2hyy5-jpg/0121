@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
@@ -14,47 +14,59 @@ struct SigningView: View {
     private var l10n: L10n { settings.l10n }
     private var language: AppLanguage { settings.language }
 
+    var embedsInNavigationStack = true
+
+    init(embedsInNavigationStack: Bool = true) {
+        self.embedsInNavigationStack = embedsInNavigationStack
+    }
+
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    RiskNoticeBanner(text: l10n.t(.riskBanner))
-                }
-                environmentSection
-                ipaSection
-                modesSection
-                diagnosticsSection
+        if embedsInNavigationStack {
+            NavigationStack { content }
+        } else {
+            content
+        }
+    }
+
+    private var content: some View {
+        List {
+            Section {
+                RiskNoticeBanner(text: l10n.t(.riskBanner))
             }
-            .scrollContentBackground(.hidden)
-            .background(ScreenBackground())
-            .navigationTitle(l10n.t(.signingTitle))
-            .onAppear { summary = container.signingInspector.inspect() }
-            .fileImporter(
-                isPresented: $showImporter,
-                allowedContentTypes: [.data],
-                allowsMultipleSelection: false
-            ) { result in
-                switch result {
-                case .success(let urls):
-                    guard let url = urls.first else { return }
-                    analyze(url)
-                case .failure(let error):
-                    importError = error.localizedDescription
-                }
+            environmentSection
+            ipaSection
+            modesSection
+            diagnosticsSection
+        }
+        .scrollContentBackground(.hidden)
+        .background(ScreenBackground())
+        .navigationTitle(l10n.t(.signingTitle))
+        .onAppear { summary = container.signingInspector.inspect() }
+        .fileImporter(
+            isPresented: $showImporter,
+            allowedContentTypes: [.data],
+            allowsMultipleSelection: false
+        ) { result in
+            switch result {
+            case .success(let urls):
+                guard let url = urls.first else { return }
+                analyze(url)
+            case .failure(let error):
+                importError = error.localizedDescription
             }
-            .alert(
-                l10n.t(.signingAnalysisFailedTitle),
-                isPresented: Binding(
-                    get: { importError != nil },
-                    set: { if !$0 { importError = nil } }
-                )
-            ) {
-                Button(l10n.t(.commonDone), role: .cancel) {
-                    importError = nil
-                }
-            } message: {
-                Text(importError ?? l10n.t(.errorInvalidIPA))
+        }
+        .alert(
+            l10n.t(.signingAnalysisFailedTitle),
+            isPresented: Binding(
+                get: { importError != nil },
+                set: { if !$0 { importError = nil } }
+            )
+        ) {
+            Button(l10n.t(.commonDone), role: .cancel) {
+                importError = nil
             }
+        } message: {
+            Text(importError ?? l10n.t(.errorInvalidIPA))
         }
     }
 
