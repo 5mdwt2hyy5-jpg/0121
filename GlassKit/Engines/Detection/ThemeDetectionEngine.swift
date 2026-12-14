@@ -373,7 +373,7 @@ struct ThemeDetectionEngine {
         let capability: String
         if canProcess {
             let iconNote = analysis?.hasAssetsCar == true
-                ? t("桌面图标由 Assets.car 管理，替换 AppIcon 不保证生效。", "The home icon is managed by Assets.car, so replacing AppIcon is not guaranteed to take effect.")
+                ? t("桌面图标由 Assets.car 管理，替换 AppIcon 不保证生效。", "The home icon is managed by Assets.car, so replacing AppIcon is not guaranteed to take effect.", language)
                 : ""
             capability = t("部分支持：只替换图片资源；颜色、气泡、字体不会应用；输出未签名，需爱思签名。",
                            "Partially supported: image resources only; colours, bubbles and fonts are not applied; the output is unsigned and needs 爱思.", language) + iconNote
