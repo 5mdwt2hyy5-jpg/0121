@@ -1,11 +1,13 @@
-import UIKit
+﻿import UIKit
 import XCTest
 @testable import GlassKit
 
 @MainActor
 final class IPAProcessingTests: XCTestCase {
     private func imageData(color: UIColor, size: CGFloat = 60) -> Data {
-        let renderer = UIGraphicsImageRenderer(size: CGSize(width: size, height: size))
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: size, height: size), format: format)
         let image = renderer.image { context in
             color.setFill()
             context.fill(CGRect(x: 0, y: 0, width: size, height: size))
