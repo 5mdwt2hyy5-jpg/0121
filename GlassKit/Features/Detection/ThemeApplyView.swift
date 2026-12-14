@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 import UIKit
 
 /// Applies the only operation the current engine really supports: replacing an
@@ -48,7 +48,8 @@ struct ThemeApplyView: View {
                 Text(t("只替换图片资源；颜色、气泡和字体不会应用。输出未签名。",
                        "Only image resources are replaced; colours, bubbles and fonts are not applied. The output is unsigned."))
                     .font(.footnote)
-                    .foregroundStyle(GlassTheme.Palette.warning)                if analysis.hasAssetsCar == true {
+                    .foregroundStyle(GlassTheme.Palette.warning)
+                if analysis.hasAssetsCar == true {
                     Text(t("该 IPA 使用 Assets.car 管理图标，替换 AppIcon*.png 不保证改变桌面图标；其他散装图片仍可替换。",
                            "This IPA manages its icon through Assets.car; replacing AppIcon*.png does not guarantee a new home icon. Other loose images can still be replaced."))
                         .font(.footnote)
