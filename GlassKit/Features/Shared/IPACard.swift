@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 import UniformTypeIdentifiers
 import UIKit
 
@@ -195,6 +195,13 @@ struct IPACard: View {
                         .font(.title3)
                 }
                 .accessibilityLabel(t("更多操作", "More"))
+            }
+
+            NavigationLink {
+                InstallGuideView()
+            } label: {
+                Label(t("如何安装 IPA", "How to install"), systemImage: "questionmark.circle")
+                    .font(.caption)
             }
         }
     }

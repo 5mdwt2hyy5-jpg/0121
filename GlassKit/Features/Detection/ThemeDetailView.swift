@@ -44,9 +44,14 @@ struct ThemeDetailView: View {
             }
 
             Section {
-                BeautyPreviewCard(scheme: scheme)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+                NavigationLink {
+                    BeautyFullPreviewView(scheme: scheme)
+                } label: {
+                    BeautyPreviewCard(scheme: scheme)
+                }
+                .buttonStyle(.plain)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
             } header: {
                 Text(t("主题预览", "Preview"))
             } footer: {
