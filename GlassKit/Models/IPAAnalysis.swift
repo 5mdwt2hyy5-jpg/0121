@@ -1,4 +1,4 @@
-import Foundation
+﻿import Foundation
 
 enum CheckStatus: String, Codable, CaseIterable, Hashable, Sendable {
     case passed
@@ -60,6 +60,8 @@ struct IPAAnalysis: Identifiable, Codable, Hashable, Sendable {
     let profile: ProvisioningProfileSummary?
     let certificates: [CertificateSummary]
     let checks: [DiagnosticCheck]
+    var hasAssetsCar: Bool? = nil
+    var iconName: String? = nil
 
     var status: CheckStatus {
         if checks.contains(where: { $0.status == .failed }) { return .failed }

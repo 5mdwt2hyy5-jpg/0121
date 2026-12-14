@@ -1,4 +1,4 @@
-import CryptoKit
+﻿import CryptoKit
 import Foundation
 
 enum IPAInspectionError: Error, Equatable {
@@ -66,6 +66,9 @@ struct IPAInspector: Sendable {
             .compactMap { CertificateParser.summary(der: $0.element, index: $0.offset) }
 
         let frameworks = Self.frameworks(in: archive.entries, appPath: appPath)
+        let hasAssetsCar = archive.entry(path: "\(appPath)/Assets.car") != nil
+        let iconName = (info["CFBundleIconName"] as? String)
+            ?? (((info["CFBundleIcons"] as? [String: Any])?["CFBundlePrimaryIcon"] as? [String: Any])?["CFBundleIconName"] as? String)
 
         let checks = buildChecks(
             archive: archive,
@@ -102,7 +105,9 @@ struct IPAInspector: Sendable {
             frameworks: frameworks,
             profile: profile,
             certificates: certificates,
-            checks: checks
+            checks: checks,
+            hasAssetsCar: hasAssetsCar,
+            iconName: iconName
         )
     }
 

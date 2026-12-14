@@ -25,6 +25,6 @@ final class PrivacyManifestTests: XCTestCase {
 
     func testVersionIsSetToReleaseValue() {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
-        XCTAssertEqual(version, "1.6.0")
+        XCTAssertEqual(version, "1.7.0")
     }
 }

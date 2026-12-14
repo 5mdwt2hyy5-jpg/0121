@@ -269,6 +269,30 @@ struct ThemeDetectionEngine {
             ))
         }
 
+        // 10b. Icon mechanism (only relevant to image replacement)
+        if rule.operation == .imageResourceReplacement, let analysis {
+            if analysis.hasAssetsCar == true {
+                items.append(item(
+                    "icon-mechanism", t("图标资源", "Icon assets", language), .needsConfig,
+                    result: t("由 Assets.car 管理", "Managed by Assets.car", language),
+                    reason: t("该 IPA 包含 Assets.car，桌面图标主要通过编译后的资源目录渲染。替换 AppIcon*.png 文件不一定改变桌面图标。",
+                              "This IPA contains Assets.car; the home-screen icon is mainly rendered from the compiled catalog. Replacing AppIcon*.png does not guarantee the icon changes.", language),
+                    requirement: t("可替换的散装图片资源", "Replaceable loose images", language),
+                    solution: t("可以替换其他散装图片；Assets.car 替换当前不支持。", "Other loose images can be replaced; Assets.car replacement is not supported yet.", language),
+                    language: language
+                ))
+            } else {
+                items.append(item(
+                    "icon-mechanism", t("图标资源", "Icon assets", language), .satisfied,
+                    result: t("未发现 Assets.car", "No Assets.car found", language),
+                    reason: t("图片以散装文件存在，可按白名单替换并重新打包。", "Images are loose files and can be replaced under the whitelist.", language),
+                    requirement: t("散装 PNG/JPEG", "Loose PNG/JPEG files", language),
+                    solution: nil,
+                    language: language
+                ))
+            }
+        }
+
         // 11. Plugins (only when required)
         if rule.requiresPlugin, let capability = rule.pluginCapability {
             let matches = plugins.contains { $0.capabilities.contains(capability) }
@@ -348,8 +372,11 @@ struct ThemeDetectionEngine {
 
         let capability: String
         if canProcess {
+            let iconNote = analysis?.hasAssetsCar == true
+                ? t("桌面图标由 Assets.car 管理，替换 AppIcon 不保证生效。", "The home icon is managed by Assets.car, so replacing AppIcon is not guaranteed to take effect.")
+                : ""
             capability = t("部分支持：只替换图片资源；颜色、气泡、字体不会应用；输出未签名，需爱思签名。",
-                           "Partially supported: image resources only; colours, bubbles and fonts are not applied; the output is unsigned and needs 爱思.", language)
+                           "Partially supported: image resources only; colours, bubbles and fonts are not applied; the output is unsigned and needs 爱思.", language) + iconNote
         } else if rule.operation == .imageResourceReplacement {
             capability = t("暂不可处理：缺少 IPA 或主题图片，或存在红色/橙色检测项。",
                            "Cannot process yet: missing IPA or theme images, or a blocking check failed.", language)

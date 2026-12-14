@@ -1,4 +1,4 @@
-import CryptoKit
+﻿import CryptoKit
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
@@ -153,6 +153,17 @@ struct IPAProcessingService: Sendable {
                 outputURL: outputURL
             )
         }.value
+    }
+
+    /// Replaces every loose AppIcon*.png entry with one image. Each entry is
+    /// resized to its own original pixel dimensions. This is meaningful only
+    /// when the app does not render its icon from Assets.car.
+    func replaceLooseAppIcons(sourceURL: URL, imageData: Data) async throws -> IPAProcessResult {
+        let entries = try await inventory(sourceURL: sourceURL)
+            .filter { $0.fileName.hasPrefix("AppIcon") }
+        guard !entries.isEmpty else { throw IPAProcessError.noMutations }
+        let mutations = entries.map { IPAMutation(path: $0.path, data: imageData) }
+        return try await process(sourceURL: sourceURL, mutations: mutations)
     }
 
     // MARK: - Validation

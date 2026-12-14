@@ -1,4 +1,4 @@
-import PhotosUI
+﻿import PhotosUI
 import SwiftUI
 
 /// Whitelisted image replacement inside an imported IPA. The output is a new,
@@ -41,6 +41,10 @@ struct IPAProcessView: View {
                            "The stored IPA copy is gone. Import it again to process."))
                         .font(.footnote)
                         .foregroundStyle(GlassTheme.Palette.danger)
+                }                if analysis.hasAssetsCar == true {
+                    Text(t("该 IPA 的桌面图标由 Assets.car 管理；替换 AppIcon*.png 不保证生效。", "The home icon is managed by Assets.car; replacing AppIcon*.png is not guaranteed to take effect."))
+                        .font(.footnote)
+                        .foregroundStyle(GlassTheme.Palette.warning)
                 }
             } header: {
                 Text(t("处理对象", "Target"))

@@ -48,7 +48,17 @@ struct ThemeApplyView: View {
                 Text(t("只替换图片资源；颜色、气泡和字体不会应用。输出未签名。",
                        "Only image resources are replaced; colours, bubbles and fonts are not applied. The output is unsigned."))
                     .font(.footnote)
-                    .foregroundStyle(GlassTheme.Palette.warning)
+                    .foregroundStyle(GlassTheme.Palette.warning)                if analysis.hasAssetsCar == true {
+                    Text(t("该 IPA 使用 Assets.car 管理图标，替换 AppIcon*.png 不保证改变桌面图标；其他散装图片仍可替换。",
+                           "This IPA manages its icon through Assets.car; replacing AppIcon*.png does not guarantee a new home icon. Other loose images can still be replaced."))
+                        .font(.footnote)
+                        .foregroundStyle(GlassTheme.Palette.warning)
+                } else {
+                    Text(t("未发现 Assets.car：图标以散装文件存在，可按白名单替换。",
+                           "No Assets.car found: icons are loose files and can be replaced under the whitelist."))
+                        .font(.footnote)
+                        .foregroundStyle(GlassTheme.Palette.textSecondary)
+                }
             } header: {
                 Text(t("处理内容", "What will be processed"))
             }
@@ -114,6 +124,15 @@ struct ThemeApplyView: View {
                     }
                 }
                 .disabled(isWorking || themeImage == nil || inventory.isEmpty || sourceURL == nil)
+
+                if analysis.hasAssetsCar != true, inventory.contains(where: { $0.fileName.hasPrefix("AppIcon") }) {
+                    Button {
+                        applyAllIcons()
+                    } label: {
+                        Label(t("替换全部 AppIcon 文件", "Replace all AppIcon files"), systemImage: "app.badge")
+                    }
+                    .disabled(isWorking || themeImage == nil || sourceURL == nil)
+                }
 
                 if let errorMessage {
                     Text(errorMessage)
@@ -195,6 +214,28 @@ struct ThemeApplyView: View {
                     .themeProcessed,
                     subject: "\(scheme.name) · \(path)"
                 )
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    private var themeImageData: Data? {
+        guard let themeImage else { return nil }
+        return themeImage.pngData() ?? themeImage.jpegData(compressionQuality: 0.95)
+    }
+
+    private func applyAllIcons() {
+        guard let sourceURL, let imageData = themeImageData else { return }
+        isWorking = true
+        errorMessage = nil
+        Task {
+            defer { isWorking = false }
+            do {
+                let processed = try await container.ipaProcessingService.replaceLooseAppIcons(sourceURL: sourceURL, imageData: imageData)
+                result = processed
+                verification = try verifyOutput(processed, expectedBundle: analysis.bundleIdentifier)
+                container.auditLog.record(.themeProcessed, subject: "\(scheme.name) · all AppIcon")
             } catch {
                 errorMessage = error.localizedDescription
             }
