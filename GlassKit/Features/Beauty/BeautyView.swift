@@ -75,6 +75,10 @@ struct BeautyView: View {
     @State private var importError: String?
     @State private var photoItem: PhotosPickerItem?
     @State private var imageDraft: ImageThemeDraft?
+    @State private var packageURL: URL?
+    @State private var packageStatus: String?
+    @State private var packageError: String?
+    @State private var showPackageImporter = false
 
     private var l10n: L10n { settings.l10n }
 
@@ -143,6 +147,19 @@ struct BeautyView: View {
                     importSchemes(from: url)
                 case .failure(let error):
                     importError = error.localizedDescription
+                }
+            }
+            .fileImporter(
+                isPresented: $showPackageImporter,
+                allowedContentTypes: [UTType(filenameExtension: "glasstheme") ?? .data],
+                allowsMultipleSelection: false
+            ) { result in
+                switch result {
+                case .success(let urls):
+                    guard let url = urls.first else { return }
+                    importThemePackage(from: url)
+                case .failure(let error):
+                    packageError = error.localizedDescription
                 }
             }
             .alert(
@@ -503,6 +520,45 @@ struct BeautyView: View {
                             .font(.caption)
                             .foregroundStyle(GlassTheme.Palette.danger)
                     }
+
+                    DividerLine()
+
+                    Button {
+                        exportThemePackage()
+                    } label: {
+                        Label("导出当前主题包", systemImage: "shippingbox")
+                            .font(.subheadline)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(GlassTheme.Palette.accent)
+
+                    if let packageURL {
+                        ShareLink(item: packageURL) {
+                            Label("保存 .glasstheme 文件", systemImage: "doc.zipper")
+                                .font(.caption)
+                        }
+                    }
+
+                    Button {
+                        showPackageImporter = true
+                    } label: {
+                        Label("导入主题包", systemImage: "shippingbox.and.arrow.backward")
+                            .font(.subheadline)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(GlassTheme.Palette.accent)
+
+                    if let packageStatus {
+                        Text(packageStatus)
+                            .font(.caption)
+                            .foregroundStyle(GlassTheme.Palette.success)
+                    }
+
+                    if let packageError {
+                        Text(packageError)
+                            .font(.caption)
+                            .foregroundStyle(GlassTheme.Palette.danger)
+                    }
                 }
             }
 
@@ -510,6 +566,45 @@ struct BeautyView: View {
                 .font(.caption)
                 .foregroundStyle(GlassTheme.Palette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var appVersionString: String {
+        (container.bundle.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "—"
+    }
+
+    private func exportThemePackage() {
+        do {
+            let exported = try ThemePackageService().export(
+                scheme: previewScheme,
+                assetLibrary: container.assetLibrary,
+                appVersion: appVersionString
+            )
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent(exported.fileName)
+            try exported.data.write(to: url, options: .atomic)
+            packageURL = url
+            packageStatus = "已生成 \(exported.fileName)"
+            packageError = nil
+        } catch {
+            packageError = error.localizedDescription
+            packageStatus = nil
+        }
+    }
+
+    private func importThemePackage(from url: URL) {
+        let didAccess = url.startAccessingSecurityScopedResource()
+        defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
+
+        do {
+            let data = try Data(contentsOf: url)
+            let scheme = try ThemePackageService().readPackage(data: data, assetLibrary: container.assetLibrary)
+            _ = container.beautyModel.save(scheme)
+            channel = scheme.channel
+            packageStatus = "已导入 \(scheme.trimmedName)"
+            packageError = nil
+        } catch {
+            packageError = error.localizedDescription
+            packageStatus = nil
         }
     }
 
