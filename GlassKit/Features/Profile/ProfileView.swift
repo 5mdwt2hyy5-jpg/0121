@@ -93,6 +93,12 @@ struct ProfileView: View {
                     }
 
                     NavigationLink {
+                        VersionHistoryView()
+                    } label: {
+                        Label(l10n.t(.profileVersionHistory), systemImage: "clock.arrow.circlepath")
+                    }
+
+                    NavigationLink {
                         AboutView()
                     } label: {
                         Label(l10n.t(.profileAbout), systemImage: "info.circle")

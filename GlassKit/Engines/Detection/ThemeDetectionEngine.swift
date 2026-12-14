@@ -1,4 +1,4 @@
-﻿import Foundation
+import Foundation
 
 /// One detection engine shared by every theme. Items are generated from the
 /// theme's real requirements and the user's imported data; nothing is faked.
@@ -10,7 +10,8 @@ struct ThemeDetectionEngine {
         plugins: [PluginManifest],
         existingAssetIDs: Set<UUID>,
         currentIOS: String,
-        language: AppLanguage
+        language: AppLanguage,
+        signingPath: ThemeSigningPath = .aiSi
     ) -> DetectionReport {
         let rule = AdaptationRuleCatalog.rule(for: scheme)
         let referencedAssets = [scheme.backgroundAssetID, scheme.iconAssetID, scheme.leftBubbleImageID, scheme.rightBubbleImageID]
@@ -365,6 +366,19 @@ struct ThemeDetectionEngine {
             language: language
         ))
 
+        if signingPath == .aiSi {
+            items.removeAll { ["certificate", "profile", "team-id"].contains($0.id) }
+            items.append(item(
+                "signing-path", t("签名方式", "Signing method", language), .satisfied,
+                result: t("由爱思签名处理", "Handled by 爱思 signing", language),
+                reason: t("使用爱思签名时，不需要在本应用导入证书或描述文件；爱思会使用你保存的 Apple ID。",
+                          "With 爱思 signing you do not need to import a certificate or profile; 爱思 uses your saved Apple ID.", language),
+                requirement: t("爱思助手与 Apple ID", "爱思 and an Apple ID", language),
+                solution: t("处理后按安装说明在爱思中重签并安装。", "After processing, re-sign and install in 爱思 following the install guide.", language),
+                language: language
+            ))
+        }
+
         let blocking = items.contains { $0.status.isBlocking }
         let hasIPA = analysis != nil
         let hasUsableAssets = !referencedAssets.isEmpty && missingAssets.isEmpty
@@ -412,7 +426,7 @@ struct ThemeDetectionEngine {
         )
     }
 
-    func requirements(for scheme: BeautyScheme, language: AppLanguage) -> [ThemeRequirement] {
+    func requirements(for scheme: BeautyScheme, language: AppLanguage, signingPath: ThemeSigningPath = .aiSi) -> [ThemeRequirement] {
         let rule = AdaptationRuleCatalog.rule(for: scheme)
         var result: [ThemeRequirement] = [
             ThemeRequirement(id: "ipa", title: t("目标 IPA 文件", "Target IPA file", language),
@@ -440,6 +454,15 @@ struct ThemeDetectionEngine {
                                        detail: rule.operation.title(language), required: true))
         result.append(ThemeRequirement(id: "resign", title: t("重新签名", "Re-signing", language),
                                        detail: t("在爱思助手中使用你的 Apple ID 完成。", "Done in 爱思 with your Apple ID.", language), required: true))
+        if signingPath == .aiSi {
+            result.removeAll { $0.id == "cert" || $0.id == "profile" }
+            result.append(ThemeRequirement(
+                id: "aisi",
+                title: t("爱思签名", "爱思 signing", language),
+                detail: t("无需在本应用导入证书或描述文件；由爱思使用你的 Apple ID 完成。", "No certificate or profile import is needed; 爱思 uses your Apple ID.", language),
+                required: true
+            ))
+        }
         return result
     }
 

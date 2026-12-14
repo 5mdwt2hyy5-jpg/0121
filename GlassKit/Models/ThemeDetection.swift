@@ -1,4 +1,4 @@
-import Foundation
+﻿import Foundation
 
 enum DetectionStatus: String, Codable, CaseIterable, Hashable, Sendable {
     case satisfied
@@ -127,8 +127,21 @@ enum AdaptationRuleCatalog {
     }
 }
 
-struct ThemeRequirement: Identifiable, Hashable {
-    let id: String
+enum ThemeSigningPath: String, Codable, CaseIterable, Identifiable, Hashable {
+    case aiSi
+    case ownCertificate
+
+    var id: String { rawValue }
+
+    var title: LocalizedText {
+        switch self {
+        case .aiSi: LocalizedText(zhHans: "爱思签名（推荐）", en: "爱思 signing (recommended)")
+        case .ownCertificate: LocalizedText(zhHans: "自备证书与描述文件", en: "Own certificate & profile")
+        }
+    }
+}
+
+struct ThemeRequirement: Identifiable, Hashable {    let id: String
     let title: String
     let detail: String
     let required: Bool

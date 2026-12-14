@@ -1,4 +1,4 @@
-import Foundation
+﻿import Foundation
 import Observation
 
 enum AppTab: String, CaseIterable, Identifiable, Hashable {
@@ -22,7 +22,7 @@ enum AppTab: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .beauty: "paintbrush.pointed"
         case .resources: "square.stack.3d.up"
-        case .discover: "safari"
+        case .discover: "book"
         case .profile: "person.crop.circle"
         }
     }

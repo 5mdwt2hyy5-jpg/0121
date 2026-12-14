@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 
 /// Four native tabs. Beauty is the default workspace. The tab bar itself is the
 /// system TabView bar (Liquid Glass on iOS 26+); GlassKit never draws its own.
@@ -23,7 +23,7 @@ struct RootTabView: View {
                 }
                 .tag(AppTab.resources)
 
-            DiscoverView()
+            TutorialView()
                 .tabItem {
                     Label { Text(l10n.t(.tabDiscover)) } icon: { Image(systemName: AppTab.discover.symbolName) }
                 }

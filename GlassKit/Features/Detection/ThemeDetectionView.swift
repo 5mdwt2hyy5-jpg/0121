@@ -11,6 +11,7 @@ struct ThemeDetectionView: View {
     let themeTitle: String
 
     @State private var report: DetectionReport?
+    @State private var signingPath: ThemeSigningPath = .aiSi
     @State private var isDetecting = false
 
     private var language: AppLanguage { settings.language }
@@ -30,6 +31,18 @@ struct ThemeDetectionView: View {
 
     var body: some View {
         List {
+            Section {
+                Picker(t("签名方式", "Signing method"), selection: $signingPath) {
+                    ForEach(ThemeSigningPath.allCases) { path in
+                        Text(path.title.value(for: language)).tag(path)
+                    }
+                }
+                .pickerStyle(.segmented)
+            } footer: {
+                Text(t("选择爱思签名后，不再提示导入证书和描述文件；由爱思用你的 Apple ID 完成重签。",
+                       "With 爱思 selected, certificate and profile imports are not requested; 爱思 re-signs with your Apple ID."))
+            }
+
             if let report {
                 summarySection(report)
                 checksSection(report)
@@ -76,6 +89,9 @@ struct ThemeDetectionView: View {
         }
         .task {
             if report == nil { runDetection() }
+        }
+        .onChange(of: signingPath) { _, _ in
+            runDetection()
         }
     }
 
@@ -191,7 +207,8 @@ struct ThemeDetectionView: View {
             plugins: plugins,
             existingAssetIDs: assets,
             currentIOS: ios,
-            language: language
+            language: language,
+            signingPath: signingPath
         )
         report = result
         container.detectionStore.add(result)

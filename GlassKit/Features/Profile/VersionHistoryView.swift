@@ -1,0 +1,63 @@
+import SwiftUI
+
+/// Version history moved out of the old Discover page and into Me → Version.
+struct VersionHistoryView: View {
+    @Environment(AppSettings.self) private var settings
+    @Environment(AppContainer.self) private var container
+
+    private var language: AppLanguage { settings.language }
+    private func t(_ zh: String, _ en: String) -> String {
+        LocalizedText(zhHans: zh, en: en).value(for: language)
+    }
+
+    private var appVersion: String {
+        let version = container.bundle.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—"
+        let build = container.bundle.infoDictionary?["CFBundleVersion"] as? String ?? "—"
+        return "\(version) (\(build))"
+    }
+
+    private var entries: [(String, String)] {
+        [
+            ("1.9.0", t("可点击主题演示；默认使用爱思签名，不再要求导入证书/描述文件；发现页改为教程；版本记录移到本页。", "Tappable theme demos; 爱思 signing is the default and no longer asks for certificate/profile import; Discover became Tutorials; version history moved here.")),
+            ("1.8.0", t("预览卡重做并可点击进入全屏；新增 IPA 安装说明。", "Redesigned tappable preview cards with full-screen navigation; added the IPA install guide.")),
+            ("1.7.0", t("检测 Assets.car 图标机制；支持批量替换散装 AppIcon；相关提示更明确。", "Detect the Assets.car icon mechanism; batch replacement for loose AppIcon files; clearer warnings.")),
+            ("1.6.0", t("新增证书与权限说明；内置主题保存时生成配套图片；资源页顶部增加 IPA 导入；移除提醒中的软件名。", "Added certificate/permission guidance; generated theme images on save; IPA import at the top of Resources; removed the app name from messages.")),
+            ("1.5.0", t("iOS 27 / iOS 26 / iOS 18 及以下三级控件策略；悬浮玻璃按钮。", "Three control tiers for iOS 27 / iOS 26 / iOS 18 and below; floating glass action.")),
+            ("1.4.0", t("主题应用检测中心；用户主题详情与检测入口；检测报告保存到操作记录。", "Theme application detection center; details and detection for user themes; reports stored in activity history.")),
+            ("1.3.0", t("四板块导航；资源中心；证书与描述文件；设备信息紧凑条；IPA 文件卡片。", "Four-section navigation; resource hub; certificates and profiles; compact device strip; IPA file card.")),
+            ("1.2.0", t("IPA 图片资源重打包管线；输出结构校验。", "IPA image repack pipeline; output structure verification.")),
+            ("1.1.1", t("主题包 .glasstheme 导出/导入，包含图片、清单与校验。", ".glasstheme export/import with images, manifest and checksums.")),
+            ("1.0.0", t("首个可用版本：主题、插件、IPA 分析、签名环境检查。", "First usable release: themes, plugins, IPA analysis and signing environment checks."))
+        ]
+    }
+
+    var body: some View {
+        List {
+            Section {
+                LabeledContent(t("当前版本", "Current version"), value: appVersion)
+            }
+
+            Section {
+                ForEach(entries.indices, id: \.self) { index in
+                    let entry = entries[index]
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(entry.0)
+                            .font(.subheadline.weight(.semibold))
+                        Text(entry.1)
+                            .font(.caption)
+                            .foregroundStyle(GlassTheme.Palette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+
+                    }
+                    .padding(.vertical, 2)
+                }
+            } header: {
+                Text(t("更新日志", "Changelog"))
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(ScreenBackground())
+        .navigationTitle(t("版本与更新日志", "Version & changelog"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
