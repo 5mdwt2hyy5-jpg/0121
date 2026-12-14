@@ -1,4 +1,4 @@
-name: IPA (arm64)
+﻿name: IPA (arm64)
 
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ env:
 jobs:
   unsigned-ipa:
     name: Unsigned IPA (arm64)
-    runs-on: macos-26
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
 
