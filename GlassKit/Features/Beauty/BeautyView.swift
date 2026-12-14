@@ -104,6 +104,16 @@ struct BeautyView: View {
                 .frame(maxWidth: GlassTheme.Layout.maxContentWidth, alignment: .leading)
                 .frame(maxWidth: .infinity)
             }
+            .overlay(alignment: .bottomTrailing) {
+                FloatingGlassButton(
+                    symbolName: "plus",
+                    accessibilityLabel: l10n.t(.beautyNewScheme)
+                ) {
+                    editorRoute = .new(channel)
+                }
+                .padding(.trailing, 20)
+                .padding(.bottom, 18)
+            }
             .background(ScreenBackground())
             .navigationTitle(l10n.t(.beautyTitle))
             .toolbar {
@@ -205,7 +215,7 @@ struct BeautyView: View {
                     Label(l10n.t(.beautyNewScheme), systemImage: "plus")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .glassButtonStyle(prominent: true)
 
                 PhotosPicker(selection: $photoItem, matching: .images) {
                     Label(t("图片生成", "From image"), systemImage: "wand.and.stars")
@@ -220,7 +230,7 @@ struct BeautyView: View {
                     Label(t("适配检测", "Adaptation"), systemImage: "checkmark.shield")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .glassButtonStyle()
 
                 Button {
                     container.router.open(.resources)
@@ -228,7 +238,7 @@ struct BeautyView: View {
                     Label(t("插件与素材", "Plugins & assets"), systemImage: "square.stack.3d.up")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .glassButtonStyle()
             }
         }
     }

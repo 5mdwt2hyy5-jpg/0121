@@ -170,3 +170,24 @@ struct RiskNoticeBanner: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
+
+/// Small floating action button. Uses Liquid Glass on iOS 26+ and a native
+/// material circle on older systems.
+struct FloatingGlassButton: View {
+    let symbolName: String
+    let accessibilityLabel: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbolName)
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(GlassTheme.Palette.accent)
+                .frame(width: 52, height: 52)
+                .glassCircle()
+                .shadow(color: Color.black.opacity(0.12), radius: 10, x: 0, y: 5)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(accessibilityLabel)
+    }
+}

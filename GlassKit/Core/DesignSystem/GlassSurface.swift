@@ -1,17 +1,37 @@
-import SwiftUI
+﻿import SwiftUI
 
 /// Chooses the control family for the running system:
 /// - iOS 26 / 27: native Liquid Glass (`glassEffect`, `.glass` button styles).
 /// - iOS 17–25: system thin material and bordered controls.
 /// The page layout and colours are shared; only the platform controls differ.
+enum SystemTier {
+    case iOS27
+    case iOS26
+    case legacy
+}
+
 enum GlassPolicy {
+    /// Three explicit runtime tiers: iOS 27+, iOS 26, and iOS 18 or older.
+    /// iOS 27 uses the newest system controls available at runtime; this binary
+    /// cannot reference SDK 27-only symbols, so it shares the proven iOS 26
+    /// glass APIs and geometry until a newer SDK is available.
+    static var tier: SystemTier {
+        if #available(iOS 27.0, *) { return .iOS27 }
+        if #available(iOS 26.0, *) { return .iOS26 }
+        return .legacy
+    }
+
     static var usesLiquidGlass: Bool {
         if #available(iOS 26.0, *) { return true }
         return false
     }
 
     static var cardCornerRadius: CGFloat {
-        usesLiquidGlass ? 26 : 22
+        switch tier {
+        case .iOS27: 28
+        case .iOS26: 26
+        case .legacy: 22
+        }
     }
 }
 
@@ -83,6 +103,21 @@ extension View {
         } else {
             self.buttonStyle(.bordered)
         }
+    }
+
+    /// Circular floating action surface. This is one of the few places that
+    /// keeps Liquid Glass on iOS 26+; older systems use the material fallback.
+    @ViewBuilder
+    func glassCircle() -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            self.glassEffect(.regular.interactive(), in: Circle())
+        } else {
+            self.background(.ultraThinMaterial, in: Circle())
+        }
+        #else
+        self.background(.ultraThinMaterial, in: Circle())
+        #endif
     }
 
     /// Capsule-shaped glass for status pills. Tint is semantic, not decorative.
