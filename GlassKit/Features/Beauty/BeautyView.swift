@@ -69,6 +69,7 @@ struct BeautyView: View {
     @State private var channel: SocialChannel = .wechat
     @State private var editorRoute: BeautyEditorRoute?
     @State private var pendingDeletion: BeautyScheme?
+    @State private var detailScheme: BeautyScheme?
     @State private var showSchemeImporter = false
     @State private var exportURL: URL?
     @State private var importedCount: Int?
@@ -121,6 +122,13 @@ struct BeautyView: View {
                 NavigationStack {
                     ImageThemeSheet(draft: draft, channel: channel)
                 }
+            }
+            .sheet(item: $detailScheme) { scheme in
+                NavigationStack {
+                    UserThemeDetailView(scheme: scheme)
+                }
+                .environment(container)
+                .environment(container.settings)
             }
             .sheet(item: $editorRoute) { route in
                 NavigationStack {
@@ -312,6 +320,11 @@ struct BeautyView: View {
                 editorRoute = .edit(scheme)
             } label: {
                 Label(l10n.t(.commonEdit), systemImage: "pencil")
+            }
+            Button {
+                detailScheme = scheme
+            } label: {
+                Label(t("详情与检测", "Details & check"), systemImage: "checkmark.shield")
             }
             Button {
                 toggleFavorite(scheme)

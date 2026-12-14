@@ -82,19 +82,38 @@ struct ResourcesView: View {
             }
 
             Section {
-                Button {
-                    container.router.open(.beauty)
-                } label: {
-                    HStack {
-                        Label(t("我的主题", "My themes"), systemImage: "paintpalette")
-                        Spacer()
-                        Text("\(container.beautyModel.allSchemes.count)")
-                            .foregroundStyle(GlassTheme.Palette.textSecondary)
-                        Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(GlassTheme.Palette.textTertiary)
+                if container.beautyModel.allSchemes.isEmpty {
+                    Button {
+                        container.router.open(.beauty)
+                    } label: {
+                        Label(t("还没有我的主题，去美化创建", "No saved themes yet; create one in Beauty"), systemImage: "paintpalette")
+                    }
+                } else {
+                    ForEach(container.beautyModel.allSchemes.prefix(5)) { scheme in
+                        NavigationLink {
+                            UserThemeDetailView(scheme: scheme)
+                        } label: {
+                            HStack {
+                                Circle()
+                                    .fill(scheme.primaryHex.flatMap(Color.init(hex:)) ?? scheme.accent.color)
+                                    .frame(width: 10, height: 10)
+                                Text(scheme.trimmedName)
+                                    .font(.subheadline)
+                                Spacer()
+                                Text(scheme.channel.displayName.value(for: language))
+                                    .font(.caption)
+                                    .foregroundStyle(GlassTheme.Palette.textSecondary)
+                            }
+                        }
+                    }
+                    Button {
+                        container.router.open(.beauty)
+                    } label: {
+                        Label(t("在美化中管理全部", "Manage all in Beauty"), systemImage: "arrow.up.right.square")
                     }
                 }
+            } header: {
+                Text(t("我的主题", "My themes"))
             }
         }
     }
