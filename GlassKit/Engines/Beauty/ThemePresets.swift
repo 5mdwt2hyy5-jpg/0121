@@ -142,8 +142,8 @@ enum ThemeImageGenerator {
         guard let palette = ImagePalette.palette(from: image) else { return [] }
         let primary = palette.primary
         let secondary = palette.secondary
-        let uiPrimary = UIColor(Color(hex: primary) ?? .systemBlue)
-        let uiSecondary = UIColor(Color(hex: secondary) ?? .systemTeal)
+        let uiPrimary = UIColor(Color(hex: primary) ?? Color.blue)
+        let uiSecondary = UIColor(Color(hex: secondary) ?? Color.teal)
 
         return [
             Variant(
