@@ -1,4 +1,4 @@
-import Foundation
+﻿import Foundation
 import ImageIO
 import Observation
 import UIKit
@@ -69,12 +69,14 @@ final class AssetLibrary {
     }
 
     @discardableResult
-    func importImage(data: Data, kind: BeautyAssetKind, originalName: String) throws -> BeautyAsset {
-        guard let prepared = Self.prepareImage(data: data, maximumPixelSize: maximumPixelSize) else {
+    func importImage(data: Data, kind: BeautyAssetKind, originalName: String, preservingAlpha: Bool = false) throws -> BeautyAsset {
+        guard let prepared = preservingAlpha
+            ? Self.preparePNG(data: data, maximumPixelSize: maximumPixelSize)
+            : Self.prepareImage(data: data, maximumPixelSize: maximumPixelSize) else {
             throw AppError.invalidAsset("image could not be decoded")
         }
 
-        let fileName = "\(UUID().uuidString).jpg"
+        let fileName = "\(UUID().uuidString).\(preservingAlpha ? "png" : "jpg")"
         let url = directory.appendingPathComponent(fileName, isDirectory: false)
 
         do {
@@ -156,6 +158,19 @@ final class AssetLibrary {
         let data: Data
         let width: Int
         let height: Int
+    }
+
+    /// Downscales and re-encodes as PNG, preserving transparency for cutouts.
+    static func preparePNG(data: Data, maximumPixelSize: CGFloat) -> PreparedImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maximumPixelSize
+        ]
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        guard let png = UIImage(cgImage: cgImage).pngData() else { return nil }
+        return PreparedImage(data: png, width: cgImage.width, height: cgImage.height)
     }
 
     /// Downscales to at most `maximumPixelSize` and re-encodes as JPEG. This

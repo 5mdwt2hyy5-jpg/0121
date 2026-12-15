@@ -11,6 +11,10 @@ struct BubbleDecorationsEditor: View {
         LocalizedText(zhHans: zh, en: en).value(for: language)
     }
 
+    private var localAssets: [BeautyAsset] {
+        container.assetLibrary.assets(for: .bubble) + container.assetLibrary.assets(for: .sticker)
+    }
+
     private let presets = ["🌸", "🍃", "🎀", "💗", "⭐", "🌼", "✨", "❄️", "🐱", "🐻", "🐰", "🐥", "☁️", "👾", "✏️", "⚡", "🎞️"]
 
     var body: some View {
@@ -23,9 +27,9 @@ struct BubbleDecorationsEditor: View {
                         }
                     }
                 }
-                if !container.assetLibrary.assets(for: .bubble).isEmpty {
+                if !localAssets.isEmpty {
                     Section(t("本地图片素材", "Local images")) {
-                        ForEach(container.assetLibrary.assets(for: .bubble)) { asset in
+                        ForEach(localAssets) { asset in
                             Button(asset.originalName) {
                                 decorations.append(BubbleDecoration(assetID: asset.id, anchor: .bottomTrailing))
                             }

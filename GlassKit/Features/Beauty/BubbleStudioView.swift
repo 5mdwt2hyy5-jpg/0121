@@ -1,4 +1,7 @@
-import SwiftUI
+﻿import SwiftUI
+import PhotosUI
+import UniformTypeIdentifiers
+import UIKit
 
 /// Local bubble workshop. It never reads IPA files, certificates or profiles.
 struct BubbleStudioView: View {
@@ -13,6 +16,11 @@ struct BubbleStudioView: View {
     @State private var editorScheme: BeautyScheme?
     @State private var message: String?
     @State private var showDetection = false
+    @State private var referenceItem: PhotosPickerItem?
+    @State private var showReferenceImporter = false
+    @State private var analyzingReference = false
+    @State private var referenceResult: ReferenceBubbleAnalysis?
+    @State private var referenceError: String?
 
     init(initialDesignID: String? = nil) {
         if let initialDesignID, let item = BubbleCatalog.design(id: initialDesignID) {
@@ -88,6 +96,34 @@ struct BubbleStudioView: View {
                 Text(t("演示使用真实组件按主题数据绘制；不需要 IPA、证书或描述文件。动态效果只在本应用内播放。",
                        "The demo is rendered by real components from theme data; no IPA, certificate or profile is required. Animations play inside this app only."))
             }
+            Section {
+                PhotosPicker(selection: $referenceItem, matching: .images) {
+                    Label(t("选择参考图（相册）", "Choose reference (Photos)"), systemImage: "photo")
+                }
+                Button {
+                    showReferenceImporter = true
+                } label: {
+                    Label(t("从文件选择参考图", "Choose reference from Files"), systemImage: "folder")
+                }
+                if analyzingReference {
+                    HStack(spacing: 8) {
+                        ProgressView()
+                        Text(t("本地分析中…", "Analysing locally…"))
+                            .font(.caption)
+                    }
+                }
+                if let referenceError {
+                    Text(referenceError)
+                        .font(.caption)
+                        .foregroundStyle(GlassTheme.Palette.danger)
+                }
+            } header: {
+                Text(t("参考图生成气泡", "Generate a bubble from a reference"))
+            } footer: {
+                Text(t("本地前景抠图 + 颜色聚类，生成可编辑方案；不会把完整截图当主题。会给出实际测得的匹配度，不保证 90 分，也不上传图片。",
+                       "On-device subject cutout + colour clustering to produce an editable scheme; the full screenshot is not used as the theme. The actual measured match is shown, 90 is not guaranteed and nothing is uploaded."))
+            }
+
             Section {
                 Button {
                     showDetection = true
@@ -210,6 +246,52 @@ struct BubbleStudioView: View {
             .environment(container)
             .environment(container.settings)
         }
+        .sheet(item: $referenceResult) { result in
+            ReferenceAnalysisSheet(result: result) { scheme in
+                editorScheme = scheme
+            }
+        }
+        .fileImporter(isPresented: $showReferenceImporter, allowedContentTypes: [.image]) { result in
+            switch result {
+            case .success(let url):
+                let scoped = url.startAccessingSecurityScopedResource()
+                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                if let data = try? Data(contentsOf: url), let image = UIImage(data: data) {
+                    analyseReference(image, name: url.lastPathComponent)
+                } else {
+                    referenceError = ReferenceBubbleError.unreadableImage.localizedDescription
+                }
+            case .failure(let error):
+                referenceError = error.localizedDescription
+            }
+        }
+        .onChange(of: referenceItem) { _, item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
+                    analyseReference(image, name: "参考图")
+                } else {
+                    referenceError = ReferenceBubbleError.unreadableImage.localizedDescription
+                }
+            }
+        }
+    }
+
+    private func analyseReference(_ image: UIImage, name: String) {
+        analyzingReference = true
+        referenceError = nil
+        do {
+            referenceResult = try ReferenceBubbleAnalyzer.analyze(
+                image: image,
+                sourceName: name,
+                channel: channel,
+                language: language,
+                assetLibrary: container.assetLibrary
+            )
+        } catch {
+            referenceError = error.localizedDescription
+        }
+        analyzingReference = false
     }
 
     private func designs(in category: LocalizedText) -> [BubbleDesign] {

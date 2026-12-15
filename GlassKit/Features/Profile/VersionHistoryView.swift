@@ -18,6 +18,8 @@ struct VersionHistoryView: View {
 
     private var entries: [(String, String)] {
         [
+            ("2.4.0", t("参考图本地分析：Vision 主体抠图 + 颜色聚类，生成可编辑气泡并显示实际匹配度；不保证 90 分。",
+                        "Local reference analysis: Vision subject cutout + colour clustering creates an editable bubble and shows the measured match; 90% is not guaranteed.")),
             ("2.3.0", t("气泡工坊并入资源页；新增多层装饰（花瓣/树叶/蝴蝶结/动物/图片）、左右独立与同步；新增能力权限矩阵和工程审计。",
                         "Bubble Studio moved into Resources; multiple decoration layers (petals/leaves/bows/animals/images), independent left/right editing and sync; capability matrix and engineering audit added.")),
             ("2.2.0", t("全屏预览改为可操作的分 App 界面：微信/QQ 聊天列表与对话、抖音视频页点赞；气泡、背景、导航和底栏按主题渲染。",
