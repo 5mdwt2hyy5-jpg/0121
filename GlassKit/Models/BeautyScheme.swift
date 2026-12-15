@@ -256,6 +256,8 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
     var bubbleTextInset: Double?
     var leftDecorations: [BubbleDecoration]?
     var rightDecorations: [BubbleDecoration]?
+    var leftBubbleFontHex: String?
+    var rightBubbleFontHex: String?
 
     static let defaultCornerRadius: Double = 22
     static let cornerRadiusRange: ClosedRange<Double> = 8...28
@@ -316,6 +318,8 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         bubbleTextInset: Double? = nil,
         leftDecorations: [BubbleDecoration]? = nil,
         rightDecorations: [BubbleDecoration]? = nil,
+        leftBubbleFontHex: String? = nil,
+        rightBubbleFontHex: String? = nil,
         isFavorite: Bool = false
     ) {
         self.id = id
@@ -365,6 +369,8 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         self.bubbleTextInset = bubbleTextInset
         self.leftDecorations = leftDecorations
         self.rightDecorations = rightDecorations
+        self.leftBubbleFontHex = leftBubbleFontHex
+        self.rightBubbleFontHex = rightBubbleFontHex
         self.isFavorite = isFavorite
     }
 
@@ -421,6 +427,8 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         bubbleTextInset = try container.decodeIfPresent(Double.self, forKey: .bubbleTextInset)
         leftDecorations = try container.decodeIfPresent([BubbleDecoration].self, forKey: .leftDecorations)
         rightDecorations = try container.decodeIfPresent([BubbleDecoration].self, forKey: .rightDecorations)
+        leftBubbleFontHex = try container.decodeIfPresent(String.self, forKey: .leftBubbleFontHex)
+        rightBubbleFontHex = try container.decodeIfPresent(String.self, forKey: .rightBubbleFontHex)
     }
 
     var trimmedName: String {
@@ -478,6 +486,8 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         bubbleTextInset = nil
         leftDecorations = nil
         rightDecorations = nil
+        leftBubbleFontHex = nil
+        rightBubbleFontHex = nil
         updatedAt = Date()
     }
 }

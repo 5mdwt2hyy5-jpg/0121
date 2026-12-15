@@ -153,7 +153,7 @@ struct ThemeDetailView: View {
         }
         if copy.leftBubbleImageID == nil,
            let data = ThemeImageGenerator.bubbleImage(primary: primary, secondary: secondary),
-           let asset = try? container.assetLibrary.importImage(data: data, kind: .bubble, originalName: "theme-bubble.jpg") {
+           let asset = try? container.assetLibrary.importImage(data: data, kind: .bubble, originalName: "theme-bubble.png", preservingAlpha: true) {
             copy.leftBubbleImageID = asset.id
             copy.rightBubbleImageID = asset.id
             copy.bubbleImageInset = 20

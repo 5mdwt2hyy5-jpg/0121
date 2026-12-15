@@ -7,7 +7,7 @@ struct ImageThemeDraft: Identifiable {
 }
 
 /// Shows the locally generated variants for one image. The bubble images are
-/// real generated JPEGs stored in the asset library; the theme is an ordinary
+/// real generated PNGs stored in the asset library; the theme is an ordinary
 /// editable scheme. This is image-based generation, not an AI model.
 struct ImageThemeSheet: View {
     @Environment(AppContainer.self) private var container
@@ -97,7 +97,8 @@ struct ImageThemeSheet: View {
            let asset = try? container.assetLibrary.importImage(
                data: data,
                kind: .bubble,
-               originalName: "generated-bubble-\(variant.style.rawValue).jpg"
+               originalName: "generated-bubble-\(variant.style.rawValue).png",
+               preservingAlpha: true
            ) {
             scheme.leftBubbleImageID = asset.id
             scheme.rightBubbleImageID = asset.id

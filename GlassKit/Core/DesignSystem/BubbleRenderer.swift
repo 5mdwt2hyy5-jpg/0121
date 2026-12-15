@@ -34,7 +34,8 @@ struct BubbleRenderer: View {
     }
 
     private var textColor: Color {
-        scheme.fontHex.flatMap(Color.init(hex:)) ?? GlassTheme.Palette.textPrimary
+        let sideHex = incoming ? scheme.leftBubbleFontHex : scheme.rightBubbleFontHex
+        return sideHex.flatMap(Color.init(hex:)) ?? scheme.fontHex.flatMap(Color.init(hex:)) ?? GlassTheme.Palette.textPrimary
     }
 
     private var bubbleColor: Color { incoming ? incomingColor : outgoingColor }
@@ -133,7 +134,28 @@ struct BubbleRenderer: View {
                 .resizable(capInsets: EdgeInsets(top: inset, leading: inset, bottom: inset, trailing: inset), resizingMode: .stretch)
                 .clipShape(anyShape)
         } else if shape == .glass || scheme.glassMaterial == true {
-            anyShape.fill(.ultraThinMaterial)
+            ZStack {
+                anyShape.fill(.ultraThinMaterial)
+                anyShape.fill(
+                    LinearGradient(
+                        colors: [
+                            Color.white.opacity(0.38),
+                            Color.white.opacity(0.06),
+                            primary.opacity(0.18)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                GeometryReader { geo in
+                    Capsule()
+                        .fill(Color.white.opacity(0.34))
+                        .frame(width: geo.size.width * 0.55, height: max(4, geo.size.height * 0.16))
+                        .blur(radius: 6)
+                        .offset(x: geo.size.width * 0.10, y: geo.size.height * 0.10)
+                }
+                .clipShape(anyShape)
+            }
         } else if scheme.bubbleGradient == true {
             anyShape.fill(
                 LinearGradient(
@@ -157,6 +179,15 @@ struct BubbleRenderer: View {
         case .neon:
             anyShape.stroke(borderColor, lineWidth: 2)
                 .shadow(color: borderColor.opacity(0.9), radius: 8)
+        case .glass:
+            anyShape.stroke(
+                LinearGradient(
+                    colors: [Color.white.opacity(0.95), Color.white.opacity(0.18), primary.opacity(0.45)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                ),
+                lineWidth: max(1, borderWidth)
+            )
         case .doodle:
             anyShape.stroke(borderColor, style: StrokeStyle(lineWidth: max(1.5, borderWidth), dash: [6, 4]))
         case .film:

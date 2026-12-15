@@ -18,6 +18,8 @@ struct VersionHistoryView: View {
 
     private var entries: [(String, String)] {
         [
+            ("2.5.0", t("六大主题改为独立视觉语言（原生蓝灰/QQ兔猫/玻璃/云朵爱心/动漫/黑白极简）；玻璃气泡增加高光与层次；生成气泡改为透明 PNG；移除未使用的旧预览与发现页代码。",
+                        "Six themes now have independent visual languages (native blue-grey, QQ bunny/cat, glass, cloud/heart, anime, monochrome minimal); glass bubbles add specular layers; generated bubbles are transparent PNGs; unused legacy preview and Discover code removed.")),
             ("2.4.0", t("参考图本地分析：Vision 主体抠图 + 颜色聚类，生成可编辑气泡并显示实际匹配度；不保证 90 分。",
                         "Local reference analysis: Vision subject cutout + colour clustering creates an editable bubble and shows the measured match; 90% is not guaranteed.")),
             ("2.3.0", t("气泡工坊并入资源页；新增多层装饰（花瓣/树叶/蝴蝶结/动物/图片）、左右独立与同步；新增能力权限矩阵和工程审计。",

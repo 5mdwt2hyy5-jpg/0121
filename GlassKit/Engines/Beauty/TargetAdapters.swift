@@ -188,6 +188,8 @@ extension BeautyScheme {
             copy.rightDecoration = nil
             copy.leftDecorations = nil
             copy.rightDecorations = nil
+            copy.leftBubbleFontHex = nil
+            copy.rightBubbleFontHex = nil
             copy.bubbleBorderWidth = nil
             copy.bubbleBorderHex = nil
             copy.bubbleShadow = nil

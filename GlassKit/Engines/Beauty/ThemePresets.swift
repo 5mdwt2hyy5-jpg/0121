@@ -1,4 +1,4 @@
-﻿import Foundation
+import Foundation
 import SwiftUI
 import UIKit
 
@@ -38,7 +38,115 @@ struct ThemePreset: Identifiable, Hashable {
         scheme.leftBubbleStyle = bubbleStyle
         scheme.rightBubbleStyle = bubbleStyle
         scheme.glassMaterial = glassMaterial
+        applyVisualLanguage(to: &scheme)
         return scheme
+    }
+
+    private func applyVisualLanguage(to scheme: inout BeautyScheme) {
+        func d(_ symbol: String, _ anchor: BubbleDecorationAnchor, scale: Double = 1, rotation: Double = 0) -> BubbleDecoration {
+            BubbleDecoration(symbol: symbol, anchor: anchor, scale: scale, rotation: rotation)
+        }
+        switch id {
+        case "ios-native":
+            scheme.backgroundHex = "#F2F2F7"
+            scheme.leftBubbleHex = "#E5E5EA"
+            scheme.rightBubbleHex = "#0A84FF"
+            scheme.leftBubbleFontHex = "#1C1C1E"
+            scheme.rightBubbleFontHex = "#FFFFFF"
+            scheme.leftBubbleShape = .rounded
+            scheme.rightBubbleShape = .rounded
+            scheme.bubbleBorderWidth = 0
+            scheme.bubbleShadow = false
+            scheme.bubbleGradient = false
+            scheme.bubbleAnimation = false
+            scheme.leftDecorations = nil
+            scheme.rightDecorations = nil
+            scheme.cornerRadius = 18
+        case "qq-cute":
+            scheme.leftBubbleShape = .bunny
+            scheme.rightBubbleShape = .cat
+            scheme.leftBubbleHex = "#FFD1E3"
+            scheme.rightBubbleHex = "#FF9EB5"
+            scheme.leftBubbleFontHex = "#4A2431"
+            scheme.rightBubbleFontHex = "#4A2431"
+            scheme.leftDecorations = [d("🐰", .bottomTrailing, scale: 1.1), d("🌸", .topLeading, rotation: -18), d("🍃", .topTrailing, rotation: 20)]
+            scheme.rightDecorations = [d("🐱", .bottomTrailing, scale: 1.1), d("🎀", .topLeading, rotation: -12), d("🌸", .topTrailing)]
+            scheme.bubbleBorderWidth = 1.5
+            scheme.bubbleBorderHex = "#FF6FA5"
+            scheme.bubbleShadow = true
+            scheme.bubbleAnimation = true
+            scheme.bubbleGradient = false
+            scheme.bubbleTextInset = 16
+            scheme.cornerRadius = 24
+        case "liquid-glass":
+            scheme.leftBubbleShape = .glass
+            scheme.rightBubbleShape = .glass
+            scheme.leftBubbleHex = "#FFFFFF"
+            scheme.rightBubbleHex = "#BFE9FF"
+            scheme.leftBubbleFontHex = "#0B3C5D"
+            scheme.rightBubbleFontHex = "#0B3C5D"
+            scheme.leftDecorations = [d("✨", .topLeading, scale: 0.9), d("💧", .topTrailing, scale: 0.85), d("🫧", .bottomTrailing, scale: 0.9)]
+            scheme.rightDecorations = [d("✨", .topTrailing, scale: 0.9), d("🫧", .bottomLeading, scale: 0.9)]
+            scheme.glassMaterial = true
+            scheme.bubbleGradient = true
+            scheme.bubbleBorderWidth = 1.2
+            scheme.bubbleBorderHex = "#FFFFFF"
+            scheme.bubbleShadow = true
+            scheme.bubbleAnimation = true
+            scheme.cornerRadius = 28
+        case "cute":
+            scheme.leftBubbleShape = .cloud
+            scheme.rightBubbleShape = .heart
+            scheme.leftBubbleHex = "#FFE3EC"
+            scheme.rightBubbleHex = "#FFC9D8"
+            scheme.leftBubbleFontHex = "#5B2A38"
+            scheme.rightBubbleFontHex = "#5B2A38"
+            scheme.leftDecorations = [d("🌸", .topLeading, rotation: -16), d("💗", .bottomTrailing), d("⭐", .topTrailing, scale: 0.85)]
+            scheme.rightDecorations = [d("🎀", .topLeading), d("✨", .topTrailing, scale: 0.85), d("🐻", .bottomTrailing, scale: 1.1)]
+            scheme.bubbleGradient = true
+            scheme.bubbleBorderWidth = 1
+            scheme.bubbleBorderHex = "#FF9EB5"
+            scheme.bubbleShadow = true
+            scheme.bubbleAnimation = true
+            scheme.bubbleTextInset = 15
+            scheme.cornerRadius = 25
+        case "anime":
+            scheme.leftBubbleShape = .rounded
+            scheme.rightBubbleShape = .heart
+            scheme.leftBubbleHex = "#FF8E8E"
+            scheme.rightBubbleHex = "#FFD166"
+            scheme.leftBubbleFontHex = "#3A1F1F"
+            scheme.rightBubbleFontHex = "#3A1F1F"
+            scheme.leftDecorations = [d("🌸", .topLeading, rotation: -20), d("🍃", .topTrailing, rotation: 20), d("✨", .bottomTrailing, scale: 0.85)]
+            scheme.rightDecorations = [d("💗", .topTrailing), d("⚡", .bottomLeading, scale: 0.85), d("🌸", .topLeading, scale: 0.85)]
+            scheme.bubbleGradient = true
+            scheme.bubbleBorderWidth = 1.2
+            scheme.bubbleBorderHex = "#FF6B6B"
+            scheme.bubbleShadow = true
+            scheme.bubbleAnimation = true
+            scheme.bubbleTextInset = 15
+            scheme.cornerRadius = 22
+        case "minimal":
+            scheme.backgroundHex = "#FFFFFF"
+            scheme.primaryHex = "#1C1C1E"
+            scheme.secondaryHex = "#8E8E93"
+            scheme.leftBubbleHex = "#E5E5EA"
+            scheme.rightBubbleHex = "#FFFFFF"
+            scheme.leftBubbleFontHex = "#1C1C1E"
+            scheme.rightBubbleFontHex = "#1C1C1E"
+            scheme.leftBubbleShape = .minimal
+            scheme.rightBubbleShape = .minimal
+            scheme.leftDecorations = nil
+            scheme.rightDecorations = nil
+            scheme.bubbleBorderWidth = 1
+            scheme.bubbleBorderHex = "#1C1C1E"
+            scheme.bubbleShadow = false
+            scheme.bubbleGradient = false
+            scheme.bubbleAnimation = false
+            scheme.cornerRadius = 12
+        default:
+            break
+        }
     }
 }
 
@@ -199,7 +307,7 @@ enum ThemeImageGenerator {
             cg.clip()
             cg.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: size.width, y: size.height), options: [])
         }
-        return image.jpegData(compressionQuality: 0.9)
+        return image.pngData()
     }
 
     /// Builds an editable scheme for a chosen variant. When a bubble image is
