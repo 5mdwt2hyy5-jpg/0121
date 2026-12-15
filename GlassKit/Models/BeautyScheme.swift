@@ -131,6 +131,46 @@ enum ThemeStyle: String, Codable, CaseIterable, Identifiable, Hashable {
     }
 }
 
+enum BubbleShape: String, Codable, CaseIterable, Identifiable, Hashable {
+    case rounded
+    case capsule
+    case minimal
+    case glass
+    case cloud
+    case heart
+    case cat
+    case bear
+    case bunny
+    case duck
+    case bow
+    case pixel
+    case doodle
+    case neon
+    case film
+
+    var id: String { rawValue }
+
+    var localizedTitle: LocalizedText {
+        switch self {
+        case .rounded: LocalizedText(zhHans: "圆角气泡", en: "Rounded")
+        case .capsule: LocalizedText(zhHans: "胶囊气泡", en: "Capsule")
+        case .minimal: LocalizedText(zhHans: "极简气泡", en: "Minimal")
+        case .glass: LocalizedText(zhHans: "透明玻璃", en: "Glass")
+        case .cloud: LocalizedText(zhHans: "云朵气泡", en: "Cloud")
+        case .heart: LocalizedText(zhHans: "爱心气泡", en: "Heart")
+        case .cat: LocalizedText(zhHans: "猫咪气泡", en: "Cat")
+        case .bear: LocalizedText(zhHans: "小熊气泡", en: "Bear")
+        case .bunny: LocalizedText(zhHans: "兔耳气泡", en: "Bunny")
+        case .duck: LocalizedText(zhHans: "小黄鸭气泡", en: "Duck")
+        case .bow: LocalizedText(zhHans: "蝴蝶结气泡", en: "Bow")
+        case .pixel: LocalizedText(zhHans: "像素气泡", en: "Pixel")
+        case .doodle: LocalizedText(zhHans: "手绘涂鸦", en: "Doodle")
+        case .neon: LocalizedText(zhHans: "赛博霓虹", en: "Neon")
+        case .film: LocalizedText(zhHans: "复古胶片", en: "Film")
+        }
+    }
+}
+
 struct BeautyScheme: Identifiable, Codable, Hashable {
     var id: UUID
     var name: String
@@ -164,6 +204,20 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
     var leftBubbleImageID: UUID?
     var rightBubbleImageID: UUID?
     var bubbleImageInset: Double?
+    var leftBubbleShape: BubbleShape?
+    var rightBubbleShape: BubbleShape?
+    var leftDecoration: String?
+    var rightDecoration: String?
+    var leftDecorationScale: Double?
+    var rightDecorationScale: Double?
+    var leftDecorationRotation: Double?
+    var rightDecorationRotation: Double?
+    var bubbleBorderWidth: Double?
+    var bubbleBorderHex: String?
+    var bubbleShadow: Bool?
+    var bubbleAnimation: Bool?
+    var bubbleGradient: Bool?
+    var bubbleTextInset: Double?
 
     static let defaultCornerRadius: Double = 22
     static let cornerRadiusRange: ClosedRange<Double> = 8...28
@@ -172,6 +226,9 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
     static let opacityRange: ClosedRange<Double> = 0.5...1.0
     static let spacingRange: ClosedRange<Double> = 4...24
     static let bubbleInsetRange: ClosedRange<Double> = 0...60
+    static let bubbleBorderRange: ClosedRange<Double> = 0...6
+    static let bubbleTextInsetRange: ClosedRange<Double> = 8...24
+    static let decorationScaleRange: ClosedRange<Double> = 0.6...2.2
 
     init(
         id: UUID = UUID(),
@@ -205,6 +262,20 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         leftBubbleImageID: UUID? = nil,
         rightBubbleImageID: UUID? = nil,
         bubbleImageInset: Double? = nil,
+        leftBubbleShape: BubbleShape? = nil,
+        rightBubbleShape: BubbleShape? = nil,
+        leftDecoration: String? = nil,
+        rightDecoration: String? = nil,
+        leftDecorationScale: Double? = nil,
+        rightDecorationScale: Double? = nil,
+        leftDecorationRotation: Double? = nil,
+        rightDecorationRotation: Double? = nil,
+        bubbleBorderWidth: Double? = nil,
+        bubbleBorderHex: String? = nil,
+        bubbleShadow: Bool? = nil,
+        bubbleAnimation: Bool? = nil,
+        bubbleGradient: Bool? = nil,
+        bubbleTextInset: Double? = nil,
         isFavorite: Bool = false
     ) {
         self.id = id
@@ -238,6 +309,20 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         self.leftBubbleImageID = leftBubbleImageID
         self.rightBubbleImageID = rightBubbleImageID
         self.bubbleImageInset = bubbleImageInset
+        self.leftBubbleShape = leftBubbleShape
+        self.rightBubbleShape = rightBubbleShape
+        self.leftDecoration = leftDecoration
+        self.rightDecoration = rightDecoration
+        self.leftDecorationScale = leftDecorationScale
+        self.rightDecorationScale = rightDecorationScale
+        self.leftDecorationRotation = leftDecorationRotation
+        self.rightDecorationRotation = rightDecorationRotation
+        self.bubbleBorderWidth = bubbleBorderWidth
+        self.bubbleBorderHex = bubbleBorderHex
+        self.bubbleShadow = bubbleShadow
+        self.bubbleAnimation = bubbleAnimation
+        self.bubbleGradient = bubbleGradient
+        self.bubbleTextInset = bubbleTextInset
         self.isFavorite = isFavorite
     }
 
@@ -278,6 +363,20 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         leftBubbleImageID = try container.decodeIfPresent(UUID.self, forKey: .leftBubbleImageID)
         rightBubbleImageID = try container.decodeIfPresent(UUID.self, forKey: .rightBubbleImageID)
         bubbleImageInset = try container.decodeIfPresent(Double.self, forKey: .bubbleImageInset)
+        leftBubbleShape = try container.decodeIfPresent(BubbleShape.self, forKey: .leftBubbleShape)
+        rightBubbleShape = try container.decodeIfPresent(BubbleShape.self, forKey: .rightBubbleShape)
+        leftDecoration = try container.decodeIfPresent(String.self, forKey: .leftDecoration)
+        rightDecoration = try container.decodeIfPresent(String.self, forKey: .rightDecoration)
+        leftDecorationScale = try container.decodeIfPresent(Double.self, forKey: .leftDecorationScale)
+        rightDecorationScale = try container.decodeIfPresent(Double.self, forKey: .rightDecorationScale)
+        leftDecorationRotation = try container.decodeIfPresent(Double.self, forKey: .leftDecorationRotation)
+        rightDecorationRotation = try container.decodeIfPresent(Double.self, forKey: .rightDecorationRotation)
+        bubbleBorderWidth = try container.decodeIfPresent(Double.self, forKey: .bubbleBorderWidth)
+        bubbleBorderHex = try container.decodeIfPresent(String.self, forKey: .bubbleBorderHex)
+        bubbleShadow = try container.decodeIfPresent(Bool.self, forKey: .bubbleShadow)
+        bubbleAnimation = try container.decodeIfPresent(Bool.self, forKey: .bubbleAnimation)
+        bubbleGradient = try container.decodeIfPresent(Bool.self, forKey: .bubbleGradient)
+        bubbleTextInset = try container.decodeIfPresent(Double.self, forKey: .bubbleTextInset)
     }
 
     var trimmedName: String {
@@ -319,6 +418,20 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         leftBubbleImageID = nil
         rightBubbleImageID = nil
         bubbleImageInset = nil
+        leftBubbleShape = nil
+        rightBubbleShape = nil
+        leftDecoration = nil
+        rightDecoration = nil
+        leftDecorationScale = nil
+        rightDecorationScale = nil
+        leftDecorationRotation = nil
+        rightDecorationRotation = nil
+        bubbleBorderWidth = nil
+        bubbleBorderHex = nil
+        bubbleShadow = nil
+        bubbleAnimation = nil
+        bubbleGradient = nil
+        bubbleTextInset = nil
         updatedAt = Date()
     }
 }

@@ -343,6 +343,66 @@ struct BeautySchemeEditorView: View {
                     Slider(value: insetBinding, in: BeautyScheme.bubbleInsetRange, step: 1)
                 }
             }
+
+            if supports(.bubbleStyle) {
+                Picker(selection: leftShapeBinding) {
+                    ForEach(BubbleShape.allCases) { shape in
+                        Text(shape.localizedTitle.value(for: language)).tag(shape)
+                    }
+                } label: {
+                    Text("左侧造型")
+                }
+
+                Picker(selection: rightShapeBinding) {
+                    ForEach(BubbleShape.allCases) { shape in
+                        Text(shape.localizedTitle.value(for: language)).tag(shape)
+                    }
+                } label: {
+                    Text("右侧造型")
+                }
+
+                TextField("左侧装饰（emoji）", text: leftDecorationBinding)
+                TextField("右侧装饰（emoji）", text: rightDecorationBinding)
+
+                VStack(alignment: .leading, spacing: GlassTheme.Spacing.xxs) {
+                    HStack {
+                        Text("装饰大小")
+                        Spacer()
+                        Text(String(format: "%.1f×", draft.leftDecorationScale ?? 1.0))
+                            .monospacedDigit()
+                            .foregroundStyle(GlassTheme.Palette.textSecondary)
+                    }
+                    Slider(value: decorationScaleBinding, in: BeautyScheme.decorationScaleRange, step: 0.1)
+                }
+
+                VStack(alignment: .leading, spacing: GlassTheme.Spacing.xxs) {
+                    HStack {
+                        Text("边缘宽度")
+                        Spacer()
+                        Text("\(Int(draft.bubbleBorderWidth ?? 0)) pt")
+                            .monospacedDigit()
+                            .foregroundStyle(GlassTheme.Palette.textSecondary)
+                    }
+                    Slider(value: borderWidthBinding, in: BeautyScheme.bubbleBorderRange, step: 0.5)
+                }
+
+                ColorPicker("边缘颜色", selection: borderColorBinding, supportsOpacity: false)
+
+                VStack(alignment: .leading, spacing: GlassTheme.Spacing.xxs) {
+                    HStack {
+                        Text("文字安全区")
+                        Spacer()
+                        Text("\(Int(draft.bubbleTextInset ?? 12)) pt")
+                            .monospacedDigit()
+                            .foregroundStyle(GlassTheme.Palette.textSecondary)
+                    }
+                    Slider(value: textInsetBinding, in: BeautyScheme.bubbleTextInsetRange, step: 1)
+                }
+
+                Toggle("动态气泡", isOn: bubbleAnimationBinding)
+                Toggle("渐变填充", isOn: bubbleGradientBinding)
+                Toggle("气泡阴影", isOn: bubbleShadowBinding)
+            }
         } header: {
             Text("左右气泡")
         } footer: {
@@ -424,6 +484,9 @@ struct BeautySchemeEditorView: View {
             Text(l10n.t(.beautyPreviewNotApplied))
                 .font(.caption)
                 .foregroundStyle(GlassTheme.Palette.warning)
+Text("预览不需要 IPA、证书或描述文件；编辑器里只修改本地主题。实际应用前请在主题详情里检测（需要 IPA 与受支持的插件）。")
+                .font(.caption2)
+                .foregroundStyle(GlassTheme.Palette.textSecondary)
         } header: {
             Text(l10n.t(.beautyPreviewBadge))
         }
@@ -493,6 +556,83 @@ struct BeautySchemeEditorView: View {
 
     private var insetBinding: Binding<Double> {
         Binding(get: { draft.bubbleImageInset ?? 18 }, set: { draft.bubbleImageInset = $0 })
+    }
+
+    private var leftShapeBinding: Binding<BubbleShape> {
+        Binding(
+            get: { draft.leftBubbleShape ?? .rounded },
+            set: { draft.leftBubbleShape = $0 }
+        )
+    }
+
+    private var rightShapeBinding: Binding<BubbleShape> {
+        Binding(
+            get: { draft.rightBubbleShape ?? .rounded },
+            set: { draft.rightBubbleShape = $0 }
+        )
+    }
+
+    private var leftDecorationBinding: Binding<String> {
+        Binding(
+            get: { draft.leftDecoration ?? "" },
+            set: { draft.leftDecoration = $0.isEmpty ? nil : $0 }
+        )
+    }
+
+    private var rightDecorationBinding: Binding<String> {
+        Binding(
+            get: { draft.rightDecoration ?? "" },
+            set: { draft.rightDecoration = $0.isEmpty ? nil : $0 }
+        )
+    }
+
+    private var decorationScaleBinding: Binding<Double> {
+        Binding(
+            get: { draft.leftDecorationScale ?? 1.0 },
+            set: { draft.leftDecorationScale = $0; draft.rightDecorationScale = $0 }
+        )
+    }
+
+    private var borderWidthBinding: Binding<Double> {
+        Binding(
+            get: { draft.bubbleBorderWidth ?? 0 },
+            set: { draft.bubbleBorderWidth = $0 }
+        )
+    }
+
+    private var borderColorBinding: Binding<Color> {
+        Binding(
+            get: { draft.bubbleBorderHex.flatMap(Color.init(hex:)) ?? draft.accent.color },
+            set: { draft.bubbleBorderHex = $0.hexString() }
+        )
+    }
+
+    private var textInsetBinding: Binding<Double> {
+        Binding(
+            get: { draft.bubbleTextInset ?? 12 },
+            set: { draft.bubbleTextInset = $0 }
+        )
+    }
+
+    private var bubbleAnimationBinding: Binding<Bool> {
+        Binding(
+            get: { draft.bubbleAnimation ?? false },
+            set: { draft.bubbleAnimation = $0 }
+        )
+    }
+
+    private var bubbleGradientBinding: Binding<Bool> {
+        Binding(
+            get: { draft.bubbleGradient ?? false },
+            set: { draft.bubbleGradient = $0 }
+        )
+    }
+
+    private var bubbleShadowBinding: Binding<Bool> {
+        Binding(
+            get: { draft.bubbleShadow ?? false },
+            set: { draft.bubbleShadow = $0 }
+        )
     }
 
     private var resolvedSpacing: Double { draft.spacing ?? 10 }

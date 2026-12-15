@@ -178,7 +178,21 @@ extension BeautyScheme {
         if !supported.contains(.backgroundColor) { copy.backgroundHex = nil }
         if !supported.contains(.backgroundImage) { copy.backgroundAssetID = nil; copy.leftBubbleImageID = nil; copy.rightBubbleImageID = nil; copy.bubbleImageInset = nil }
         if !supported.contains(.bubbleColor) { copy.bubbleHex = nil; copy.leftBubbleHex = nil; copy.rightBubbleHex = nil }
-        if !supported.contains(.bubbleStyle) { copy.bubbleStyle = nil; copy.leftBubbleStyle = nil; copy.rightBubbleStyle = nil }
+        if !supported.contains(.bubbleStyle) {
+            copy.bubbleStyle = nil
+            copy.leftBubbleStyle = nil
+            copy.rightBubbleStyle = nil
+            copy.leftBubbleShape = nil
+            copy.rightBubbleShape = nil
+            copy.leftDecoration = nil
+            copy.rightDecoration = nil
+            copy.bubbleBorderWidth = nil
+            copy.bubbleBorderHex = nil
+            copy.bubbleShadow = nil
+            copy.bubbleAnimation = nil
+            copy.bubbleGradient = nil
+            copy.bubbleTextInset = nil
+        }
         if !supported.contains(.fontColor) { copy.fontHex = nil }
         if !supported.contains(.fontSize) { copy.fontScale = BeautyScheme.defaultFontScale }
         if !supported.contains(.iconReplacement) { copy.iconAssetID = nil }

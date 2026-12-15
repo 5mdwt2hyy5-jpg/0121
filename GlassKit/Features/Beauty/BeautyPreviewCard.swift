@@ -221,35 +221,7 @@ struct BeautyPreviewCard: View {
     }
 
     private func bubble(_ text: String, incoming: Bool) -> some View {
-        let style = incoming ? scheme.leftBubbleStyle : scheme.rightBubbleStyle
-        let radius: CGFloat = {
-            switch style {
-            case .capsule: 999
-            case .minimal: 6
-            default: max(6, scheme.cornerRadius * 0.7)
-            }
-        }()
-        let tint = incoming ? incomingColor : outgoingColor
-        let imageID = incoming ? scheme.leftBubbleImageID : scheme.rightBubbleImageID
-        let image = imageID.flatMap { container.assetLibrary.asset(id: $0) }.flatMap { container.assetLibrary.image(for: $0) }
-        let inset = CGFloat(scheme.bubbleImageInset ?? 18)
-        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-
-        return Text(text)
-            .font(.system(size: 11.5 * scheme.fontScale, design: scheme.font.design))
-            .foregroundStyle(textColor)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 7)
-            .background {
-                if let image {
-                    Image(uiImage: image)
-                        .resizable(capInsets: EdgeInsets(top: inset, leading: inset, bottom: inset, trailing: inset), resizingMode: .stretch)
-                        .clipShape(shape)
-                } else if scheme.glassMaterial == true {
-                    shape.fill(Material.ultraThinMaterial)
-                } else {
-                    shape.fill(tint.opacity(0.38 * opacity))
-                }
-            }
+        BubbleRenderer(text: text, scheme: scheme, incoming: incoming, animate: false)
+            .scaleEffect(0.92)
     }
 }

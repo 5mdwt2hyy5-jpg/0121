@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 import UIKit
 
 struct BeautyFullPreviewView: View {
@@ -339,17 +339,7 @@ struct BeautyFullPreviewView: View {
     private func bubble(_ text: String, incoming: Bool) -> some View {
         HStack {
             if !incoming { Spacer(minLength: 44) }
-            Text(text)
-                .font(textFont(size: 13))
-                .foregroundStyle(textColor)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(
-                    incoming
-                        ? barBackground
-                        : AnyShapeStyle(bubbleColor.opacity(0.30 * opacity)),
-                    in: RoundedRectangle(cornerRadius: bubbleRadius, style: .continuous)
-                )
+            BubbleRenderer(text: text, scheme: scheme, incoming: incoming, animate: false)
             if incoming { Spacer(minLength: 44) }
         }
     }
