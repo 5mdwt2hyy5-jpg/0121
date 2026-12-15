@@ -37,13 +37,15 @@ struct BubbleStudioView: View {
                 }
                 .pickerStyle(.segmented)
 
-                AppInterfacePreview(
+                InteractiveAppPreview(
                     channel: channel,
                     scheme: scheme,
                     scenario: scenario,
                     dark: darkPreview,
-                    animated: animated
+                    animated: animated,
+                    language: language
                 )
+                .frame(height: 380)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
 

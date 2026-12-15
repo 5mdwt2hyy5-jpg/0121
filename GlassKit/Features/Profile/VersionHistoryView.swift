@@ -18,6 +18,8 @@ struct VersionHistoryView: View {
 
     private var entries: [(String, String)] {
         [
+            ("2.2.0", t("全屏预览改为可操作的分 App 界面：微信/QQ 聊天列表与对话、抖音视频页点赞；气泡、背景、导航和底栏按主题渲染。",
+                        "Full preview is now an interactive per-app interface: WeChat/QQ chat list and conversation, Douyin feed like button; bubbles, background, navigation and tab bar render from the theme.")),
             ("2.1.0", t("控件与悬浮操作恢复原生液态玻璃（不再分三级）；图标改为双气泡；气泡工坊按 App 区分可用设计；微信/QQ/抖音使用各自界面演示。",
                         "Controls and floating actions use native Liquid Glass again (no three-tier split); the icon is now two bubbles; Bubble Studio filters designs per app; WeChat/QQ/Douyin each use their own interface demo.")),
             ("2.0.0", t("独立气泡渲染器；18 款原创气泡；气泡工坊与可视化编辑；预览不依赖 IPA/证书/描述文件。",

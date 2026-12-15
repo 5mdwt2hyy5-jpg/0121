@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 
 /// Inline channel-specific demo for a theme. WeChat and QQ show a chat mock;
 /// Douyin shows its feed layout. All of it is rendered locally from theme data.
@@ -13,13 +13,15 @@ struct ThemeDemoView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            AppInterfacePreview(
+            InteractiveAppPreview(
                 channel: scheme.channel,
                 scheme: scheme,
                 scenario: .mixed,
                 dark: false,
-                animated: scheme.bubbleAnimation == true
+                animated: scheme.bubbleAnimation == true,
+                language: language
             )
+            .frame(height: 380)
 
             NavigationLink {
                 BeautyFullPreviewView(scheme: scheme)
