@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 
 /// Editor for multiple independent decoration layers on one bubble side.
 struct BubbleDecorationsEditor: View {
@@ -92,6 +92,7 @@ struct BubbleDecorationsEditor: View {
                             .monospacedDigit()
                             .frame(width: 42, alignment: .trailing)
                     }
+                    Stepper(t("图层", "Layer") + " \(item.layer)", value: $item.layer, in: 1...10)
                     HStack {
                         Toggle(t("嵌入气泡内部", "Inside bubble"), isOn: $item.inside)
                         Toggle(t("镜像", "Mirror"), isOn: $item.mirrored)
