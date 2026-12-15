@@ -88,6 +88,7 @@ struct BeautyView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: GlassTheme.Spacing.xl) {
                     RiskNoticeBanner(text: l10n.t(.riskBanner))
+                    CompatibilitySummaryView(scheme: previewScheme)
                     channelPicker
                     IPACard(channel: channel)
                     quickActionsSection

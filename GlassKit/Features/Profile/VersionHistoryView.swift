@@ -18,6 +18,8 @@ struct VersionHistoryView: View {
 
     private var entries: [(String, String)] {
         [
+            ("2.7.0", t("美化页自动显示兼容性摘要：本地预览可用；实际应用需 IPA/重签或当前不支持；无需用户手动跑完整技术检测。",
+                        "Beauty now shows an automatic compatibility summary: local preview is ready; real application needs IPA/re-signing or is unsupported; no manual full technical scan required.")),
             ("2.6.0", t("主题包 v2：background / bubble_sent / bubble_received / decorations / stickers / icons / preview / fonts 目录结构，校验主题与资源，生成预览 PNG；兼容旧主题包读取。",
                         "Theme package v2: background, bubble_sent, bubble_received, decorations, stickers, icons, preview and fonts folders; validates theme and assets and generates a preview PNG; legacy packages still read.")),
             ("2.5.0", t("六大主题改为独立视觉语言（原生蓝灰/QQ兔猫/玻璃/云朵爱心/动漫/黑白极简）；玻璃气泡增加高光与层次；生成气泡改为透明 PNG；移除未使用的旧预览与发现页代码。",
