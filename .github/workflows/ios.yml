@@ -94,6 +94,16 @@ jobs:
             xcodegen --version
           fi
 
+      - name: Require Xcode 26 toolchain
+        run: |
+          xcodebuild -version
+          MAJOR=$(xcodebuild -version | awk '/Xcode/{print $2}' | cut -d. -f1)
+          echo "Xcode major: $MAJOR"
+          if [ "${MAJOR:-0}" -lt 26 ]; then
+            echo "Xcode 26 or newer is required for the iOS 26 Liquid Glass controls."
+            exit 1
+          fi
+
       - name: Generate Xcode project
         run: xcodegen generate
 
