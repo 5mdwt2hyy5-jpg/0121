@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 
 /// Original built-in bubble designs. They use vector shapes and emoji-style
 /// decorations only; no third-party images or characters are bundled.
@@ -39,6 +39,32 @@ enum BubbleCatalog {
         BubbleDesign(id: "film", name: LocalizedText(zhHans: "复古胶片", en: "Retro film"), shape: .film, decoration: "🎞️", primaryHex: "#8C6A4A", secondaryHex: "#E6D3B3", backgroundHex: "#F6EFE3", glass: false, gradient: false, animation: false, borderWidth: 1, category: LocalizedText(zhHans: "特殊创意", en: "Creative"))
     ]
 
+    private static func layeredDecorations(for id: String) -> [BubbleDecoration] {
+        func d(_ symbol: String, _ anchor: BubbleDecorationAnchor, scale: Double = 1, rotation: Double = 0, opacity: Double = 1, inside: Bool = false) -> BubbleDecoration {
+            BubbleDecoration(symbol: symbol, anchor: anchor, scale: scale, rotation: rotation, opacity: opacity, inside: inside)
+        }
+        switch id {
+        case "cat": return [d("🌸", .topLeading, rotation: -18), d("🍃", .topTrailing, rotation: 22), d("🐱", .bottomTrailing, scale: 1.15)]
+        case "bear": return [d("🎀", .topLeading), d("🍃", .topTrailing), d("🐻", .bottomTrailing, scale: 1.15)]
+        case "bunny": return [d("🌸", .topLeading, rotation: -12), d("🎀", .topTrailing, rotation: 16), d("🐰", .bottomTrailing, scale: 1.2), d("✨", .bottomLeading, scale: 0.8, opacity: 0.8)]
+        case "duck": return [d("🌼", .topLeading), d("🍃", .topTrailing), d("🐥", .bottomTrailing, scale: 1.15)]
+        case "cloud": return [d("🍃", .topLeading), d("✨", .topTrailing), d("☁️", .bottomLeading, scale: 1.1)]
+        case "glass": return [d("✨", .topLeading), d("🍃", .topTrailing), d("💧", .bottomTrailing, scale: 0.9)]
+        case "frosted": return [d("✨", .topLeading), d("❄️", .topTrailing, rotation: 18), d("🍃", .bottomLeading)]
+        case "gradient": return [d("✨", .topLeading), d("🍃", .topTrailing), d("💗", .bottomTrailing, scale: 0.9)]
+        case "bow": return [d("🎀", .topLeading, rotation: -12), d("🌸", .topTrailing), d("💗", .bottomTrailing, scale: 0.95)]
+        case "heart": return [d("🌸", .topLeading), d("✨", .topTrailing), d("💗", .bottomTrailing, scale: 1.1)]
+        case "cloudsweet": return [d("🌸", .topLeading), d("☁️", .topTrailing), d("💗", .bottomTrailing, scale: 1.05)]
+        case "star": return [d("🌙", .topLeading), d("⭐", .topTrailing, rotation: 12), d("✨", .bottomTrailing, scale: 0.9), d("✨", .bottomLeading, scale: 0.6, opacity: 0.5, inside: true)]
+        case "anime": return [d("🌸", .topLeading, rotation: -20), d("🍃", .topTrailing, rotation: 20), d("✨", .bottomTrailing, scale: 0.8), d("🌸", .center, scale: 1.5, opacity: 0.18, inside: true)]
+        case "couple": return [d("💞", .topLeading), d("💗", .topTrailing), d("🍃", .bottomLeading), d("✨", .bottomTrailing, scale: 0.9)]
+        case "pixel": return [d("✨", .topLeading), d("🍃", .topTrailing), d("👾", .bottomTrailing, scale: 1.1)]
+        case "doodle": return [d("🌼", .topLeading), d("🍃", .topTrailing), d("✏️", .bottomTrailing, scale: 1.1)]
+        case "neon": return [d("⚡", .topTrailing, rotation: 8), d("✨", .topLeading, scale: 0.95), d("🌙", .bottomLeading, scale: 0.85)]
+        case "film": return [d("⭐", .topLeading), d("✨", .topTrailing), d("🎞️", .bottomTrailing, scale: 1.05)]
+        default: return []
+        }
+    }
     static func design(id: String) -> BubbleDesign? {
         all.first { $0.id == id }
     }
@@ -56,6 +82,8 @@ enum BubbleCatalog {
         scheme.rightBubbleShape = design.shape
         scheme.leftDecoration = design.decoration
         scheme.rightDecoration = design.decoration
+        scheme.leftDecorations = layeredDecorations(for: design.id)
+        scheme.rightDecorations = layeredDecorations(for: design.id)
         scheme.leftDecorationScale = 1.0
         scheme.rightDecorationScale = 1.0
         scheme.leftDecorationRotation = -12

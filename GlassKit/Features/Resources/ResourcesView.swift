@@ -9,6 +9,7 @@ struct ResourcesView: View {
 
     enum Segment: String, CaseIterable, Identifiable {
         case themes
+        case bubbles
         case plugins
         case assets
 
@@ -17,6 +18,7 @@ struct ResourcesView: View {
         func title(_ t: (String, String) -> String) -> String {
             switch self {
             case .themes: t("主题", "Themes")
+            case .bubbles: t("气泡", "Bubbles")
             case .plugins: t("插件", "Plugins")
             case .assets: t("素材", "Assets")
             }
@@ -46,6 +48,18 @@ struct ResourcesView: View {
                 }
 
                 Section {
+                    NavigationLink {
+                        CapabilityMatrixView()
+                    } label: {
+                        Label(t("能力与权限矩阵", "Capability & permission matrix"), systemImage: "tablecells")
+                    }
+                } header: {
+                    Text(t("真实能力", "Real capabilities"))
+                } footer: {
+                    Text(t("只显示已验证状态；未验证的能力不会标记为已支持。", "Only verified states are shown; unverified capabilities are never marked supported."))
+                }
+
+                Section {
                     Picker(t("资源类型", "Resource type"), selection: $segment) {
                         ForEach(Segment.allCases) { item in
                             Text(item.title(t)).tag(item)
@@ -58,6 +72,8 @@ struct ResourcesView: View {
                 switch segment {
                 case .themes:
                     themesSection
+                case .bubbles:
+                    bubbleThemesSection
                 case .plugins:
                     pluginsSection
                 case .assets:
@@ -153,6 +169,53 @@ struct ResourcesView: View {
     }
 
     // MARK: - Plugins
+
+    private var bubbleThemesSection: some View {
+        Group {
+            Section {
+                NavigationLink {
+                    BubbleStudioView()
+                } label: {
+                    Label(t("打开气泡工坊", "Open Bubble Studio"), systemImage: "bubble.left.and.bubble.right")
+                }
+            } header: {
+                Text(t("气泡工坊", "Bubble Studio"))
+            } footer: {
+                Text(t("气泡工坊是本地制作与预览入口：不需要 IPA、证书或描述文件。实际应用前仍需检测对应平台能力。",
+                       "Bubble Studio is the local authoring and preview entry: no IPA, certificate or profile is required. Applying still needs a platform capability check."))
+            }
+
+            Section {
+                ForEach(BubbleCatalog.all) { item in
+                    NavigationLink {
+                        BubbleStudioView(initialDesignID: item.id)
+                    } label: {
+                        HStack(spacing: 12) {
+                            BubbleRenderer(
+                                text: t("你好", "Hello"),
+                                scheme: BubbleCatalog.scheme(from: item, channel: .wechat, language: language),
+                                incoming: true,
+                                animate: false,
+                                scale: 0.8
+                            )
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.name.value(for: language))
+                                    .font(.subheadline)
+                                Text(item.category.value(for: language))
+                                    .font(.caption)
+                                    .foregroundStyle(GlassTheme.Palette.textSecondary)
+                            }
+                        }
+                    }
+                }
+            } header: {
+                Text(t("内置气泡主题", "Built-in bubble themes"))
+            } footer: {
+                Text(t("微信、QQ 的可用气泡不同；进入工坊后按目标 App 过滤。抖音没有聊天气泡。",
+                       "Available bubbles differ between WeChat and QQ; Studio filters by target app. Douyin has no chat bubbles."))
+            }
+        }
+    }
 
     private var pluginsSection: some View {
         Section {

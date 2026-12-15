@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 
 /// Local bubble workshop. It never reads IPA files, certificates or profiles.
 struct BubbleStudioView: View {
@@ -13,6 +13,12 @@ struct BubbleStudioView: View {
     @State private var editorScheme: BeautyScheme?
     @State private var message: String?
     @State private var showDetection = false
+
+    init(initialDesignID: String? = nil) {
+        if let initialDesignID, let item = BubbleCatalog.design(id: initialDesignID) {
+            _design = State(initialValue: item)
+        }
+    }
 
     private var language: AppLanguage { settings.language }
     private func t(_ zh: String, _ en: String) -> String {

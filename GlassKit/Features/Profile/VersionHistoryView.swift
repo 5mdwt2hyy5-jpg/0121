@@ -18,6 +18,8 @@ struct VersionHistoryView: View {
 
     private var entries: [(String, String)] {
         [
+            ("2.3.0", t("气泡工坊并入资源页；新增多层装饰（花瓣/树叶/蝴蝶结/动物/图片）、左右独立与同步；新增能力权限矩阵和工程审计。",
+                        "Bubble Studio moved into Resources; multiple decoration layers (petals/leaves/bows/animals/images), independent left/right editing and sync; capability matrix and engineering audit added.")),
             ("2.2.0", t("全屏预览改为可操作的分 App 界面：微信/QQ 聊天列表与对话、抖音视频页点赞；气泡、背景、导航和底栏按主题渲染。",
                         "Full preview is now an interactive per-app interface: WeChat/QQ chat list and conversation, Douyin feed like button; bubbles, background, navigation and tab bar render from the theme.")),
             ("2.1.0", t("控件与悬浮操作恢复原生液态玻璃（不再分三级）；图标改为双气泡；气泡工坊按 App 区分可用设计；微信/QQ/抖音使用各自界面演示。",

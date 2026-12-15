@@ -1,4 +1,4 @@
-﻿import Foundation
+import Foundation
 
 /// Declares what one client can expose and what it takes to make a change real.
 /// Requirements are static and honest: GlassKit cannot inject into any client,
@@ -186,6 +186,8 @@ extension BeautyScheme {
             copy.rightBubbleShape = nil
             copy.leftDecoration = nil
             copy.rightDecoration = nil
+            copy.leftDecorations = nil
+            copy.rightDecorations = nil
             copy.bubbleBorderWidth = nil
             copy.bubbleBorderHex = nil
             copy.bubbleShadow = nil

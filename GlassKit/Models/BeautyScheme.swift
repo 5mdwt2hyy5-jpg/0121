@@ -171,6 +171,42 @@ enum BubbleShape: String, Codable, CaseIterable, Identifiable, Hashable {
     }
 }
 
+enum BubbleDecorationAnchor: String, Codable, CaseIterable, Identifiable, Hashable {
+    case topLeading, top, topTrailing, leading, center, trailing, bottomLeading, bottom, bottomTrailing, free
+
+    var id: String { rawValue }
+
+    var localizedTitle: LocalizedText {
+        switch self {
+        case .topLeading: LocalizedText(zhHans: "左上", en: "Top left")
+        case .top: LocalizedText(zhHans: "顶部", en: "Top")
+        case .topTrailing: LocalizedText(zhHans: "右上", en: "Top right")
+        case .leading: LocalizedText(zhHans: "左侧", en: "Left")
+        case .center: LocalizedText(zhHans: "中心", en: "Center")
+        case .trailing: LocalizedText(zhHans: "右侧", en: "Right")
+        case .bottomLeading: LocalizedText(zhHans: "左下", en: "Bottom left")
+        case .bottom: LocalizedText(zhHans: "底部", en: "Bottom")
+        case .bottomTrailing: LocalizedText(zhHans: "右下", en: "Bottom right")
+        case .free: LocalizedText(zhHans: "自由定位", en: "Free")
+        }
+    }
+}
+
+struct BubbleDecoration: Identifiable, Codable, Hashable {
+    var id: UUID = UUID()
+    var symbol: String?
+    var assetID: UUID?
+    var anchor: BubbleDecorationAnchor = .topLeading
+    var offsetX: Double = 0
+    var offsetY: Double = 0
+    var scale: Double = 1
+    var rotation: Double = 0
+    var opacity: Double = 1
+    var mirrored: Bool = false
+    var inside: Bool = false
+    var layer: Int = 1
+}
+
 struct BeautyScheme: Identifiable, Codable, Hashable {
     var id: UUID
     var name: String
@@ -218,6 +254,8 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
     var bubbleAnimation: Bool?
     var bubbleGradient: Bool?
     var bubbleTextInset: Double?
+    var leftDecorations: [BubbleDecoration]?
+    var rightDecorations: [BubbleDecoration]?
 
     static let defaultCornerRadius: Double = 22
     static let cornerRadiusRange: ClosedRange<Double> = 8...28
@@ -276,6 +314,8 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         bubbleAnimation: Bool? = nil,
         bubbleGradient: Bool? = nil,
         bubbleTextInset: Double? = nil,
+        leftDecorations: [BubbleDecoration]? = nil,
+        rightDecorations: [BubbleDecoration]? = nil,
         isFavorite: Bool = false
     ) {
         self.id = id
@@ -323,6 +363,8 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         self.bubbleAnimation = bubbleAnimation
         self.bubbleGradient = bubbleGradient
         self.bubbleTextInset = bubbleTextInset
+        self.leftDecorations = leftDecorations
+        self.rightDecorations = rightDecorations
         self.isFavorite = isFavorite
     }
 
@@ -377,6 +419,8 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         bubbleAnimation = try container.decodeIfPresent(Bool.self, forKey: .bubbleAnimation)
         bubbleGradient = try container.decodeIfPresent(Bool.self, forKey: .bubbleGradient)
         bubbleTextInset = try container.decodeIfPresent(Double.self, forKey: .bubbleTextInset)
+        leftDecorations = try container.decodeIfPresent([BubbleDecoration].self, forKey: .leftDecorations)
+        rightDecorations = try container.decodeIfPresent([BubbleDecoration].self, forKey: .rightDecorations)
     }
 
     var trimmedName: String {
@@ -432,6 +476,8 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         bubbleAnimation = nil
         bubbleGradient = nil
         bubbleTextInset = nil
+        leftDecorations = nil
+        rightDecorations = nil
         updatedAt = Date()
     }
 }

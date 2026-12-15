@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 import UIKit
 
 /// Standalone bubble renderer. It only needs a theme scheme and text; it never
@@ -73,6 +73,22 @@ struct BubbleRenderer: View {
         CGFloat(scheme.bubbleTextInset ?? 12)
     }
 
+    private var decorationLayers: [BubbleDecoration] {
+        let explicit = (incoming ? scheme.leftDecorations : scheme.rightDecorations) ?? []
+        if !explicit.isEmpty {
+            return explicit.sorted { $0.layer < $1.layer }
+        }
+        if let decoration, !decoration.isEmpty {
+            return [BubbleDecoration(
+                symbol: decoration,
+                anchor: incoming ? .bottomLeading : .bottomTrailing,
+                scale: decorationScale,
+                rotation: decorationRotation
+            )]
+        }
+        return []
+    }
+
     private var imageBubble: UIImage? {
         let id = incoming ? scheme.leftBubbleImageID : scheme.rightBubbleImageID
         return id.flatMap { container.assetLibrary.asset(id: $0) }.flatMap { container.assetLibrary.image(for: $0) }
@@ -97,8 +113,8 @@ struct BubbleRenderer: View {
             .lineLimit(nil)
             .padding(.horizontal, textInset)
             .padding(.vertical, 8)
-            .background { bubbleBackground }
-            .overlay { decorationOverlay }
+            .background { ZStack { bubbleBackground; decorationLayer(inside: true) } }
+            .overlay { decorationLayer(inside: false) }
             .overlay { shapeOverlay }
             .shadow(
                 color: scheme.bubbleShadow == true ? Color.black.opacity(0.18) : .clear,
@@ -162,14 +178,56 @@ struct BubbleRenderer: View {
     }
 
     @ViewBuilder
-    private var decorationOverlay: some View {
-        if let decoration, !decoration.isEmpty {
-            Text(decoration)
-                .font(.system(size: 20 * decorationScale))
-                .rotationEffect(.degrees(decorationRotation))
-                .opacity(breathing && animate && scheme.bubbleAnimation == true ? 0.75 : 1.0)
-                .offset(x: incoming ? -18 : 18, y: -18)
+    private func decorationLayer(inside: Bool) -> some View {
+        let layers = decorationLayers.filter { $0.inside == inside }
+        if !layers.isEmpty {
+            GeometryReader { geo in
+                ZStack {
+                    ForEach(layers) { item in
+                        decorationView(item)
+                            .scaleEffect(item.scale)
+                            .rotationEffect(.degrees(item.rotation))
+                            .scaleEffect(x: item.mirrored ? -1 : 1, y: 1)
+                            .opacity(item.opacity * (breathing && animate && scheme.bubbleAnimation == true ? 0.88 : 1.0))
+                            .position(position(for: item, in: geo.size))
+                    }
+                }
+            }
+            .allowsHitTesting(false)
         }
+    }
+
+    @ViewBuilder
+    private func decorationView(_ item: BubbleDecoration) -> some View {
+        if let assetID = item.assetID,
+           let asset = container.assetLibrary.asset(id: assetID),
+           let image = container.assetLibrary.image(for: asset) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 24, height: 24)
+        } else if let symbol = item.symbol, !symbol.isEmpty {
+            Text(symbol)
+                .font(.system(size: 22))
+        }
+    }
+
+    private func position(for item: BubbleDecoration, in size: CGSize) -> CGPoint {
+        let x: CGFloat
+        let y: CGFloat
+        switch item.anchor {
+        case .topLeading: x = size.width * 0.08; y = size.height * 0.08
+        case .top: x = size.width * 0.5; y = size.height * 0.02
+        case .topTrailing: x = size.width * 0.92; y = size.height * 0.08
+        case .leading: x = size.width * 0.02; y = size.height * 0.5
+        case .center: x = size.width * 0.5; y = size.height * 0.5
+        case .trailing: x = size.width * 0.98; y = size.height * 0.5
+        case .bottomLeading: x = size.width * 0.08; y = size.height * 0.92
+        case .bottom: x = size.width * 0.5; y = size.height * 0.98
+        case .bottomTrailing: x = size.width * 0.92; y = size.height * 0.92
+        case .free: x = size.width * 0.5; y = size.height * 0.5
+        }
+        return CGPoint(x: x + item.offsetX, y: y + item.offsetY)
     }
 
     private var anyShape: AnyShape {

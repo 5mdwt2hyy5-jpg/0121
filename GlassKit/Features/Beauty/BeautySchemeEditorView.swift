@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 
 struct BeautySchemeEditorView: View {
     @Environment(AppContainer.self) private var container
@@ -29,6 +29,7 @@ struct BeautySchemeEditorView: View {
             colorsSection
             styleSection
             bubbleSection
+            decorationsSection
             assetsSection
             unsupportedSection
             previewSection
@@ -407,6 +408,36 @@ struct BeautySchemeEditorView: View {
             Text("左右气泡")
         } footer: {
             Text("图片气泡按九宫格保护区域拉伸，避免圆角变形。左右两侧可以独立设置颜色、样式和图片。")
+        }
+    }
+
+    private var decorationsSection: some View {
+        Section {
+            if supports(.bubbleStyle) {
+                BubbleDecorationsEditor(
+                    decorations: Binding(
+                        get: { draft.leftDecorations ?? [] },
+                        set: { draft.leftDecorations = $0.isEmpty ? nil : $0 }
+                    )
+                )
+                BubbleDecorationsEditor(
+                    decorations: Binding(
+                        get: { draft.rightDecorations ?? [] },
+                        set: { draft.rightDecorations = $0.isEmpty ? nil : $0 }
+                    )
+                )
+                Button {
+                    draft.rightDecorations = draft.leftDecorations
+                    draft.rightDecoration = draft.leftDecoration
+                } label: {
+                    Label("同步左右装饰", systemImage: "rectangle.2.swap")
+                }
+                .glassButtonStyle()
+            }
+        } header: {
+            Text("左 / 右气泡装饰图层")
+        } footer: {
+            Text("每个装饰可独立设置位置、缩放、旋转、透明度、镜像和是否嵌入气泡内部；装饰不会拉伸气泡，也不会因长短消息改变位置。")
         }
     }
 

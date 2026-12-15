@@ -1,4 +1,4 @@
-﻿import PhotosUI
+import PhotosUI
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -240,13 +240,6 @@ struct BeautyView: View {
                 }
                 .glassButtonStyle()
             }
-            NavigationLink {
-                BubbleStudioView()
-            } label: {
-                Label(t("气泡工坊", "Bubble studio"), systemImage: "bubble.left.and.bubble.right")
-                    .frame(maxWidth: .infinity)
-            }
-            .glassButtonStyle()
         }
     }
 
