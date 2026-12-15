@@ -1,5 +1,7 @@
-﻿import CryptoKit
+import CryptoKit
 import Foundation
+import UIKit
+import SwiftUI
 
 enum ThemePackageError: LocalizedError, Equatable {
     case invalidFormat
@@ -30,6 +32,8 @@ enum ThemePackageRole: String, Codable, CaseIterable, Hashable {
     case icon
     case leftBubble
     case rightBubble
+    case decoration
+    case preview
 }
 
 struct ThemePackageAsset: Codable, Hashable {
@@ -58,7 +62,7 @@ struct ThemePackageManifest: Codable, Hashable {
 @MainActor
 struct ThemePackageService {
     static let format = "com.glasskit.theme"
-    static let schemaVersion = 1
+    static let schemaVersion = 2
 
     struct Exported {
         let data: Data
@@ -80,6 +84,9 @@ struct ThemePackageService {
         if let id = scheme.iconAssetID { rolesByAsset[id, default: []].append(.icon) }
         if let id = scheme.leftBubbleImageID { rolesByAsset[id, default: []].append(.leftBubble) }
         if let id = scheme.rightBubbleImageID { rolesByAsset[id, default: []].append(.rightBubble) }
+        for decoration in (scheme.leftDecorations ?? []) + (scheme.rightDecorations ?? []) {
+            if let id = decoration.assetID { rolesByAsset[id, default: []].append(.decoration) }
+        }
 
         var assets: [ThemePackageAsset] = []
         var entries: [ZipWriter.Entry] = []
@@ -94,7 +101,7 @@ struct ThemePackageService {
                 throw ThemePackageError.missingResource(url.lastPathComponent)
             }
             let extensionName = url.pathExtension.isEmpty ? "jpg" : url.pathExtension
-            let path = "resources/\(assetID.uuidString).\(extensionName)"
+            let path = packagePath(roles: roles, asset: asset, assetID: assetID, extensionName: extensionName)
             assets.append(ThemePackageAsset(
                 path: path,
                 roles: roles,
@@ -102,6 +109,18 @@ struct ThemePackageService {
                 byteCount: data.count
             ))
             entries.append(ZipWriter.Entry(path: path, data: data, modificationDate: now))
+        }
+
+        if let preview = previewData(for: scheme) {
+            let previewID = UUID()
+            let previewPath = "preview/\(previewID.uuidString).png"
+            assets.append(ThemePackageAsset(
+                path: previewPath,
+                roles: [.preview],
+                sha256: sha256(preview),
+                byteCount: preview.count
+            ))
+            entries.append(ZipWriter.Entry(path: previewPath, data: preview, modificationDate: now))
         }
 
         let manifest = ThemePackageManifest(
@@ -114,7 +133,7 @@ struct ThemePackageService {
             appVersion: appVersion,
             themeSHA256: sha256(themeData),
             assets: assets,
-            checksum: checksum(themeSHA: sha256(themeData), assets: assets)
+            checksum: checksum(themeSHA: sha256(themeData), assets: assets, schemaVersion: Self.schemaVersion)
         )
         let manifestData = try encoder.encode(manifest)
 
@@ -123,6 +142,11 @@ struct ThemePackageService {
             ZipWriter.Entry(path: "theme.json", data: themeData, modificationDate: now)
         ]
         allEntries.append(contentsOf: entries)
+        allEntries.append(ZipWriter.Entry(
+            path: "fonts/README.txt",
+            data: Data("No bundled font files; system fonts are used.".utf8),
+            modificationDate: now
+        ))
 
         let fileName = sanitizedName(scheme.trimmedName) + ".glasstheme"
         return Exported(data: ZipWriter.archive(entries: allEntries), fileName: fileName)
@@ -144,21 +168,23 @@ struct ThemePackageService {
         let manifest = try decoder.decode(ThemePackageManifest.self, from: manifestData)
 
         guard manifest.format == Self.format else { throw ThemePackageError.invalidFormat }
-        guard manifest.schemaVersion == Self.schemaVersion else { throw ThemePackageError.unsupportedVersion }
+        guard manifest.schemaVersion == 1 || manifest.schemaVersion == 2 else { throw ThemePackageError.unsupportedVersion }
 
         let themeData = try archive.data(for: themeEntry)
         guard sha256(themeData) == manifest.themeSHA256 else {
             throw ThemePackageError.checksumMismatch
         }
-        guard checksum(themeSHA: manifest.themeSHA256, assets: manifest.assets) == manifest.checksum else {
+        guard checksum(themeSHA: manifest.themeSHA256, assets: manifest.assets, schemaVersion: manifest.schemaVersion) == manifest.checksum else {
             throw ThemePackageError.checksumMismatch
         }
 
         var importedIDs: [String: UUID] = [:]
+        var importedByOriginalID: [UUID: UUID] = [:]
         var rolesByPath: [String: [ThemePackageRole]] = [:]
 
         for asset in manifest.assets {
-            guard !asset.path.contains(".."), asset.path.hasPrefix("resources/") else {
+            let allowedPrefixes = ["resources/", "background/", "bubble_sent/", "bubble_received/", "decorations/", "stickers/", "icons/", "preview/"]
+            guard !asset.path.contains(".."), allowedPrefixes.contains(where: { asset.path.hasPrefix($0) }) else {
                 throw ThemePackageError.unsafePath(asset.path)
             }
             guard let entry = archive.entry(path: asset.path) else {
@@ -168,12 +194,15 @@ struct ThemePackageService {
             guard sha256(resourceData) == asset.sha256 else {
                 throw ThemePackageError.checksumMismatch
             }
+            if asset.roles == [.preview] { continue }
 
             let kind: BeautyAssetKind
             if asset.roles.contains(.wallpaper) {
                 kind = .wallpaper
             } else if asset.roles.contains(.icon) {
                 kind = .icon
+            } else if asset.roles.contains(.decoration) {
+                kind = .sticker
             } else {
                 kind = .bubble
             }
@@ -189,6 +218,9 @@ struct ThemePackageService {
                 throw ThemePackageError.invalidImage
             }
             importedIDs[asset.path] = assetRecord.id
+            if let originalID = UUID(uuidString: ((asset.path as NSString).lastPathComponent as NSString).deletingPathExtension) {
+                importedByOriginalID[originalID] = assetRecord.id
+            }
             rolesByPath[asset.path] = asset.roles
         }
 
@@ -200,6 +232,15 @@ struct ThemePackageService {
         scheme.iconAssetID = nil
         scheme.leftBubbleImageID = nil
         scheme.rightBubbleImageID = nil
+        func remap(_ list: [BubbleDecoration]?) -> [BubbleDecoration]? {
+            list?.map { item in
+                var copy = item
+                if let old = copy.assetID, let new = importedByOriginalID[old] { copy.assetID = new }
+                return copy
+            }
+        }
+        scheme.leftDecorations = remap(scheme.leftDecorations)
+        scheme.rightDecorations = remap(scheme.rightDecorations)
 
         for (path, roles) in rolesByPath {
             guard let id = importedIDs[path] else { continue }
@@ -209,6 +250,7 @@ struct ThemePackageService {
                 case .icon: scheme.iconAssetID = id
                 case .leftBubble: scheme.leftBubbleImageID = id
                 case .rightBubble: scheme.rightBubbleImageID = id
+                case .decoration, .preview: break
                 }
             }
         }
@@ -216,8 +258,50 @@ struct ThemePackageService {
         return scheme
     }
 
-    private func checksum(themeSHA: String, assets: [ThemePackageAsset]) -> String {
-        var input = "glasskit-theme\n\(Self.schemaVersion)\n\(themeSHA)\n"
+    private func packagePath(roles: [ThemePackageRole], asset: BeautyAsset, assetID: UUID, extensionName: String) -> String {
+        let file = "\(assetID.uuidString).\(extensionName)"
+        if roles.contains(.wallpaper) { return "background/\(file)" }
+        if roles.contains(.icon) { return "icons/\(file)" }
+        if roles.contains(.rightBubble) { return "bubble_sent/\(file)" }
+        if roles.contains(.leftBubble) { return "bubble_received/\(file)" }
+        if roles.contains(.decoration) {
+            return (asset.kind == .sticker ? "stickers/" : "decorations/") + file
+        }
+        return "resources/\(file)"
+    }
+
+    private func previewData(for scheme: BeautyScheme) -> Data? {
+        let size = CGSize(width: 390, height: 780)
+        func uiColor(_ hex: String?, fallback: UIColor) -> UIColor {
+            guard let hex, let color = Color(hex: hex) else { return fallback }
+            return UIColor(color)
+        }
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { context in
+            let cg = context.cgContext
+            let background = uiColor(scheme.backgroundHex, fallback: .systemGroupedBackground)
+            let navigation = uiColor(scheme.navigationHex ?? scheme.primaryHex, fallback: .systemBlue)
+            let leftFill = uiColor(scheme.leftBubbleHex ?? scheme.bubbleHex, fallback: .systemGray5)
+            let rightFill = uiColor(scheme.rightBubbleHex ?? scheme.primaryHex, fallback: .systemBlue)
+            background.setFill()
+            cg.fill(CGRect(origin: .zero, size: size))
+            navigation.setFill()
+            cg.fill(CGRect(x: 0, y: 0, width: size.width, height: 96))
+            "Theme preview".draw(at: CGPoint(x: 18, y: 56), withAttributes: [.font: UIFont.systemFont(ofSize: 17, weight: .semibold), .foregroundColor: UIColor.white])
+            leftFill.setFill()
+            UIBezierPath(roundedRect: CGRect(x: 20, y: 150, width: 210, height: 76), cornerRadius: 22).fill()
+            rightFill.setFill()
+            UIBezierPath(roundedRect: CGRect(x: 150, y: 270, width: 220, height: 90), cornerRadius: 22).fill()
+            UIColor.white.withAlphaComponent(0.86).setFill()
+            UIBezierPath(roundedRect: CGRect(x: 18, y: 680, width: 354, height: 44), cornerRadius: 16).fill()
+            UIColor.systemGray5.setFill()
+            cg.fill(CGRect(x: 0, y: 736, width: size.width, height: 44))
+        }
+        return image.pngData()
+    }
+
+    private func checksum(themeSHA: String, assets: [ThemePackageAsset], schemaVersion: Int) -> String {
+        var input = "glasskit-theme\n\(schemaVersion)\n\(themeSHA)\n"
         let ordered = assets.sorted { $0.path < $1.path }
         for asset in ordered {
             let roles = asset.roles.map(\.rawValue).sorted().joined(separator: ",")

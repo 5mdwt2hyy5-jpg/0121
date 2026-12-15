@@ -18,6 +18,8 @@ struct VersionHistoryView: View {
 
     private var entries: [(String, String)] {
         [
+            ("2.6.0", t("主题包 v2：background / bubble_sent / bubble_received / decorations / stickers / icons / preview / fonts 目录结构，校验主题与资源，生成预览 PNG；兼容旧主题包读取。",
+                        "Theme package v2: background, bubble_sent, bubble_received, decorations, stickers, icons, preview and fonts folders; validates theme and assets and generates a preview PNG; legacy packages still read.")),
             ("2.5.0", t("六大主题改为独立视觉语言（原生蓝灰/QQ兔猫/玻璃/云朵爱心/动漫/黑白极简）；玻璃气泡增加高光与层次；生成气泡改为透明 PNG；移除未使用的旧预览与发现页代码。",
                         "Six themes now have independent visual languages (native blue-grey, QQ bunny/cat, glass, cloud/heart, anime, monochrome minimal); glass bubbles add specular layers; generated bubbles are transparent PNGs; unused legacy preview and Discover code removed.")),
             ("2.4.0", t("参考图本地分析：Vision 主体抠图 + 颜色聚类，生成可编辑气泡并显示实际匹配度；不保证 90 分。",

@@ -57,7 +57,10 @@ final class ThemePackageTests: XCTestCase {
         let archive = try ZipArchive(data: exported.data)
         XCTAssertNotNil(archive.entry(path: "manifest.json"))
         XCTAssertNotNil(archive.entry(path: "theme.json"))
-        XCTAssertTrue(archive.entries.contains { $0.path.hasPrefix("resources/") })
+        XCTAssertTrue(archive.entries.contains { $0.path.hasPrefix("background/") })
+        XCTAssertTrue(archive.entries.contains { $0.path.hasPrefix("bubble_sent/") })
+        XCTAssertTrue(archive.entries.contains { $0.path.hasPrefix("preview/") })
+        XCTAssertTrue(archive.entries.contains { $0.path == "fonts/README.txt" })
 
         let targetLibrary = try makeLibrary()
         let imported = try ThemePackageService().readPackage(data: exported.data, assetLibrary: targetLibrary)
