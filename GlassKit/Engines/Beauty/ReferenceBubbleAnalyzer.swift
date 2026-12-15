@@ -1,4 +1,4 @@
-import UIKit
+﻿import UIKit
 import Vision
 import CoreImage
 import SwiftUI
@@ -42,7 +42,7 @@ enum ReferenceBubbleAnalyzer {
 
         let isDouyin = channel == .douyin
         let samples = samplePixels(cgImage)
-        guard !samples.isEmpty else { throw ReferenceBubbleError.analysisFailed }
+        guard !samples.all.isEmpty else { throw ReferenceBubbleError.analysisFailed }
 
         let background = averageColor(samples.corner)
         let center = averageColor(samples.center)
