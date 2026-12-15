@@ -194,6 +194,7 @@ struct BubbleStudioView: View {
 }
 
 enum BubbleScenario: String, CaseIterable, Identifiable {
+    case mixed
     case short
     case long
     case multiline
@@ -203,6 +204,7 @@ enum BubbleScenario: String, CaseIterable, Identifiable {
 
     func title(_ language: AppLanguage) -> String {
         switch self {
+        case .mixed: LocalizedText(zhHans: "混合", en: "Mixed").value(for: language)
         case .short: LocalizedText(zhHans: "短消息", en: "Short").value(for: language)
         case .long: LocalizedText(zhHans: "长消息", en: "Long").value(for: language)
         case .multiline: LocalizedText(zhHans: "多行", en: "Multiline").value(for: language)
@@ -264,6 +266,7 @@ struct BubbleChatPreview: View {
             (t("第五条", "Fifth"), true)
         ]
         switch scenario {
+        case .mixed: return short + long
         case .short: return short
         case .long: return long
         case .multiline: return multiline
