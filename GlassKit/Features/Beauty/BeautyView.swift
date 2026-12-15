@@ -1,4 +1,4 @@
-import PhotosUI
+﻿import PhotosUI
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -221,7 +221,7 @@ struct BeautyView: View {
                     Label(t("图片生成", "From image"), systemImage: "wand.and.stars")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .glassButtonStyle()
             }
             HStack(spacing: 10) {
                 NavigationLink {
@@ -284,7 +284,7 @@ struct BeautyView: View {
                             Label(l10n.t(.beautyNewScheme), systemImage: "plus")
                                 .font(.subheadline)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .glassButtonStyle(prominent: true)
                         .tint(GlassTheme.Palette.accent)
                     }
                 } else {
@@ -391,7 +391,7 @@ struct BeautyView: View {
                 Label(l10n.t(.beautyFullPreview), systemImage: "rectangle.expand.vertical")
                     .font(.subheadline)
             }
-            .buttonStyle(.bordered)
+            .glassButtonStyle()
             .tint(GlassTheme.Palette.accent)
 
             Text(l10n.t(.beautyPreviewCaption))
@@ -518,7 +518,7 @@ struct BeautyView: View {
                         Label(l10n.t(.beautyExportAll), systemImage: "square.and.arrow.up")
                             .font(.subheadline)
                     }
-                    .buttonStyle(.bordered)
+                    .glassButtonStyle()
                     .tint(GlassTheme.Palette.accent)
 
                     if let exportURL {
@@ -536,7 +536,7 @@ struct BeautyView: View {
                         Label(l10n.t(.beautyImportSchemes), systemImage: "square.and.arrow.down")
                             .font(.subheadline)
                     }
-                    .buttonStyle(.bordered)
+                    .glassButtonStyle()
                     .tint(GlassTheme.Palette.accent)
 
                     if let importedCount {
@@ -559,7 +559,7 @@ struct BeautyView: View {
                         Label("导出当前主题包", systemImage: "shippingbox")
                             .font(.subheadline)
                     }
-                    .buttonStyle(.bordered)
+                    .glassButtonStyle()
                     .tint(GlassTheme.Palette.accent)
 
                     if let packageURL {
@@ -575,7 +575,7 @@ struct BeautyView: View {
                         Label("导入主题包", systemImage: "shippingbox.and.arrow.backward")
                             .font(.subheadline)
                     }
-                    .buttonStyle(.bordered)
+                    .glassButtonStyle()
                     .tint(GlassTheme.Palette.accent)
 
                     if let packageStatus {

@@ -18,6 +18,10 @@ struct VersionHistoryView: View {
 
     private var entries: [(String, String)] {
         [
+            ("2.1.0", t("控件与悬浮操作恢复原生液态玻璃（不再分三级）；图标改为双气泡；气泡工坊按 App 区分可用设计；微信/QQ/抖音使用各自界面演示。",
+                        "Controls and floating actions use native Liquid Glass again (no three-tier split); the icon is now two bubbles; Bubble Studio filters designs per app; WeChat/QQ/Douyin each use their own interface demo.")),
+            ("2.0.0", t("独立气泡渲染器；18 款原创气泡；气泡工坊与可视化编辑；预览不依赖 IPA/证书/描述文件。",
+                        "Standalone bubble renderer; 18 original bubbles; Bubble Studio and visual editing; previews need no IPA, certificate or profile.")),
             ("1.9.0", t("可点击主题演示；默认使用爱思签名，不再要求导入证书/描述文件；发现页改为教程；版本记录移到本页。", "Tappable theme demos; 爱思 signing is the default and no longer asks for certificate/profile import; Discover became Tutorials; version history moved here.")),
             ("1.8.0", t("预览卡重做并可点击进入全屏；新增 IPA 安装说明。", "Redesigned tappable preview cards with full-screen navigation; added the IPA install guide.")),
             ("1.7.0", t("检测 Assets.car 图标机制；支持批量替换散装 AppIcon；相关提示更明确。", "Detect the Assets.car icon mechanism; batch replacement for loose AppIcon files; clearer warnings.")),

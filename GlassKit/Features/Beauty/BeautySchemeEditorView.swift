@@ -346,7 +346,7 @@ struct BeautySchemeEditorView: View {
 
             if supports(.bubbleStyle) {
                 Picker(selection: leftShapeBinding) {
-                    ForEach(BubbleShape.allCases) { shape in
+                    ForEach(availableShapes) { shape in
                         Text(shape.localizedTitle.value(for: language)).tag(shape)
                     }
                 } label: {
@@ -354,7 +354,7 @@ struct BeautySchemeEditorView: View {
                 }
 
                 Picker(selection: rightShapeBinding) {
-                    ForEach(BubbleShape.allCases) { shape in
+                    ForEach(availableShapes) { shape in
                         Text(shape.localizedTitle.value(for: language)).tag(shape)
                     }
                 } label: {
@@ -633,6 +633,10 @@ Text("预览不需要 IPA、证书或描述文件；编辑器里只修改本地�
             get: { draft.bubbleShadow ?? false },
             set: { draft.bubbleShadow = $0 }
         )
+    }
+
+    private var availableShapes: [BubbleShape] {
+        supports(.glassMaterial) ? BubbleShape.allCases : BubbleShape.allCases.filter { $0 != .glass }
     }
 
     private var resolvedSpacing: Double { draft.spacing ?? 10 }

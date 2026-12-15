@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 import UniformTypeIdentifiers
 
 /// Certificate and provisioning-profile management. Files are parsed locally;
@@ -103,7 +103,7 @@ struct CertificatesView: View {
             }
             Spacer()
             Button(t("导入", "Import")) { showImporter = true }
-                .buttonStyle(.bordered)
+                .glassButtonStyle()
         }
     }
 

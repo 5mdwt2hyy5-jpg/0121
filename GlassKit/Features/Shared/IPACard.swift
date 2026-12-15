@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 import UniformTypeIdentifiers
 import UIKit
 
@@ -124,7 +124,7 @@ struct IPACard: View {
                     if isAnalyzing { ProgressView() }
                 }
             }
-            .buttonStyle(.borderedProminent)
+            .glassButtonStyle(prominent: true)
             .disabled(isAnalyzing)
         }
     }
@@ -166,17 +166,17 @@ struct IPACard: View {
                 } label: {
                     Text(t("查看分析", "View analysis"))
                 }
-                .buttonStyle(.bordered)
+                .glassButtonStyle()
 
                 NavigationLink {
                     IPAProcessView(analysis: analysis)
                 } label: {
                     Text(t("处理", "Process"))
                 }
-                .buttonStyle(.bordered)
+                .glassButtonStyle()
 
                 Button(t("更换", "Replace")) { showImporter = true }
-                    .buttonStyle(.bordered)
+                    .glassButtonStyle()
                     .disabled(isAnalyzing)
 
                 Spacer()

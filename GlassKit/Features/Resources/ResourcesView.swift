@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 
 /// Unified resource hub. Themes, plugins and image assets are distinct sections
 /// so the same item is never listed twice. Everything shown comes from the
@@ -165,7 +165,7 @@ struct ResourcesView: View {
                         .font(.caption)
                         .foregroundStyle(GlassTheme.Palette.textSecondary)
                     Button(t("管理插件", "Manage plugins")) { showPluginManager = true }
-                        .buttonStyle(.bordered)
+                        .glassButtonStyle()
                 }
                 .padding(.vertical, 4)
             } else {

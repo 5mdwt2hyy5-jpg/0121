@@ -60,7 +60,7 @@ struct StatusPill: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .foregroundStyle(foreground)
-            .background(foreground.opacity(0.14), in: Capsule())
+            .glassPill(tint: foreground.opacity(0.16))
     }
 
     private var foreground: Color {

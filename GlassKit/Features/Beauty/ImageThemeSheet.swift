@@ -57,7 +57,7 @@ struct ImageThemeSheet: View {
                             }
                             Spacer()
                             Button(t("保存", "Save")) { save(variant) }
-                                .buttonStyle(.borderedProminent)
+                                .glassButtonStyle(prominent: true)
                         }
                         HStack(spacing: 6) {
                             Text(variant.primaryHex)

@@ -5,6 +5,7 @@ struct BubbleStudioView: View {
     @Environment(AppContainer.self) private var container
     @Environment(AppSettings.self) private var settings
 
+    @State private var channel: SocialChannel = .wechat
     @State private var design: BubbleDesign = BubbleCatalog.all[0]
     @State private var darkPreview = false
     @State private var animated = true
@@ -19,13 +20,25 @@ struct BubbleStudioView: View {
     }
 
     private var scheme: BeautyScheme {
-        BubbleCatalog.scheme(from: design, channel: .wechat, language: language)
+        BubbleCatalog.scheme(from: design, channel: channel, language: language)
     }
+
+    private var adapter: any TargetAdapter { TargetAdapters.adapter(for: channel) }
+    private var supportsBubbles: Bool { adapter.supportedCapabilities.contains(.bubbleStyle) }
+    private var supportsGlass: Bool { adapter.supportedCapabilities.contains(.glassMaterial) }
 
     var body: some View {
         List {
             Section {
-                BubbleChatPreview(
+                Picker(t("目标 App", "Target app"), selection: $channel) {
+                    ForEach(SocialChannel.allCases) { item in
+                        Text(item.displayName.value(for: language)).tag(item)
+                    }
+                }
+                .pickerStyle(.segmented)
+
+                AppInterfacePreview(
+                    channel: channel,
                     scheme: scheme,
                     scenario: scenario,
                     dark: darkPreview,
@@ -33,6 +46,13 @@ struct BubbleStudioView: View {
                 )
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
+
+                if !supportsBubbles {
+                    Text(t("该 App 没有聊天界面或适配器不支持气泡，只展示整体界面预览；不会出现气泡编辑项。",
+                           "This app has no chat UI or its adapter does not support bubbles, so only the overall interface is previewed; bubble controls are hidden."))
+                        .font(.footnote)
+                        .foregroundStyle(GlassTheme.Palette.warning)
+                }
 
                 Picker(t("消息长度", "Message length"), selection: $scenario) {
                     ForEach(BubbleScenario.allCases) { item in
@@ -80,7 +100,7 @@ struct BubbleStudioView: View {
 
             if !container.beautyModel.allSchemes.isEmpty {
                 Section {
-                    ForEach(container.beautyModel.allSchemes.prefix(4)) { scheme in
+                    ForEach(container.beautyModel.allSchemes.filter { $0.channel == channel }.prefix(4)) { scheme in
                         Button {
                             editorScheme = scheme
                         } label: {
@@ -108,14 +128,14 @@ struct BubbleStudioView: View {
 
             ForEach(categories, id: \.self) { category in
                 Section {
-                    ForEach(BubbleCatalog.all.filter { $0.category == category }) { item in
+                    ForEach(designs(in: category)) { item in
                         Button {
                             design = item
                         } label: {
                             HStack(spacing: 12) {
                                 BubbleRenderer(
                                     text: t("你好呀", "Hello"),
-                                    scheme: BubbleCatalog.scheme(from: item, channel: .wechat, language: language),
+                                    scheme: BubbleCatalog.scheme(from: item, channel: channel, language: language),
                                     incoming: true,
                                     animate: false,
                                     scale: 0.85
@@ -139,7 +159,7 @@ struct BubbleStudioView: View {
                         .buttonStyle(.plain)
                         .contextMenu {
                             Button {
-                                editorScheme = BubbleCatalog.scheme(from: item, channel: .wechat, language: language)
+                                editorScheme = BubbleCatalog.scheme(from: item, channel: channel, language: language)
                             } label: {
                                 Label(t("编辑", "Edit"), systemImage: "pencil")
                             }
@@ -184,7 +204,15 @@ struct BubbleStudioView: View {
         }
     }
 
+    private func designs(in category: LocalizedText) -> [BubbleDesign] {
+        guard supportsBubbles else { return [] }
+        return BubbleCatalog.all.filter { item in
+            item.category == category && (supportsGlass || !item.glass)
+        }
+    }
+
     private var categories: [LocalizedText] {
+        guard supportsBubbles else { return [] }
         var seen: [LocalizedText] = []
         for item in BubbleCatalog.all where !seen.contains(item.category) {
             seen.append(item.category)
