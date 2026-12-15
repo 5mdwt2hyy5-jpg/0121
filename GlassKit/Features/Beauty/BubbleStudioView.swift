@@ -21,6 +21,9 @@ struct BubbleStudioView: View {
     @State private var analyzingReference = false
     @State private var referenceResult: ReferenceBubbleAnalysis?
     @State private var referenceError: String?
+    @State private var showAIPlayground = false
+    @State private var aiPrompt = ""
+    @State private var aiError: String?
 
     init(initialDesignID: String? = nil) {
         if let initialDesignID, let item = BubbleCatalog.design(id: initialDesignID) {
@@ -122,6 +125,27 @@ struct BubbleStudioView: View {
             } footer: {
                 Text(t("本地前景抠图 + 颜色聚类，生成可编辑方案；不会把完整截图当主题。会给出实际测得的匹配度，不保证 90 分，也不上传图片。",
                        "On-device subject cutout + colour clustering to produce an editable scheme; the full screenshot is not used as the theme. The actual measured match is shown, 90 is not guaranteed and nothing is uploaded."))
+            }
+
+            if #available(iOS 18.2, *) {
+                Section {
+                    TextField(t("描述主题（可选）", "Theme description (optional)"), text: $aiPrompt)
+                    Button {
+                        showAIPlayground = true
+                    } label: {
+                        Label(t("使用系统 AI 生成背景", "Generate background with system AI"), systemImage: "sparkles")
+                    }
+                    if let aiError {
+                        Text(aiError)
+                            .font(.caption)
+                            .foregroundStyle(GlassTheme.Palette.danger)
+                    }
+                } header: {
+                    Text(t("AI 生成（系统模型）", "AI generation (system model)"))
+                } footer: {
+                    Text(t("调用 Apple Image Playground（需要 iOS 18.2+ 且设备支持 Apple Intelligence）。不下载第三方模型，不上传参考图；生成后继续用本地分析生成可编辑气泡。",
+                           "Uses Apple Image Playground (iOS 18.2+ with Apple Intelligence on a supported device). No third-party model is downloaded and no reference image is uploaded; the result is analysed locally into editable bubbles."))
+                }
             }
 
             Section {
@@ -275,6 +299,45 @@ struct BubbleStudioView: View {
                 }
             }
         }
+        .modifier(AIPlaygroundSheetModifier(isPresented: $showAIPlayground, prompt: aiPrompt) { url in
+            handleAIImage(url)
+        })
+    }
+
+    private func handleAIImage(_ url: URL) {
+        guard let image = UIImage(contentsOfFile: url.path) else {
+            aiError = ReferenceBubbleError.unreadableImage.localizedDescription
+            return
+        }
+        analyzingReference = true
+        aiError = nil
+        do {
+            let wallpaper = try? container.assetLibrary.importImage(
+                data: image.pngData() ?? Data(),
+                kind: .wallpaper,
+                originalName: "ai-background.png"
+            )
+            let result = try ReferenceBubbleAnalyzer.analyze(
+                image: image,
+                sourceName: "AI背景",
+                channel: channel,
+                language: language,
+                assetLibrary: container.assetLibrary
+            )
+            var scheme = result.scheme
+            if let wallpaper { scheme.backgroundAssetID = wallpaper.id }
+            referenceResult = ReferenceBubbleAnalysis(
+                scheme: scheme,
+                score: result.score,
+                method: result.method,
+                palette: result.palette,
+                cutoutAvailable: result.cutoutAvailable,
+                note: result.note
+            )
+        } catch {
+            aiError = error.localizedDescription
+        }
+        analyzingReference = false
     }
 
     private func analyseReference(_ image: UIImage, name: String) {

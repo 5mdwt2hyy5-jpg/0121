@@ -61,6 +61,21 @@ struct InteractiveAppPreview: View {
         scheme.iconAssetID.flatMap { container.assetLibrary.asset(id: $0) }.flatMap { container.assetLibrary.image(for: $0) }
     }
 
+    private var backgroundImage: UIImage? {
+        scheme.backgroundAssetID.flatMap { container.assetLibrary.asset(id: $0) }.flatMap { container.assetLibrary.image(for: $0) }
+    }
+
+    @ViewBuilder
+    private var pageBackgroundView: some View {
+        if let backgroundImage {
+            Image(uiImage: backgroundImage)
+                .resizable()
+                .scaledToFill()
+        } else {
+            pageBackground
+        }
+    }
+
     private var tabs: [(String, String)] {
         switch channel {
         case .wechat:
@@ -80,7 +95,7 @@ struct InteractiveAppPreview: View {
             content
             bottomBar
         }
-        .background(pageBackground)
+        .background { pageBackgroundView }
         .clipShape(RoundedRectangle(cornerRadius: fullScreen ? 0 : 22, style: .continuous))
         .onAppear(perform: loadInitial)
         .onChange(of: channel) { _, _ in
@@ -212,7 +227,7 @@ struct InteractiveAppPreview: View {
             }
             .background(surface.opacity(dark ? 0.95 : 1.0))
         }
-        .background(pageBackground)
+        .background { pageBackgroundView }
     }
 
     private var conversations: [String] {
@@ -289,7 +304,7 @@ struct InteractiveAppPreview: View {
             }
             .padding(.top, 14)
         }
-        .background(pageBackground)
+        .background { pageBackgroundView }
     }
 
     private var chatScreen: some View {
@@ -345,7 +360,7 @@ struct InteractiveAppPreview: View {
             )
             .padding(10)
         }
-        .background(pageBackground)
+        .background { pageBackgroundView }
     }
 
     private func bubbleAvatar(incoming: Bool) -> some View {

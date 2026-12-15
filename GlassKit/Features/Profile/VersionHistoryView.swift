@@ -18,6 +18,8 @@ struct VersionHistoryView: View {
 
     private var entries: [(String, String)] {
         [
+            ("2.8.0", t("接入 Apple Image Playground 系统生成模型（需 iOS 18.2+ 与 Apple Intelligence 支持设备），生成背景后本地分析成可编辑气泡；预览支持主题背景图片；恢复 Xcode 26 构建。",
+                        "Integrated Apple Image Playground system generation (iOS 18.2+ with Apple Intelligence devices); generated backgrounds are analysed locally into editable bubbles; previews render theme background images; Xcode 26 build restored.")),
             ("2.7.0", t("美化页自动显示兼容性摘要：本地预览可用；实际应用需 IPA/重签或当前不支持；无需用户手动跑完整技术检测。",
                         "Beauty now shows an automatic compatibility summary: local preview is ready; real application needs IPA/re-signing or is unsupported; no manual full technical scan required.")),
             ("2.6.0", t("主题包 v2：background / bubble_sent / bubble_received / decorations / stickers / icons / preview / fonts 目录结构，校验主题与资源，生成预览 PNG；兼容旧主题包读取。",
