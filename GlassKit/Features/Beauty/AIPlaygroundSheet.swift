@@ -1,5 +1,7 @@
-import SwiftUI
+﻿#if canImport(ImagePlayground)
 import ImagePlayground
+#endif
+import SwiftUI
 
 /// Wraps Apple's system Image Playground sheet. It uses the on-device system
 /// image model (Apple Intelligence); it does not download a third-party model.
@@ -9,6 +11,7 @@ struct AIPlaygroundSheetModifier: ViewModifier {
     let onImage: (URL) -> Void
 
     func body(content: Content) -> some View {
+#if canImport(ImagePlayground)
         if #available(iOS 18.2, *) {
             content.imagePlaygroundSheet(
                 isPresented: $isPresented,
@@ -25,5 +28,8 @@ struct AIPlaygroundSheetModifier: ViewModifier {
         } else {
             content
         }
+#else
+        content
+#endif
     }
 }
