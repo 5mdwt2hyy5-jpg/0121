@@ -7,13 +7,9 @@ struct ProfileView: View {
     private var l10n: L10n { settings.l10n }
     private var language: AppLanguage { settings.language }
 
-    private var device: DeviceProfile { container.deviceInfoProvider.current() }
-
     var body: some View {
         NavigationStack {
             List {
-                deviceStrip
-
                 Section {
                     NavigationLink {
                         SigningView(embedsInNavigationStack: false)
@@ -39,7 +35,7 @@ struct ProfileView: View {
 
                 Section {
                     NavigationLink {
-                        SigningView(embedsInNavigationStack: false)
+                        IPARecordsView()
                     } label: {
                         HStack {
                             Label(l10n.t(.profileIPARecords), systemImage: "doc.zipper")
@@ -47,6 +43,11 @@ struct ProfileView: View {
                             Text("\(container.analysisStore.analyses.count)")
                                 .foregroundStyle(GlassTheme.Palette.textSecondary)
                         }
+                    }
+                    NavigationLink {
+                        ThemeRecordsView()
+                    } label: {
+                        Label(LocalizedText(zhHans: "主题制作记录", en: "Theme records").value(for: language), systemImage: "paintpalette")
                     }
                     NavigationLink {
                         DetectionReportsView()
@@ -118,25 +119,6 @@ struct ProfileView: View {
             .scrollContentBackground(.hidden)
             .background(ScreenBackground())
             .navigationTitle(l10n.t(.profileTitle))
-        }
-    }
-
-    private var deviceStrip: some View {
-        Section {
-            HStack(spacing: 10) {
-                Image(systemName: device.isSimulator ? "iphone.gen3" : "iphone")
-                    .foregroundStyle(GlassTheme.Palette.textSecondary)
-                Text(device.model)
-                    .font(.subheadline.weight(.medium))
-                Text(device.machineIdentifier)
-                    .font(.caption2)
-                    .foregroundStyle(GlassTheme.Palette.textTertiary)
-                Spacer(minLength: 8)
-                Text(device.systemDescriptionWithBuild)
-                    .font(.caption)
-                    .foregroundStyle(GlassTheme.Palette.textSecondary)
-            }
-            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
         }
     }
 

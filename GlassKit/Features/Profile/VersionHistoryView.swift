@@ -18,6 +18,8 @@ struct VersionHistoryView: View {
 
     private var entries: [(String, String)] {
         [
+            ("3.0.0", t("三栏导航（资源/文件/我的）；资源页应用图标与独立 QQ/微信详情页；主题记录与 IPA 记录分开；删除独立美化页、发现页、抖音入口和重复 IPA 入口；文件页统一导入与工作区。",
+                        "Three-tab navigation (Resources/Files/Me); QQ/WeChat icons and independent detail pages; separate theme and IPA records; removed standalone Beauty, Discover, Douyin and duplicate IPA entries; unified Files import and workspace.")),
             ("2.8.0", t("接入 Apple Image Playground 系统生成模型（需 iOS 18.2+ 与 Apple Intelligence 支持设备），生成背景后本地分析成可编辑气泡；预览支持主题背景图片；恢复 Xcode 26 构建。",
                         "Integrated Apple Image Playground system generation (iOS 18.2+ with Apple Intelligence devices); generated backgrounds are analysed locally into editable bubbles; previews render theme background images; Xcode 26 build restored.")),
             ("2.7.0", t("美化页自动显示兼容性摘要：本地预览可用；实际应用需 IPA/重签或当前不支持；无需用户手动跑完整技术检测。",

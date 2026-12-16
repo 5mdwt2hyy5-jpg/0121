@@ -6,7 +6,7 @@
 enum L10nKey: String, CaseIterable {
     // App & tabs
     case appName
-    case tabHome, tabBeauty, tabSigning, tabPlugins, tabProfile, tabResources, tabDiscover
+    case tabHome, tabBeauty, tabSigning, tabPlugins, tabProfile, tabResources, tabFiles, tabDiscover
 
     // Common
     case commonCancel, commonSave, commonDelete, commonEdit, commonDone, commonClose
@@ -166,6 +166,7 @@ struct L10n {
         .tabPlugins: "插件",
         .tabProfile: "我的",
         .tabResources: "资源",
+        .tabFiles: "文件",
         .tabDiscover: "教程",
 
         .commonCancel: "取消",
@@ -530,6 +531,7 @@ struct L10n {
         .tabPlugins: "Plugins",
         .tabProfile: "Profile",
         .tabResources: "Resources",
+        .tabFiles: "Files",
         .tabDiscover: "Tutorials",
 
         .commonCancel: "Cancel",

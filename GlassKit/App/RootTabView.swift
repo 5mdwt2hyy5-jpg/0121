@@ -1,7 +1,7 @@
-﻿import SwiftUI
+import SwiftUI
 
-/// Four native tabs. Beauty is the default workspace. The tab bar itself is the
-/// system TabView bar (Liquid Glass on iOS 26+); GlassKit never draws its own.
+/// Three tabs: Resources, Files, Me. The tab bar is the system TabView bar
+/// (Liquid Glass on iOS 26+); GlassKit never draws its own.
 struct RootTabView: View {
     @Environment(AppContainer.self) private var container
     @Environment(AppSettings.self) private var settings
@@ -11,23 +11,17 @@ struct RootTabView: View {
         let l10n = settings.l10n
 
         TabView(selection: $router.selectedTab) {
-            BeautyView()
-                .tabItem {
-                    Label { Text(l10n.t(.tabBeauty)) } icon: { Image(systemName: AppTab.beauty.symbolName) }
-                }
-                .tag(AppTab.beauty)
-
             ResourcesView()
                 .tabItem {
                     Label { Text(l10n.t(.tabResources)) } icon: { Image(systemName: AppTab.resources.symbolName) }
                 }
                 .tag(AppTab.resources)
 
-            TutorialView()
+            FilesView()
                 .tabItem {
-                    Label { Text(l10n.t(.tabDiscover)) } icon: { Image(systemName: AppTab.discover.symbolName) }
+                    Label { Text(l10n.t(.tabFiles)) } icon: { Image(systemName: AppTab.files.symbolName) }
                 }
-                .tag(AppTab.discover)
+                .tag(AppTab.files)
 
             ProfileView()
                 .tabItem {
