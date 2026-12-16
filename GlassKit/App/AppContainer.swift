@@ -21,6 +21,7 @@ final class AppContainer {
     let themeDetectionEngine: ThemeDetectionEngine
     let ipaAnalysisService: IPAAnalysisService
     let ipaProcessingService: IPAProcessingService
+    let ipaProcessRecordStore: IPAProcessRecordStore
     let verificationStore: VerificationStore
     let certificateVault: CertificateVault
     let environmentProbe: RuntimeEnvironmentProbe
@@ -64,6 +65,7 @@ final class AppContainer {
         let processedDirectory = (try? IPAProcessingService.defaultDirectory())
             ?? FileManager.default.temporaryDirectory.appendingPathComponent("GlassKitProcessed", isDirectory: true)
         let ipaProcessingService = IPAProcessingService(outputDirectory: processedDirectory)
+        let ipaProcessRecordStore = IPAProcessRecordStore(store: dataStore)
         let verificationStore = VerificationStore(store: dataStore)
         let certificateDirectory = (try? CertificateVault.defaultDirectory())
             ?? FileManager.default.temporaryDirectory.appendingPathComponent("GlassKitCertificates", isDirectory: true)
@@ -88,6 +90,7 @@ final class AppContainer {
         self.themeDetectionEngine = themeDetectionEngine
         self.ipaAnalysisService = ipaAnalysisService
         self.ipaProcessingService = ipaProcessingService
+        self.ipaProcessRecordStore = ipaProcessRecordStore
         self.verificationStore = verificationStore
         self.certificateVault = certificateVault
         self.environmentProbe = environmentProbe

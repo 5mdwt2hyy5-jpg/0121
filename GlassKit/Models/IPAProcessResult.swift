@@ -1,4 +1,4 @@
-import Foundation
+﻿import Foundation
 
 /// One image entry found inside an IPA's app bundle.
 struct IPAImageEntry: Identifiable, Hashable, Sendable {
@@ -18,7 +18,7 @@ struct IPAMutation: Sendable {
     let data: Data
 }
 
-struct IPAProcessResult: Identifiable, Sendable {
+struct IPAProcessResult: Identifiable, Codable, Sendable {
     let id: UUID
     let sourceFileName: String
     let outputFileName: String

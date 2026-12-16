@@ -5,7 +5,7 @@
 - 代码：GitHub `5mdwt2hyy5-jpg/0121`，主分支每次 push 自动构建。
 - 构建：GitHub Actions 产出**未签名** `GlassKit-unsigned.ipa`（arm64，`com.glasskit.app`，iOS 17.0+）。
 - 真机：通过 Sideloadly + 免费 Apple ID 安装，7 天需重签。
-- 版本：`MARKETING_VERSION = 3.0.0`，`CURRENT_PROJECT_VERSION = 29`。
+- 版本：`MARKETING_VERSION = 3.1.0`，`CURRENT_PROJECT_VERSION = 30`。
 
 ## 2. 上架硬性条件
 

@@ -53,6 +53,27 @@ struct IPARecordsView: View {
             }
 
             Section {
+                if container.ipaProcessRecordStore.records.isEmpty {
+                    Text(t("还没有 IPA 处理结果。", "No IPA processing results yet."))
+                        .font(.footnote)
+                        .foregroundStyle(GlassTheme.Palette.textSecondary)
+                } else {
+                    ForEach(container.ipaProcessRecordStore.records) { record in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(record.outputFileName).font(.subheadline)
+                            Text(t("已修改但未签名 · 替换 \(record.replacedPaths.count) 项", "Modified, unsigned · \(record.replacedPaths.count) replacements"))
+                                .font(.caption)
+                                .foregroundStyle(GlassTheme.Palette.textSecondary)
+                        }
+                    }
+                }
+            } header: {
+                Text(t("最近处理结果", "Recent processing results"))
+            } footer: {
+                Text(t("处理记录与主题记录分开保存；未签名文件仍需外部重签。", "Processing records are stored separately from theme records; unsigned files still need external re-signing."))
+            }
+
+            Section {
                 if processedFiles.isEmpty {
                     Text(t("还没有处理后的未签名 IPA。", "No processed unsigned IPA yet."))
                         .font(.footnote)

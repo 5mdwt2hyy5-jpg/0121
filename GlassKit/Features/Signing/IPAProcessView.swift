@@ -1,5 +1,6 @@
 import PhotosUI
 import SwiftUI
+import UIKit
 
 /// Whitelisted image replacement inside an imported IPA. The output is a new,
 /// unsigned IPA; signing is still done by the user in 爱思.
@@ -32,6 +33,7 @@ struct IPAProcessView: View {
                 LabeledContent(t("源文件", "Source"), value: analysis.fileName)
                 if let bundle = analysis.bundleIdentifier {
                     LabeledContent("Bundle ID", value: bundle)
+                    LabeledContent(t("识别应用", "Recognized app"), value: recognizedApp(bundle))
                 }
                 if let version = analysis.version {
                     LabeledContent(t("版本", "Version"), value: version)
@@ -108,6 +110,28 @@ struct IPAProcessView: View {
                     }
                     .disabled(isProcessing)
 
+                    Menu {
+                        ForEach(container.beautyModel.allSchemes) { scheme in
+                            if let id = scheme.leftBubbleImageID,
+                               let asset = container.assetLibrary.asset(id: id),
+                               let image = container.assetLibrary.image(for: asset) {
+                                Button("\(scheme.trimmedName) · " + t("左气泡", "Left bubble")) {
+                                    applyThemeImage(image, target: selected)
+                                }
+                            }
+                            if let id = scheme.rightBubbleImageID,
+                               let asset = container.assetLibrary.asset(id: id),
+                               let image = container.assetLibrary.image(for: asset) {
+                                Button("\(scheme.trimmedName) · " + t("右气泡", "Right bubble")) {
+                                    applyThemeImage(image, target: selected)
+                                }
+                            }
+                        }
+                    } label: {
+                        Label(t("从主题选择气泡图片", "Use a theme bubble image"), systemImage: "paintpalette")
+                    }
+                    .disabled(isProcessing)
+
                     if isProcessing {
                         HStack {
                             ProgressView()
@@ -132,6 +156,7 @@ struct IPAProcessView: View {
             if let result {
                 Section {
                     LabeledContent(t("输出文件", "Output"), value: result.outputFileName)
+                    LabeledContent(t("签名状态", "Signing"), value: t("未签名（需外部重签）", "Unsigned (needs external signing)"))
                     LabeledContent(t("替换数量", "Replaced"), value: "\(result.replacedPaths.count)")
                     LabeledContent(t("移除签名文件", "Signature files removed"), value: "\(result.removedSignatureFiles.count)")
                     VStack(alignment: .leading, spacing: 4) {
@@ -174,6 +199,23 @@ struct IPAProcessView: View {
         }
     }
 
+    private func recognizedApp(_ bundle: String) -> String {
+        switch bundle {
+        case "com.tencent.xin": return t("微信", "WeChat")
+        case "com.tencent.mqq": return "QQ"
+        case "com.ss.iphone.ugc.Aweme", "com.ss.iphone.ugc.aweme": return t("抖音（已移除入口）", "Douyin (entry removed)")
+        default: return t("未识别的应用", "Unrecognized app")
+        }
+    }
+
+    private func applyThemeImage(_ image: UIImage, target: IPAImageEntry) {
+        guard let data = image.pngData() else {
+            errorMessage = t("主题图片无法编码。", "Theme image could not be encoded.")
+            return
+        }
+        Task { await process(path: target.path, imageData: data) }
+    }
+
     private func subtitle(_ entry: IPAImageEntry) -> String {
         let size = ByteCountFormatter.string(fromByteCount: Int64(entry.byteCount), countStyle: .file)
         let dimensions = entry.pixelWidth > 0 ? "\(entry.pixelWidth)×\(entry.pixelHeight) · " : ""
@@ -209,10 +251,12 @@ struct IPAProcessView: View {
             photoItem = nil
         }
         do {
-            result = try await container.ipaProcessingService.process(
+            let processed = try await container.ipaProcessingService.process(
                 sourceURL: sourceURL,
                 mutations: [IPAMutation(path: path, data: imageData)]
             )
+            result = processed
+            container.ipaProcessRecordStore.add(processed)
         } catch {
             errorMessage = error.localizedDescription
         }
