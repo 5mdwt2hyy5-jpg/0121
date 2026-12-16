@@ -18,6 +18,8 @@ struct VersionHistoryView: View {
 
     private var entries: [(String, String)] {
         [
+            ("3.7.0", t("内置主题、抖音和自定义 App 的编辑入口已删除；核心流程聚焦导入已解密 IPA 并修改资源；DIY 移到详情核心区顶部；自定义主题资源工作区、主题演示与编辑页删除。",
+                        "Built-in theme, Douyin and custom-app editing entries removed; core flow is importing a decrypted IPA and modifying resources; DIY moved to the top of the detail core area; custom theme workspace and theme demo/edit pages removed.")),
             ("3.6.0", t("详情页居中图标与纯文字状态；核心功能合并为自定义；主题导入导出与 IPA 实际资源预览；移除我的主题/DIY记录分组/重复入口；我的页精简并移除外观与重复帮助；QQ/微信图标改为 App Store 公开图标。",
                         "Detail page centred icon and plain status text; core functions consolidated into Customize; theme import/export and actual IPA resource preview; removed My Themes/DIY group/duplicate entries; Me page reduced and appearance/duplicate Help removed; QQ/WeChat icons now from public App Store listings.")),
             ("3.5.0", t("新增左右气泡背景 PNG 生成器（无文字、透明背景），可在 IPA 处理中按左侧/右侧生成并写入用户选定的资源路径，再重新封装。",

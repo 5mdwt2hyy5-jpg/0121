@@ -173,65 +173,6 @@ struct FilesView: View {
     }
 }
 
-struct ThemeStudioView: View {
-    @Environment(AppSettings.self) private var settings
-    @State private var channel: SocialChannel = .wechat
-
-    init(initialChannel: SocialChannel = .wechat) {
-        _channel = State(initialValue: initialChannel)
-    }
-
-    private var language: AppLanguage { settings.language }
-    private func t(_ zh: String, _ en: String) -> String {
-        LocalizedText(zhHans: zh, en: en).value(for: language)
-    }
-
-    var body: some View {
-        List {
-            Section {
-                Picker(t("目标 App", "Target app"), selection: $channel) {
-                    Text("微信").tag(SocialChannel.wechat)
-                    Text("QQ").tag(SocialChannel.qq)
-                }
-                .pickerStyle(.segmented)
-            } header: {
-                Text(t("选择平台", "Platform"))
-            } footer: {
-                Text(t("抖音模块已移除；自定义 App 入口已移除。", "The standalone Douyin module and custom-app entry have been removed."))
-            }
-
-            Section {
-                ForEach(ThemePresetCatalog.all) { preset in
-                    NavigationLink {
-                        ThemeDetailView(preset: preset, initialChannel: channel)
-                    } label: {
-                        HStack {
-                            Circle()
-                                .fill(Color(hex: preset.primaryHex) ?? .accentColor)
-                                .frame(width: 16, height: 16)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(preset.name.value(for: language))
-                                Text(preset.detail.value(for: language))
-                                    .font(.caption)
-                                    .foregroundStyle(GlassTheme.Palette.textSecondary)
-                                    .lineLimit(1)
-                            }
-                        }
-                    }
-                }
-            } header: {
-                Text(t("内置主题", "Built-in themes"))
-            } footer: {
-                Text(t("点进主题后查看完整预览、保存或继续 DIY；不需要先导入 IPA。", "Open a theme to preview, save or edit; no IPA import is required."))
-            }
-        }
-        .scrollContentBackground(.hidden)
-        .background(ScreenBackground())
-        .navigationTitle(t("主题演示与编辑", "Theme demo & editing"))
-        .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
 struct IPAWorkbenchView: View {
     @Environment(AppContainer.self) private var container
     @Environment(AppSettings.self) private var settings

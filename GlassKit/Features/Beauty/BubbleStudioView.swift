@@ -49,7 +49,7 @@ struct BubbleStudioView: View {
         List {
             Section {
                 Picker(t("目标 App", "Target app"), selection: $channel) {
-                    ForEach(SocialChannel.allCases) { item in
+                    ForEach([SocialChannel.wechat, SocialChannel.qq]) { item in
                         Text(item.displayName.value(for: language)).tag(item)
                     }
                 }

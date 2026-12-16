@@ -51,15 +51,17 @@ struct AppDetailView: View {
             appHeaderSection
 
             Section {
-                NavigationLink {
-                    ThemeWorkspaceView(channel: channel)
+                Button {
+                    var scheme = BeautyScheme(name: t("新的主题", "New theme"), channel: channel)
+                    scheme.style = channel == .qq ? .qqBubble : .iosNative
+                    editorScheme = scheme
                 } label: {
-                    Label(t("自定义", "Customize"), systemImage: "slider.horizontal.3")
+                    Label(t("DIY 个性化编辑", "DIY editing"), systemImage: "pencil")
                 }
-                NavigationLink {
-                    ThemeStudioView(initialChannel: channel)
+                Button {
+                    container.router.open(.files)
                 } label: {
-                    Label(t("主题资源", "Theme resources"), systemImage: "paintpalette")
+                    Label(t("导入 IPA 并修改", "Import IPA and modify"), systemImage: "doc.zipper")
                 }
                 PhotosPicker(selection: $photoItem, matching: .images) {
                     Label(t("上传图片生成", "Generate from image"), systemImage: "photo.badge.plus")
@@ -67,8 +69,8 @@ struct AppDetailView: View {
             } header: {
                 Text(t("核心美化功能", "Core theming"))
             } footer: {
-                Text(t("自定义页集中放置主题、气泡、背景、界面资源和 DIY；不再分成五个重复入口。图片生成使用本机颜色分析。",
-                       "Customize groups themes, bubbles, background, UI resources and DIY in one place instead of five duplicate entries. Image generation uses local colour analysis."))
+                Text(t("核心流程是导入已解密的 IPA 并修改真实资源；DIY 已移到最上方。没有 IPA 时可以先编辑和保存主题，但不会假装已修改目标 App。",
+                       "The core flow is importing a decrypted IPA and modifying real resources; DIY is now first. Without an IPA you can still edit/save themes, but the target app is not claimed modified."))
             }
 
             Section {
