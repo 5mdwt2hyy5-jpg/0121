@@ -6,10 +6,24 @@ struct ProfileView: View {
 
     private var l10n: L10n { settings.l10n }
     private var language: AppLanguage { settings.language }
+    private var device: DeviceProfile { container.deviceInfoProvider.current() }
 
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    HStack(spacing: 10) {
+                        Image(systemName: device.isSimulator ? "iphone.gen3" : "iphone")
+                            .foregroundStyle(GlassTheme.Palette.textSecondary)
+                        Text(device.model)
+                            .font(.subheadline.weight(.medium))
+                        Spacer(minLength: 8)
+                        Text(device.systemDescriptionWithBuild)
+                            .font(.caption)
+                            .foregroundStyle(GlassTheme.Palette.textSecondary)
+                    }
+                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                }
                 Section {
                     NavigationLink {
                         SigningView(embedsInNavigationStack: false)
@@ -91,6 +105,12 @@ struct ProfileView: View {
                         SponsorView()
                     } label: {
                         Label(l10n.t(.profileSponsor), systemImage: "heart")
+                    }
+
+                    NavigationLink {
+                        FAQView()
+                    } label: {
+                        Label(LocalizedText(zhHans: "帮助与常见问题", en: "Help & FAQ").value(for: language), systemImage: "questionmark.circle")
                     }
 
                     NavigationLink {

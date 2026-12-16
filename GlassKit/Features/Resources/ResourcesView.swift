@@ -60,7 +60,7 @@ struct ResourcesView: View {
                 AppDetailView(channel: .qq)
             } label: {
                 appCard(
-                    image: "QQAppIcon",
+                    channel: .qq,
                     title: "QQ",
                     subtitle: t("熟悉的聊天，轻盈的新主题", "Familiar chat, lighter theme"),
                     tags: [t("本地主题", "Local themes"), t("需检测", "Detection required")]
@@ -72,7 +72,7 @@ struct ResourcesView: View {
                 AppDetailView(channel: .wechat)
             } label: {
                 appCard(
-                    image: "WeChatAppIcon",
+                    channel: .wechat,
                     title: t("微信", "WeChat"),
                     subtitle: t("让日常交流多一点个性", "A little more personal"),
                     tags: [t("本地主题", "Local themes"), t("需检测", "Detection required")]
@@ -80,21 +80,17 @@ struct ResourcesView: View {
             }
             .buttonStyle(.plain)
 
-            Text(t("目前资源页只提供 QQ 与微信；其他应用没有已验证的适配，不会显示为可用。",
-                   "Only QQ and WeChat are available here; other apps have no verified adaptation and are not shown as available."))
+            Text(t("目前资源页只提供 QQ 与微信；图标从你导入的 IPA 中提取，未导入时显示占位图标，不使用仿制图标。",
+                   "Only QQ and WeChat are available here; icons are extracted from your imported IPA, otherwise a placeholder is shown, never an imitation icon."))
                 .font(.caption)
                 .foregroundStyle(GlassTheme.Palette.textSecondary)
                 .padding(.horizontal, 4)
         }
     }
 
-    private func appCard(image: String, title: String, subtitle: String, tags: [String]) -> some View {
+    private func appCard(channel: SocialChannel, title: String, subtitle: String, tags: [String]) -> some View {
         HStack(spacing: 14) {
-            Image(image)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 68, height: 68)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            AppIconView(channel: channel, size: 68)
             VStack(alignment: .leading, spacing: 5) {
                 Text(title)
                     .font(.title3.weight(.semibold))

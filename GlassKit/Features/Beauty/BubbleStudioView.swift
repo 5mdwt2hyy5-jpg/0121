@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 import PhotosUI
 import UniformTypeIdentifiers
 import UIKit
@@ -25,7 +25,8 @@ struct BubbleStudioView: View {
     @State private var aiPrompt = ""
     @State private var aiError: String?
 
-    init(initialDesignID: String? = nil) {
+    init(initialDesignID: String? = nil, initialChannel: SocialChannel = .wechat) {
+        _channel = State(initialValue: initialChannel)
         if let initialDesignID, let item = BubbleCatalog.design(id: initialDesignID) {
             _design = State(initialValue: item)
         }

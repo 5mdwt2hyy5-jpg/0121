@@ -26,6 +26,48 @@ struct FilesView: View {
                 }
 
                 Section {
+                    if container.analysisStore.analyses.isEmpty {
+                        Text(t("还没有 IPA 项目。导入后会在这里显示应用信息、处理状态和签名状态。", "No IPA projects yet. Import one to see app info, processing status and signing state here."))
+                            .font(.footnote)
+                            .foregroundStyle(GlassTheme.Palette.textSecondary)
+                    } else {
+                        ForEach(container.analysisStore.analyses) { analysis in
+                            NavigationLink {
+                                IPAProcessView(analysis: analysis)
+                            } label: {
+                                HStack(spacing: 12) {
+                                    Image(systemName: "doc.zipper")
+                                        .font(.title3)
+                                        .foregroundStyle(GlassTheme.Palette.accent)
+                                        .frame(width: 30)
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Text(analysis.fileName)
+                                            .font(.subheadline)
+                                            .lineLimit(1)
+                                        Text(projectSubtitle(analysis))
+                                            .font(.caption)
+                                            .foregroundStyle(GlassTheme.Palette.textSecondary)
+                                            .lineLimit(1)
+                                        Text("\(analysis.status.localizedTitle.value(for: language)) · " + t("未签名", "Unsigned"))
+                                            .font(.caption2)
+                                            .foregroundStyle(GlassTheme.Palette.textSecondary)
+                                    }
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                        .font(.caption2)
+                                        .foregroundStyle(GlassTheme.Palette.textTertiary)
+                                }
+                                .padding(.vertical, 4)
+                            }
+                        }
+                    }
+                } header: {
+                    Text(t("IPA 项目", "IPA projects"))
+                } footer: {
+                    Text(t("项目卡片显示应用信息、版本、文件大小、分析和处理状态；导出为未签名 IPA，不要求证书。", "Project cards show app info, version, size, analysis and processing state; export is unsigned and needs no certificate."))
+                }
+
+                Section {
                     VStack(alignment: .leading, spacing: 6) {
                         step(1, t("导入原始或已美化的 IPA。", "Import an original or already-themed IPA."))
                         step(2, t("在主题演示与编辑中选择或制作主题。", "Choose or create a theme in the theme studio."))
@@ -75,6 +117,19 @@ struct FilesView: View {
         }
     }
 
+    private func projectSubtitle(_ analysis: IPAAnalysis) -> String {
+        var parts: [String] = []
+        if let version = analysis.version {
+            parts.append("v\(version)" + (analysis.buildNumber.map { " (\($0))" } ?? ""))
+        }
+        if let bundle = analysis.bundleIdentifier { parts.append(bundle) }
+        let size = ByteCountFormatter.string(fromByteCount: analysis.fileSize, countStyle: .file)
+        parts.append(size)
+        let modified = container.ipaProcessRecordStore.records.contains { $0.sourceFileName == analysis.fileName }
+        parts.append(modified ? t("已修改 · 未签名", "Modified · unsigned") : t("仅分析", "Analysed only"))
+        return parts.joined(separator: " · ")
+    }
+
     private func step(_ number: Int, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "\(number).circle.fill")
@@ -91,6 +146,10 @@ struct FilesView: View {
 struct ThemeStudioView: View {
     @Environment(AppSettings.self) private var settings
     @State private var channel: SocialChannel = .wechat
+
+    init(initialChannel: SocialChannel = .wechat) {
+        _channel = State(initialValue: initialChannel)
+    }
 
     private var language: AppLanguage { settings.language }
     private func t(_ zh: String, _ en: String) -> String {
