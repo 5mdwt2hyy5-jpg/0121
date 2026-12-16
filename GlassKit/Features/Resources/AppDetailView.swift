@@ -42,10 +42,6 @@ struct AppDetailView: View {
         container.beautyModel.schemes(for: channel)
     }
 
-    private var signingSummary: SigningEnvironmentSummary {
-        container.signingInspector.inspect()
-    }
-
     var body: some View {
         List {
             appHeaderSection
@@ -127,24 +123,13 @@ struct AppDetailView: View {
             }
 
             Section {
-                VStack(spacing: 8) {
-                    Text(t("签名状态：", "Signing status: ") + signingSummary.kind.title.value(for: language))
-                        .font(.footnote)
-                        .foregroundStyle(GlassTheme.Palette.textSecondary)
-                    NavigationLink {
-                        ConnectionSettingsView(channel: channel)
-                    } label: {
-                        Text(t("连接与签名设置", "Connection & signing settings"))
-                            .font(.footnote)
-                            .frame(maxWidth: .infinity)
-                            .multilineTextAlignment(.center)
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                .listRowBackground(Color.clear)
-            } footer: {
-                Text(t("未签名 IPA 的编辑和导出不需要证书；签名只在外部完成。", "Editing and exporting an unsigned IPA need no certificate; signing is done externally."))
+                Text(t("导出的是未签名 IPA；签名由你在爱思等外部工具中自行完成，本应用不执行签名，也不要求证书。",
+                       "The exported file is an unsigned IPA; sign it yourself in 爱思 or another external tool. This app does not sign and does not require certificates."))
+                    .font(.footnote)
+                    .foregroundStyle(GlassTheme.Palette.textSecondary)
+                    .listRowBackground(Color.clear)
             }
+
         }
         .scrollContentBackground(.hidden)
         .background(Color(.systemGroupedBackground))

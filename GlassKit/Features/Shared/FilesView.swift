@@ -71,7 +71,7 @@ struct FilesView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         step(1, t("导入原始或已美化的 IPA。", "Import an original or already-themed IPA."))
                         step(2, t("在资源页的应用详情中选择或制作主题。", "Choose or create a theme in the app detail under Resources."))
-                        step(3, t("在 IPA 处理与签名检测中检查资源、权限和签名状态。", "Check resources, permissions and signing in the IPA workbench."))
+                        step(3, t("在 IPA 处理中选择真实资源、替换并重新封装。", "Choose real resources, replace and repack in IPA processing."))
                         step(4, t("导出修改后的未签名 IPA，再用爱思重签安装。", "Export the unsigned IPA, then re-sign and install with 爱思."))
                     }
                 } header: {
@@ -82,7 +82,7 @@ struct FilesView: View {
                     NavigationLink {
                         IPAWorkbenchView()
                     } label: {
-                        Label(t("IPA 处理与签名检测", "IPA processing & signing check"), systemImage: "hammer")
+                        Label(t("IPA 处理", "IPA processing"), systemImage: "hammer")
                     }
                 } header: {
                     Text(t("工作区", "Workspace"))
@@ -210,26 +210,10 @@ struct IPAWorkbenchView: View {
                        "Current real capability: replace loose PNG/JPEG files under Payload, repack and verify; Assets.car, code and binaries are unchanged."))
             }
 
-            Section {
-                NavigationLink {
-                    SigningView(embedsInNavigationStack: false)
-                } label: {
-                    Label(t("签名与权限检测", "Signing & permission check"), systemImage: "signature")
-                }
-                NavigationLink {
-                    CertificatesView()
-                } label: {
-                    Label(t("证书与描述文件", "Certificates & profiles"), systemImage: "checkmark.seal")
-                }
-            } header: {
-                Text(t("签名", "Signing"))
-            } footer: {
-                Text(t("应用内不执行代码签名；缺少签名材料不会影响已完成的 IPA 修改成果。", "The app does not perform code signing; missing signing material does not discard finished IPA modifications."))
-            }
         }
         .scrollContentBackground(.hidden)
         .background(ScreenBackground())
-        .navigationTitle(t("IPA 处理与签名检测", "IPA processing & signing"))
+        .navigationTitle(t("IPA 处理", "IPA processing"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }
