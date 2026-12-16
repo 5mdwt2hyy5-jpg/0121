@@ -18,7 +18,6 @@ struct ResourcesView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    header
                     deviceLine
                     appSection
                     resourceLinks
@@ -41,37 +40,6 @@ struct ResourcesView: View {
         }
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("GlassKit")
-                        .font(.system(size: 32, weight: .bold))
-                    Text(t("为熟悉的应用，开启个性主题", "Personal themes for the apps you know"))
-                        .font(.subheadline)
-                        .foregroundStyle(GlassTheme.Palette.textSecondary)
-                }
-                Spacer()
-                NavigationLink {
-                    AboutView()
-                } label: {
-                    Image(systemName: "info.circle")
-                        .font(.title3)
-                        .foregroundStyle(GlassTheme.Palette.accent)
-                        .frame(width: 38, height: 38)
-                }
-                .glassCircle()
-            }
-
-            HStack(spacing: 14) {
-                Label(t("各应用独立管理", "Independent per app"), systemImage: "circle.grid.2x2")
-                Label(t("本地预览安全", "Safe local preview"), systemImage: "eye")
-            }
-            .font(.caption)
-            .foregroundStyle(GlassTheme.Palette.textSecondary)
-        }
-    }
-
     private var deviceLine: some View {
         HStack(spacing: 8) {
             Image(systemName: device.isSimulator ? "iphone.gen3" : "iphone")
@@ -88,15 +56,6 @@ struct ResourcesView: View {
 
     private var appSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text(t("选择应用", "Choose an app"))
-                    .font(.title3.weight(.bold))
-                Spacer()
-                Text(t("2 个应用", "2 apps"))
-                    .font(.caption)
-                    .foregroundStyle(GlassTheme.Palette.textSecondary)
-            }
-
             NavigationLink {
                 AppDetailView(channel: .qq)
             } label: {

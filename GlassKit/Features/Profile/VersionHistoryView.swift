@@ -18,6 +18,7 @@ struct VersionHistoryView: View {
 
     private var entries: [(String, String)] {
         [
+            ("3.3.1", t("资源页顶部精简为手机型号/iOS 版本与 QQ、微信两个应用入口。", "Resources top simplified to phone/iOS version and the QQ/WeChat entries.")),
             ("3.3.0", t("删除资源页“我的主题/本地素材/能力与权限”入口（功能保留或按需求移除矩阵）；IPA 处理增加气泡资源候选检查，明确 Assets.car、代码绘制和客户端主题目录的限制。",
                         "Removed Resources entries for My Themes, Local Assets and Capability & Permissions (functionality retained or matrix removed as requested); IPA processing now audits bubble-resource candidates and states Assets.car/code-drawn/client-theme limitations.")),
             ("3.2.0", t("资源页改为应用选择卡片布局；QQ/微信详情页改为深色玻璃样式，包含大图标、状态胶囊、分段切换与账号未接入说明。",
