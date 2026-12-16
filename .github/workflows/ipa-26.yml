@@ -1,4 +1,4 @@
-﻿name: IPA (Intel fallback)
+name: IPA (Xcode 26 arm64)
 
 on:
   workflow_dispatch:
@@ -11,10 +11,20 @@ env:
 
 jobs:
   unsigned-ipa:
-    name: Unsigned IPA (Intel fallback)
-    runs-on: macos-15-intel
+    name: Unsigned IPA (Xcode 26)
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
+
+      - name: Require Xcode 26 toolchain
+        run: |
+          xcodebuild -version
+          MAJOR=$(xcodebuild -version | awk '/Xcode/{print $2}' | cut -d. -f1)
+          echo "Xcode major: $MAJOR"
+          if [ "${MAJOR:-0}" -lt 26 ]; then
+            echo "Xcode 26 or newer is required for the iOS 26 Liquid Glass controls."
+            exit 1
+          fi
 
       - name: Install XcodeGen
         run: |
@@ -37,7 +47,6 @@ jobs:
           set -euo pipefail
           MARKETING_VERSION=$(sed -n 's/^[[:space:]]*MARKETING_VERSION: "\(.*\)"/\1/p' project.yml | head -1)
           test -n "$MARKETING_VERSION"
-          echo "MARKETING_VERSION=$MARKETING_VERSION" >> "$GITHUB_ENV"
           xcodebuild build \
             -project "$XCODE_PROJECT" \
             -scheme "$XCODE_SCHEME" \
