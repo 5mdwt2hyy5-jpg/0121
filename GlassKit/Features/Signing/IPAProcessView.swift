@@ -27,6 +27,24 @@ struct IPAProcessView: View {
         container.ipaAnalysisService.storedFileURL(for: analysis)
     }
 
+    private var analysisChannel: SocialChannel {
+        switch analysis.bundleIdentifier {
+        case "com.tencent.xin": return .wechat
+        case "com.tencent.mqq": return .qq
+        case "com.ss.iphone.ugc.Aweme", "com.ss.iphone.ugc.aweme": return .douyin
+        default: return .custom
+        }
+    }
+
+    private var bubbleAudit: BubbleResourceAuditResult {
+        BubbleResourceAudit.audit(
+            channel: analysisChannel,
+            bundleID: analysis.bundleIdentifier,
+            entries: inventory,
+            hasAssetsCar: analysis.hasAssetsCar
+        )
+    }
+
     var body: some View {
         List {
             Section {
@@ -54,6 +72,40 @@ struct IPAProcessView: View {
             } footer: {
                 Text(t("只替换 Payload 内的 PNG/JPEG 图片；不修改 Info.plist、二进制或 Assets.car。输出一定未签名，需要爱思重签。",
                        "Only PNG/JPEG files inside Payload are replaced. Info.plist, the binary and Assets.car are never modified. The output is always unsigned and must be re-signed in 爱思."))
+            }
+
+            if !isLoading {
+                Section {
+                    Text(bubbleAudit.summary)
+                        .font(.footnote)
+                    ForEach(bubbleAudit.candidates) { candidate in
+                        Button {
+                            if let entry = inventory.first(where: { $0.path == candidate.path }) {
+                                selected = entry
+                            }
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(candidate.path)
+                                    .font(.caption)
+                                    .lineLimit(2)
+                                Text("\(candidate.side) · \(candidate.confidence)")
+                                    .font(.caption2)
+                                    .foregroundStyle(GlassTheme.Palette.textSecondary)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    ForEach(bubbleAudit.blockers, id: \.self) { blocker in
+                        Text(blocker)
+                            .font(.caption2)
+                            .foregroundStyle(GlassTheme.Palette.warning)
+                    }
+                } header: {
+                    Text(t("气泡资源检查", "Bubble resource check"))
+                } footer: {
+                    Text(t("候选路径只是按文件名匹配，不能证明是 QQ/微信实际加载的聊天气泡；Assets.car、代码绘制、数据目录主题包和远程资源均不在本页替换范围内。",
+                           "Candidate paths are filename heuristics and do not prove they are the chat bubbles QQ/WeChat actually load; Assets.car, code-drawn bubbles, data-folder themes and remote resources are outside this page."))
+                }
             }
 
             Section {

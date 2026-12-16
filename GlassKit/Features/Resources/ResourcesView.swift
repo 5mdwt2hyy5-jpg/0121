@@ -21,7 +21,6 @@ struct ResourcesView: View {
                     header
                     deviceLine
                     appSection
-                    myThemesSection
                     resourceLinks
                 }
                 .padding(.horizontal, 16)
@@ -169,80 +168,11 @@ struct ResourcesView: View {
         )
     }
 
-    private var myThemesSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text(t("我的主题", "My themes"))
-                    .font(.title3.weight(.bold))
-                Spacer()
-                NavigationLink {
-                    ThemeRecordsView()
-                } label: {
-                    Text(t("全部", "All"))
-                        .font(.caption)
-                }
-            }
-
-            if container.beautyModel.allSchemes.isEmpty {
-                HStack(spacing: 10) {
-                    Image(systemName: "paintpalette")
-                        .foregroundStyle(GlassTheme.Palette.accent)
-                    Text(t("还没有主题；进入 QQ 或微信详情页创建或导入。", "No themes; create or import one inside QQ or WeChat."))
-                        .font(.footnote)
-                        .foregroundStyle(GlassTheme.Palette.textSecondary)
-                }
-                .padding(14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.white.opacity(0.82), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            } else {
-                ForEach(container.beautyModel.allSchemes.prefix(3)) { scheme in
-                    NavigationLink {
-                        UserThemeDetailView(scheme: scheme)
-                    } label: {
-                        HStack(spacing: 10) {
-                            Circle()
-                                .fill(scheme.primaryHex.flatMap(Color.init(hex:)) ?? scheme.accent.color)
-                                .frame(width: 14, height: 14)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(scheme.trimmedName)
-                                    .font(.subheadline)
-                                    .foregroundStyle(GlassTheme.Palette.textPrimary)
-                                Text(scheme.channel.displayName.value(for: language))
-                                    .font(.caption)
-                                    .foregroundStyle(GlassTheme.Palette.textSecondary)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption2)
-                                .foregroundStyle(GlassTheme.Palette.textTertiary)
-                        }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 11)
-                        .background(Color.white.opacity(0.82), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        }
-    }
-
     private var resourceLinks: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(t("资源", "Resources"))
                 .font(.title3.weight(.bold))
             VStack(spacing: 0) {
-                NavigationLink {
-                    AssetLibraryView()
-                } label: {
-                    resourceRow(t("本地素材", "Local assets"), systemImage: "photo.on.rectangle")
-                }
-                Divider().padding(.leading, 44)
-                NavigationLink {
-                    CapabilityMatrixView()
-                } label: {
-                    resourceRow(t("能力与权限", "Capability & permissions"), systemImage: "tablecells")
-                }
-                Divider().padding(.leading, 44)
                 NavigationLink {
                     ThemeRecordsView()
                 } label: {
