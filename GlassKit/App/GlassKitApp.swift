@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 
 @main
 struct GlassKitApp: App {
@@ -10,15 +10,7 @@ struct GlassKitApp: App {
                 .environment(container)
                 .environment(container.settings)
                 .tint(GlassTheme.Palette.accent)
-                .preferredColorScheme(colorScheme)
         }
     }
 
-    private var colorScheme: ColorScheme? {
-        switch container.settings.appearance {
-        case .system: nil
-        case .light: .light
-        case .dark: .dark
-        }
-    }
 }

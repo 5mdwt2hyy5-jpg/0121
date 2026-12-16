@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 
 /// Files tab: one IPA import entry, quick start, theme studio, IPA workbench and
 /// FAQ. It deliberately does not repeat import or analysis entry points.
@@ -70,7 +70,7 @@ struct FilesView: View {
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
                         step(1, t("导入原始或已美化的 IPA。", "Import an original or already-themed IPA."))
-                        step(2, t("在主题演示与编辑中选择或制作主题。", "Choose or create a theme in the theme studio."))
+                        step(2, t("在资源页的应用详情中选择或制作主题。", "Choose or create a theme in the app detail under Resources."))
                         step(3, t("在 IPA 处理与签名检测中检查资源、权限和签名状态。", "Check resources, permissions and signing in the IPA workbench."))
                         step(4, t("导出修改后的未签名 IPA，再用爱思重签安装。", "Export the unsigned IPA, then re-sign and install with 爱思."))
                     }
@@ -80,17 +80,47 @@ struct FilesView: View {
 
                 Section {
                     NavigationLink {
-                        ThemeStudioView()
-                    } label: {
-                        Label(t("主题演示与编辑", "Theme demo & editing"), systemImage: "paintpalette")
-                    }
-                    NavigationLink {
                         IPAWorkbenchView()
                     } label: {
                         Label(t("IPA 处理与签名检测", "IPA processing & signing check"), systemImage: "hammer")
                     }
                 } header: {
                     Text(t("工作区", "Workspace"))
+                }
+
+                Section {
+                    NavigationLink {
+                        IPARecordsView()
+                    } label: {
+                        Label(t("IPA 处理记录", "IPA processing records"), systemImage: "doc.zipper")
+                    }
+                    NavigationLink {
+                        ThemeRecordsView()
+                    } label: {
+                        Label(t("主题制作记录", "Theme records"), systemImage: "paintpalette")
+                    }
+                    NavigationLink {
+                        DetectionReportsView()
+                    } label: {
+                        Label(t("主题检测报告", "Theme detection reports"), systemImage: "checkmark.shield")
+                    }
+                    NavigationLink {
+                        ActivityLogView()
+                    } label: {
+                        Label(t("操作记录", "Activity log"), systemImage: "clock.arrow.circlepath")
+                    }
+                    NavigationLink {
+                        LocalDataView()
+                    } label: {
+                        Label(t("本地数据", "Local data"), systemImage: "folder")
+                    }
+                    NavigationLink {
+                        BackupView()
+                    } label: {
+                        Label(t("备份与恢复", "Backup"), systemImage: "externaldrive")
+                    }
+                } header: {
+                    Text(t("文件与记录", "Files & records"))
                 }
 
                 Section {

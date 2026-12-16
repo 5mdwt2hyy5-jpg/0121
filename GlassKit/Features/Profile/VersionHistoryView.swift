@@ -18,6 +18,8 @@ struct VersionHistoryView: View {
 
     private var entries: [(String, String)] {
         [
+            ("3.6.0", t("详情页居中图标与纯文字状态；核心功能合并为自定义；主题导入导出与 IPA 实际资源预览；移除我的主题/DIY记录分组/重复入口；我的页精简并移除外观与重复帮助；QQ/微信图标改为 App Store 公开图标。",
+                        "Detail page centred icon and plain status text; core functions consolidated into Customize; theme import/export and actual IPA resource preview; removed My Themes/DIY group/duplicate entries; Me page reduced and appearance/duplicate Help removed; QQ/WeChat icons now from public App Store listings.")),
             ("3.5.0", t("新增左右气泡背景 PNG 生成器（无文字、透明背景），可在 IPA 处理中按左侧/右侧生成并写入用户选定的资源路径，再重新封装。",
                         "Added left/right bubble background PNG generator (no text, transparent) for IPA processing: generate per side, write to a user-selected resource path and repack.")),
             ("3.4.0", t("QQ/微信工作区改为系统外观原生列表：应用信息、核心功能、主题资源、预览、DIY、签名设置；应用图标只从导入 IPA 提取，未导入显示占位图标；文件页增加 IPA 项目管理；我的页恢复设备信息与帮助。",
