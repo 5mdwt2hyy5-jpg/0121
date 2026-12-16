@@ -18,6 +18,8 @@ struct VersionHistoryView: View {
 
     private var entries: [(String, String)] {
         [
+            ("3.9.0", t("详情页把气泡、导航栏、字体拆成独立编辑与预览入口；DIY 上移；移除顶部 IPA 修改按钮，改为保存主题后根据文件页是否已导入 IPA 显示入口或提示。",
+                        "Detail page splits bubbles, navigation bar and typography into separate editor/preview entries; DIY moved up; top IPA modify button removed; after saving a theme, the IPA entry/prompt appears based on whether an IPA was imported in Files.")),
             ("3.8.0", t("从应用工作流移除签名状态与签名设置入口；未签名 IPA 的导入、编辑、替换、封装和导出成为唯一核心流程；签名由用户在外部完成。",
                         "Removed signing status/settings entries from the app workflow; importing, editing, replacing, repacking and exporting an unsigned IPA is now the sole core flow; users sign externally.")),
             ("3.7.0", t("内置主题、抖音和自定义 App 的编辑入口已删除；核心流程聚焦导入已解密 IPA 并修改资源；DIY 移到详情核心区顶部；自定义主题资源工作区、主题演示与编辑页删除。",

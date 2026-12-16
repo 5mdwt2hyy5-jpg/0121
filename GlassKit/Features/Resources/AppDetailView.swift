@@ -54,10 +54,20 @@ struct AppDetailView: View {
                 } label: {
                     Label(t("DIY 个性化编辑", "DIY editing"), systemImage: "pencil")
                 }
-                Button {
-                    container.router.open(.files)
+                NavigationLink {
+                    BubbleStudioView(initialChannel: channel)
                 } label: {
-                    Label(t("导入 IPA 并修改", "Import IPA and modify"), systemImage: "doc.zipper")
+                    Label(t("聊天气泡", "Chat bubbles"), systemImage: "bubble.left.and.bubble.right")
+                }
+                NavigationLink {
+                    NavigationCustomizationView(channel: channel)
+                } label: {
+                    Label(t("导航栏", "Navigation bar"), systemImage: "rectangle.topthird.inset.filled")
+                }
+                NavigationLink {
+                    FontCustomizationView(channel: channel)
+                } label: {
+                    Label(t("字体", "Typography"), systemImage: "textformat")
                 }
                 PhotosPicker(selection: $photoItem, matching: .images) {
                     Label(t("上传图片生成", "Generate from image"), systemImage: "photo.badge.plus")
@@ -65,8 +75,8 @@ struct AppDetailView: View {
             } header: {
                 Text(t("核心美化功能", "Core theming"))
             } footer: {
-                Text(t("核心流程是导入已解密的 IPA 并修改真实资源；DIY 已移到最上方。没有 IPA 时可以先编辑和保存主题，但不会假装已修改目标 App。",
-                       "The core flow is importing a decrypted IPA and modifying real resources; DIY is now first. Without an IPA you can still edit/save themes, but the target app is not claimed modified."))
+                Text(t("气泡、导航栏、字体各自进入独立编辑与预览页；它们都使用同一个主题数据，保存后再决定是否应用到已导入的 IPA。",
+                       "Bubbles, navigation bar and typography each have a separate editor/preview page; they share the same theme data, and you decide whether to apply it to an imported IPA after saving."))
             }
 
             Section {
@@ -94,6 +104,32 @@ struct AppDetailView: View {
                 Text(t("导入 / 导出主题", "Import / export theme"))
             } footer: {
                 Text(t("主题包只包含主题配置和素材，不包含 IPA，不执行签名。", "A theme package contains theme data and assets only, not an IPA, and does not sign anything."))
+            }
+
+            Section {
+                if let analysis = latestAnalysis {
+                    Text(t("已检测到 \(analysis.fileName)；主题保存后可继续修改 IPA 中的散装资源。", "Detected \(analysis.fileName); after saving a theme you can modify loose resources in this IPA."))
+                        .font(.caption)
+                        .foregroundStyle(GlassTheme.Palette.textSecondary)
+                    NavigationLink {
+                        IPAProcessView(analysis: analysis)
+                    } label: {
+                        Label(t("用已保存主题修改 IPA", "Modify IPA with a saved theme"), systemImage: "doc.zipper")
+                    }
+                } else {
+                    Text(t("还没有导入这个 App 的 IPA。需要修改真实资源时，请到文件页导入已解密 IPA。", "No IPA for this app has been imported. To modify real resources, import a decrypted IPA in Files."))
+                        .font(.caption)
+                        .foregroundStyle(GlassTheme.Palette.textSecondary)
+                    Button {
+                        container.router.open(.files)
+                    } label: {
+                        Label(t("去文件页导入 IPA", "Import IPA in Files"), systemImage: "square.and.arrow.down")
+                    }
+                }
+            } header: {
+                Text(t("应用到 IPA", "Apply to IPA"))
+            } footer: {
+                Text(t("只有导入了 IPA 才会显示修改入口；未导入时只提示，不阻止编辑和保存主题。", "The modify entry appears only when an IPA is imported; otherwise it only prompts and never blocks editing or saving themes."))
             }
 
             Section {
