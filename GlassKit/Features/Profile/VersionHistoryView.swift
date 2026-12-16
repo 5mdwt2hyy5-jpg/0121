@@ -18,6 +18,8 @@ struct VersionHistoryView: View {
 
     private var entries: [(String, String)] {
         [
+            ("3.5.0", t("新增左右气泡背景 PNG 生成器（无文字、透明背景），可在 IPA 处理中按左侧/右侧生成并写入用户选定的资源路径，再重新封装。",
+                        "Added left/right bubble background PNG generator (no text, transparent) for IPA processing: generate per side, write to a user-selected resource path and repack.")),
             ("3.4.0", t("QQ/微信工作区改为系统外观原生列表：应用信息、核心功能、主题资源、预览、DIY、签名设置；应用图标只从导入 IPA 提取，未导入显示占位图标；文件页增加 IPA 项目管理；我的页恢复设备信息与帮助。",
                         "QQ/WeChat workspaces now use a native system-appearance list: app info, core functions, theme resources, preview, DIY and signing; app icons are extracted only from an imported IPA, otherwise placeholders; Files adds IPA project management; Me restores device info and Help.")),
             ("3.3.1", t("资源页顶部精简为手机型号/iOS 版本与 QQ、微信两个应用入口。", "Resources top simplified to phone/iOS version and the QQ/WeChat entries.")),

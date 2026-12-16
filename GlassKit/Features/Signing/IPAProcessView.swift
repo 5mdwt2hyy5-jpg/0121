@@ -179,8 +179,16 @@ struct IPAProcessView: View {
                                 }
                             }
                         }
+                        ForEach(container.beautyModel.allSchemes) { scheme in
+                            Button("\(scheme.trimmedName) · " + t("生成左气泡背景", "Generate left bubble background")) {
+                                applyGeneratedBubble(scheme, side: .left, target: selected)
+                            }
+                            Button("\(scheme.trimmedName) · " + t("生成右气泡背景", "Generate right bubble background")) {
+                                applyGeneratedBubble(scheme, side: .right, target: selected)
+                            }
+                        }
                     } label: {
-                        Label(t("从主题选择气泡图片", "Use a theme bubble image"), systemImage: "paintpalette")
+                        Label(t("从主题生成并替换气泡", "Generate and replace from a theme"), systemImage: "paintpalette")
                     }
                     .disabled(isProcessing)
 
@@ -258,6 +266,18 @@ struct IPAProcessView: View {
         case "com.ss.iphone.ugc.Aweme", "com.ss.iphone.ugc.aweme": return t("抖音（已移除入口）", "Douyin (entry removed)")
         default: return t("未识别的应用", "Unrecognized app")
         }
+    }
+
+    private func applyGeneratedBubble(_ scheme: BeautyScheme, side: BubbleResourceSide, target: IPAImageEntry) {
+        guard let resource = BubbleResourceGenerator.generate(
+            scheme: scheme,
+            side: side,
+            assetLibrary: container.assetLibrary
+        ) else {
+            errorMessage = t("无法生成气泡 PNG。", "Could not generate the bubble PNG.")
+            return
+        }
+        Task { await process(path: target.path, imageData: resource.data) }
     }
 
     private func applyThemeImage(_ image: UIImage, target: IPAImageEntry) {
