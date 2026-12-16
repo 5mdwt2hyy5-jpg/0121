@@ -18,6 +18,8 @@ struct VersionHistoryView: View {
 
     private var entries: [(String, String)] {
         [
+            ("3.2.0", t("资源页改为应用选择卡片布局；QQ/微信详情页改为深色玻璃样式，包含大图标、状态胶囊、分段切换与账号未接入说明。",
+                        "Resources now uses the app-selector card layout; QQ/WeChat detail pages use the dark glass style with large icons, status chips, segmented sections and an honest account-not-connected note.")),
             ("3.1.0", t("IPA 处理结果持久化与独立记录；IPA 处理页可从已保存主题选择气泡图片写入指定资源路径；显示识别到的应用和未签名状态。",
                         "Persisted IPA processing results and separate records; IPA processing can use a saved theme's bubble image for a chosen resource path; shows the recognized app and unsigned state.")),
             ("3.0.0", t("三栏导航（资源/文件/我的）；资源页应用图标与独立 QQ/微信详情页；主题记录与 IPA 记录分开；删除独立美化页、发现页、抖音入口和重复 IPA 入口；文件页统一导入与工作区。",

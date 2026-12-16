@@ -1,7 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// Main resource hub: device info, QQ/WeChat app icons, saved themes and local assets.
+/// Resources home, following the reference app-selector layout: a light glass
+/// header, native squircle app icons, and white rounded app cards.
 struct ResourcesView: View {
     @Environment(AppContainer.self) private var container
     @Environment(AppSettings.self) private var settings
@@ -15,115 +16,258 @@ struct ResourcesView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    HStack(spacing: 8) {
-                        Image(systemName: device.isSimulator ? "iphone.gen3" : "iphone")
-                            .foregroundStyle(GlassTheme.Palette.textSecondary)
-                        Text(device.model)
-                            .font(.subheadline.weight(.medium))
-                        Spacer(minLength: 8)
-                        Text("iOS \(device.systemVersion)")
-                            .font(.caption)
-                            .foregroundStyle(GlassTheme.Palette.textSecondary)
-                    }
-                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    header
+                    deviceLine
+                    appSection
+                    myThemesSection
+                    resourceLinks
                 }
-
-                Section {
-                    HStack(spacing: 36) {
-                        appEntry(.qq, image: "QQAppIcon", title: "QQ",
-                                 status: t("本地主题可用", "Local themes ready"))
-                        appEntry(.wechat, image: "WeChatAppIcon", title: t("微信", "WeChat"),
-                                 status: t("本地主题可用", "Local themes ready"))
-                        Spacer(minLength: 0)
-                    }
-                    .padding(.vertical, 6)
-                    .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
-                } header: {
-                    Text(t("应用美化", "App theming"))
-                } footer: {
-                    Text(t("点击图标进入独立详情页。所有预览都在本应用内渲染，不会被标记为目标 App 已生效。",
-                           "Tap an icon for its own detail page. Every preview is rendered inside this app and is never marked as applied to the target app."))
-                }
-
-                Section {
-                    if container.beautyModel.allSchemes.isEmpty {
-                        Text(t("还没有主题；进入 QQ 或微信详情页创建或导入。", "No themes yet; create or import one in a QQ or WeChat detail page."))
-                            .font(.footnote)
-                            .foregroundStyle(GlassTheme.Palette.textSecondary)
-                    } else {
-                        ForEach(container.beautyModel.allSchemes.prefix(5)) { scheme in
-                            NavigationLink {
-                                UserThemeDetailView(scheme: scheme)
-                            } label: {
-                                HStack(spacing: 10) {
-                                    Circle()
-                                        .fill(scheme.primaryHex.flatMap(Color.init(hex:)) ?? scheme.accent.color)
-                                        .frame(width: 12, height: 12)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(scheme.trimmedName)
-                                            .font(.subheadline)
-                                        Text(scheme.channel.displayName.value(for: language))
-                                            .font(.caption)
-                                            .foregroundStyle(GlassTheme.Palette.textSecondary)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    NavigationLink {
-                        ThemeRecordsView()
-                    } label: {
-                        Label(t("主题制作记录", "Theme records"), systemImage: "clock.arrow.circlepath")
-                    }
-                } header: {
-                    Text(t("我的主题", "My themes"))
-                }
-
-                Section {
-                    NavigationLink {
-                        AssetLibraryView()
-                    } label: {
-                        Label(t("本地素材", "Local assets"), systemImage: "photo.on.rectangle")
-                    }
-                    NavigationLink {
-                        CapabilityMatrixView()
-                    } label: {
-                        Label(t("能力与权限", "Capability & permissions"), systemImage: "tablecells")
-                    }
-                } header: {
-                    Text(t("资源", "Resources"))
-                }
+                .padding(.horizontal, 16)
+                .padding(.top, 10)
+                .padding(.bottom, 28)
+                .frame(maxWidth: GlassTheme.Layout.maxContentWidth, alignment: .leading)
+                .frame(maxWidth: .infinity)
             }
-            .scrollContentBackground(.hidden)
-            .background(ScreenBackground())
-            .navigationTitle(t("资源", "Resources"))
+            .background {
+                LinearGradient(
+                    colors: [Color(red: 0.88, green: 0.95, blue: 1.0), Color(red: 0.95, green: 0.98, blue: 1.0)],
+                    startPoint: .topLeading,
+                    endPoint: .bottom
+                )
+                .ignoresSafeArea()
+            }
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 
-    private func appEntry(_ channel: SocialChannel, image: String, title: String, status: String) -> some View {
-        NavigationLink {
-            AppDetailView(channel: channel)
-        } label: {
-            VStack(spacing: 6) {
-                Image(image)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 64, height: 64)
-                    .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
-                    .accessibilityHidden(true)
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("GlassKit")
+                        .font(.system(size: 32, weight: .bold))
+                    Text(t("为熟悉的应用，开启个性主题", "Personal themes for the apps you know"))
+                        .font(.subheadline)
+                        .foregroundStyle(GlassTheme.Palette.textSecondary)
+                }
+                Spacer()
+                NavigationLink {
+                    AboutView()
+                } label: {
+                    Image(systemName: "info.circle")
+                        .font(.title3)
+                        .foregroundStyle(GlassTheme.Palette.accent)
+                        .frame(width: 38, height: 38)
+                }
+                .glassCircle()
+            }
+
+            HStack(spacing: 14) {
+                Label(t("各应用独立管理", "Independent per app"), systemImage: "circle.grid.2x2")
+                Label(t("本地预览安全", "Safe local preview"), systemImage: "eye")
+            }
+            .font(.caption)
+            .foregroundStyle(GlassTheme.Palette.textSecondary)
+        }
+    }
+
+    private var deviceLine: some View {
+        HStack(spacing: 8) {
+            Image(systemName: device.isSimulator ? "iphone.gen3" : "iphone")
+                .foregroundStyle(GlassTheme.Palette.textSecondary)
+            Text(device.model)
+                .font(.footnote.weight(.medium))
+            Spacer(minLength: 8)
+            Text("iOS \(device.systemVersion)")
+                .font(.caption)
+                .foregroundStyle(GlassTheme.Palette.textSecondary)
+        }
+        .padding(.horizontal, 4)
+    }
+
+    private var appSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(t("选择应用", "Choose an app"))
+                    .font(.title3.weight(.bold))
+                Spacer()
+                Text(t("2 个应用", "2 apps"))
+                    .font(.caption)
+                    .foregroundStyle(GlassTheme.Palette.textSecondary)
+            }
+
+            NavigationLink {
+                AppDetailView(channel: .qq)
+            } label: {
+                appCard(
+                    image: "QQAppIcon",
+                    title: "QQ",
+                    subtitle: t("熟悉的聊天，轻盈的新主题", "Familiar chat, lighter theme"),
+                    tags: [t("本地主题", "Local themes"), t("需检测", "Detection required")]
+                )
+            }
+            .buttonStyle(.plain)
+
+            NavigationLink {
+                AppDetailView(channel: .wechat)
+            } label: {
+                appCard(
+                    image: "WeChatAppIcon",
+                    title: t("微信", "WeChat"),
+                    subtitle: t("让日常交流多一点个性", "A little more personal"),
+                    tags: [t("本地主题", "Local themes"), t("需检测", "Detection required")]
+                )
+            }
+            .buttonStyle(.plain)
+
+            Text(t("目前资源页只提供 QQ 与微信；其他应用没有已验证的适配，不会显示为可用。",
+                   "Only QQ and WeChat are available here; other apps have no verified adaptation and are not shown as available."))
+                .font(.caption)
+                .foregroundStyle(GlassTheme.Palette.textSecondary)
+                .padding(.horizontal, 4)
+        }
+    }
+
+    private func appCard(image: String, title: String, subtitle: String, tags: [String]) -> some View {
+        HStack(spacing: 14) {
+            Image(image)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 68, height: 68)
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            VStack(alignment: .leading, spacing: 5) {
                 Text(title)
-                    .font(.subheadline.weight(.medium))
+                    .font(.title3.weight(.semibold))
                     .foregroundStyle(GlassTheme.Palette.textPrimary)
-                Text(status)
-                    .font(.caption2)
+                Text(subtitle)
+                    .font(.subheadline)
                     .foregroundStyle(GlassTheme.Palette.textSecondary)
                     .lineLimit(1)
+                HStack(spacing: 6) {
+                    ForEach(tags, id: \.self) { tag in
+                        Text(tag)
+                            .font(.caption2)
+                            .foregroundStyle(GlassTheme.Palette.accent)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 4)
+                            .background(GlassTheme.Palette.accent.opacity(0.11), in: Capsule())
+                    }
+                }
             }
-            .frame(width: 112)
-            .contentShape(Rectangle())
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.right")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(GlassTheme.Palette.textTertiary)
         }
-        .buttonStyle(.plain)
+        .padding(14)
+        .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.8), lineWidth: 1)
+        )
+    }
+
+    private var myThemesSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(t("我的主题", "My themes"))
+                    .font(.title3.weight(.bold))
+                Spacer()
+                NavigationLink {
+                    ThemeRecordsView()
+                } label: {
+                    Text(t("全部", "All"))
+                        .font(.caption)
+                }
+            }
+
+            if container.beautyModel.allSchemes.isEmpty {
+                HStack(spacing: 10) {
+                    Image(systemName: "paintpalette")
+                        .foregroundStyle(GlassTheme.Palette.accent)
+                    Text(t("还没有主题；进入 QQ 或微信详情页创建或导入。", "No themes; create or import one inside QQ or WeChat."))
+                        .font(.footnote)
+                        .foregroundStyle(GlassTheme.Palette.textSecondary)
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.white.opacity(0.82), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            } else {
+                ForEach(container.beautyModel.allSchemes.prefix(3)) { scheme in
+                    NavigationLink {
+                        UserThemeDetailView(scheme: scheme)
+                    } label: {
+                        HStack(spacing: 10) {
+                            Circle()
+                                .fill(scheme.primaryHex.flatMap(Color.init(hex:)) ?? scheme.accent.color)
+                                .frame(width: 14, height: 14)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(scheme.trimmedName)
+                                    .font(.subheadline)
+                                    .foregroundStyle(GlassTheme.Palette.textPrimary)
+                                Text(scheme.channel.displayName.value(for: language))
+                                    .font(.caption)
+                                    .foregroundStyle(GlassTheme.Palette.textSecondary)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption2)
+                                .foregroundStyle(GlassTheme.Palette.textTertiary)
+                        }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 11)
+                        .background(Color.white.opacity(0.82), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private var resourceLinks: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(t("资源", "Resources"))
+                .font(.title3.weight(.bold))
+            VStack(spacing: 0) {
+                NavigationLink {
+                    AssetLibraryView()
+                } label: {
+                    resourceRow(t("本地素材", "Local assets"), systemImage: "photo.on.rectangle")
+                }
+                Divider().padding(.leading, 44)
+                NavigationLink {
+                    CapabilityMatrixView()
+                } label: {
+                    resourceRow(t("能力与权限", "Capability & permissions"), systemImage: "tablecells")
+                }
+                Divider().padding(.leading, 44)
+                NavigationLink {
+                    ThemeRecordsView()
+                } label: {
+                    resourceRow(t("主题制作记录", "Theme records"), systemImage: "clock.arrow.circlepath")
+                }
+            }
+            .background(Color.white.opacity(0.86), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+    }
+
+    private func resourceRow(_ title: String, systemImage: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: systemImage)
+                .foregroundStyle(GlassTheme.Palette.accent)
+                .frame(width: 24)
+            Text(title)
+                .font(.subheadline)
+                .foregroundStyle(GlassTheme.Palette.textPrimary)
+            Spacer()
+            Image(systemName: "chevron.right")
+                .font(.caption2)
+                .foregroundStyle(GlassTheme.Palette.textTertiary)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
     }
 }
