@@ -28,7 +28,7 @@ struct UserThemeDetailView: View {
     var body: some View {
         List {
             Section {
-                ThemeDemoView(scheme: scheme)
+                ComponentPreviewView(scheme: scheme)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
             } header: {

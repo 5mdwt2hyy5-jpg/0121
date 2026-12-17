@@ -35,7 +35,7 @@ struct ThemeRecordsView: View {
             } else {
                 ForEach(schemes) { scheme in
                     Section {
-                        ThemeDemoView(scheme: scheme)
+                        ComponentPreviewView(scheme: scheme)
                             .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
                             .listRowBackground(Color.clear)
                         NavigationLink {

@@ -18,6 +18,8 @@ struct VersionHistoryView: View {
 
     private var entries: [(String, String)] {
         [
+            ("4.0.0", t("删除旧整机模拟预览；气泡、导航栏、字体、底栏各自使用组件级预览；新增底栏宽度/高度/间距/颜色/玻璃设置；模块页读取导入 IPA 内的散装气泡/导航/底栏/字体资源并列在预览页；DIY 与主题记录使用组件预览切换。",
+                        "Removed old whole-app mock preview; bubbles, navigation, typography and bottom bar each use component previews; added bottom-bar width/height/spacing/colours/glass settings; module pages read loose bubble/navigation/bottom-bar/font resources from the imported IPA and list them in the preview page; DIY and theme records use a component-preview switch.")),
             ("3.9.0", t("详情页把气泡、导航栏、字体拆成独立编辑与预览入口；DIY 上移；移除顶部 IPA 修改按钮，改为保存主题后根据文件页是否已导入 IPA 显示入口或提示。",
                         "Detail page splits bubbles, navigation bar and typography into separate editor/preview entries; DIY moved up; top IPA modify button removed; after saving a theme, the IPA entry/prompt appears based on whether an IPA was imported in Files.")),
             ("3.8.0", t("从应用工作流移除签名状态与签名设置入口；未签名 IPA 的导入、编辑、替换、封装和导出成为唯一核心流程；签名由用户在外部完成。",

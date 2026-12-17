@@ -509,7 +509,7 @@ struct BeautySchemeEditorView: View {
 
     private var previewSection: some View {
         Section {
-            BeautyPreviewCard(scheme: draft)
+            ComponentPreviewView(scheme: draft)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
             Text(l10n.t(.beautyPreviewNotApplied))

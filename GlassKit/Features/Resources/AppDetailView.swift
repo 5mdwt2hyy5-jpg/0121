@@ -69,6 +69,11 @@ struct AppDetailView: View {
                 } label: {
                     Label(t("字体", "Typography"), systemImage: "textformat")
                 }
+                NavigationLink {
+                    BottomBarCustomizationView(channel: channel)
+                } label: {
+                    Label(t("底栏", "Bottom bar"), systemImage: "rectangle.bottomthird.inset.filled")
+                }
                 PhotosPicker(selection: $photoItem, matching: .images) {
                     Label(t("上传图片生成", "Generate from image"), systemImage: "photo.badge.plus")
                 }

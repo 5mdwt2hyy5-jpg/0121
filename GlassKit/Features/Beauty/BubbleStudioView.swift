@@ -55,15 +55,12 @@ struct BubbleStudioView: View {
                 }
                 .pickerStyle(.segmented)
 
-                InteractiveAppPreview(
-                    channel: channel,
+                BubbleComponentPreview(
                     scheme: scheme,
-                    scenario: scenario,
                     dark: darkPreview,
-                    animated: animated,
-                    language: language
+                    animated: animated
                 )
-                .frame(height: 380)
+                .frame(height: 330)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
 
@@ -148,6 +145,8 @@ struct BubbleStudioView: View {
                            "Uses Apple Image Playground (iOS 18.2+ with Apple Intelligence on a supported device). No third-party model is downloaded and no reference image is uploaded; the result is analysed locally into editable bubbles."))
                 }
             }
+
+            IPAComponentResourcesSection(kind: .bubble, channel: channel)
 
             Section {
                 Button {
@@ -254,7 +253,7 @@ struct BubbleStudioView: View {
         }
         .scrollContentBackground(.hidden)
         .background(ScreenBackground())
-        .navigationTitle(t("气泡工坊", "Bubble studio"))
+        .navigationTitle(t("聊天气泡", "Chat bubbles"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $showDetection) {
             ThemeDetectionView(scheme: scheme, themeTitle: design.name.value(for: language))

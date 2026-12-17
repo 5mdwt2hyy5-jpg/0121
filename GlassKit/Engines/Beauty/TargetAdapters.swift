@@ -204,7 +204,9 @@ extension BeautyScheme {
         if !supported.contains(.cornerRadius) { copy.cornerRadius = BeautyScheme.defaultCornerRadius }
         if !supported.contains(.opacity) { copy.opacity = nil }
         if !supported.contains(.glassMaterial) { copy.glassMaterial = nil }
-        if !supported.contains(.spacing) { copy.spacing = nil }
+        if !supported.contains(.spacing) { copy.spacing = nil; copy.tabBarHeight = nil; copy.tabBarSpacing = nil; copy.tabBarWidth = nil }
+        if !supported.contains(.navigationColor) { copy.tabBarHex = nil; copy.tabBarIconHex = nil }
+        if !supported.contains(.glassMaterial) { copy.tabBarGlass = nil }
 
         return copy
     }

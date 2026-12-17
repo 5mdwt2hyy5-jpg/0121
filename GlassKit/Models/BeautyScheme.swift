@@ -254,6 +254,12 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
     var bubbleAnimation: Bool?
     var bubbleGradient: Bool?
     var bubbleTextInset: Double?
+    var tabBarHex: String?
+    var tabBarIconHex: String?
+    var tabBarHeight: Double?
+    var tabBarSpacing: Double?
+    var tabBarWidth: Double?
+    var tabBarGlass: Bool?
     var leftDecorations: [BubbleDecoration]?
     var rightDecorations: [BubbleDecoration]?
     var leftBubbleFontHex: String?
@@ -316,6 +322,12 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         bubbleAnimation: Bool? = nil,
         bubbleGradient: Bool? = nil,
         bubbleTextInset: Double? = nil,
+        tabBarHex: String? = nil,
+        tabBarIconHex: String? = nil,
+        tabBarHeight: Double? = nil,
+        tabBarSpacing: Double? = nil,
+        tabBarWidth: Double? = nil,
+        tabBarGlass: Bool? = nil,
         leftDecorations: [BubbleDecoration]? = nil,
         rightDecorations: [BubbleDecoration]? = nil,
         leftBubbleFontHex: String? = nil,
@@ -367,6 +379,12 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         self.bubbleAnimation = bubbleAnimation
         self.bubbleGradient = bubbleGradient
         self.bubbleTextInset = bubbleTextInset
+        self.tabBarHex = tabBarHex
+        self.tabBarIconHex = tabBarIconHex
+        self.tabBarHeight = tabBarHeight
+        self.tabBarSpacing = tabBarSpacing
+        self.tabBarWidth = tabBarWidth
+        self.tabBarGlass = tabBarGlass
         self.leftDecorations = leftDecorations
         self.rightDecorations = rightDecorations
         self.leftBubbleFontHex = leftBubbleFontHex
@@ -425,6 +443,12 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         bubbleAnimation = try container.decodeIfPresent(Bool.self, forKey: .bubbleAnimation)
         bubbleGradient = try container.decodeIfPresent(Bool.self, forKey: .bubbleGradient)
         bubbleTextInset = try container.decodeIfPresent(Double.self, forKey: .bubbleTextInset)
+        tabBarHex = try container.decodeIfPresent(String.self, forKey: .tabBarHex)
+        tabBarIconHex = try container.decodeIfPresent(String.self, forKey: .tabBarIconHex)
+        tabBarHeight = try container.decodeIfPresent(Double.self, forKey: .tabBarHeight)
+        tabBarSpacing = try container.decodeIfPresent(Double.self, forKey: .tabBarSpacing)
+        tabBarWidth = try container.decodeIfPresent(Double.self, forKey: .tabBarWidth)
+        tabBarGlass = try container.decodeIfPresent(Bool.self, forKey: .tabBarGlass)
         leftDecorations = try container.decodeIfPresent([BubbleDecoration].self, forKey: .leftDecorations)
         rightDecorations = try container.decodeIfPresent([BubbleDecoration].self, forKey: .rightDecorations)
         leftBubbleFontHex = try container.decodeIfPresent(String.self, forKey: .leftBubbleFontHex)
@@ -484,6 +508,12 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         bubbleAnimation = nil
         bubbleGradient = nil
         bubbleTextInset = nil
+        tabBarHex = nil
+        tabBarIconHex = nil
+        tabBarHeight = nil
+        tabBarSpacing = nil
+        tabBarWidth = nil
+        tabBarGlass = nil
         leftDecorations = nil
         rightDecorations = nil
         leftBubbleFontHex = nil

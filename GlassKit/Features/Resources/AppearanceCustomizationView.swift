@@ -21,13 +21,14 @@ struct NavigationCustomizationView: View {
     var body: some View {
         List {
             Section {
-                InteractiveAppPreview(channel: channel, scheme: scheme, scenario: .short, animated: false, language: language)
-                    .frame(height: 300)
+                NavigationBarComponentPreview(scheme: scheme, channel: channel)
             } header: {
                 Text(t("导航栏实际数据预览", "Navigation preview with real theme data"))
             } footer: {
                 Text(t("这是本应用对当前导航栏配置的渲染，不是目标 App 已生效；只有写入目标 IPA 的实际资源才会改变文件。", "This renders the current navigation configuration inside this app; it is not applied to the target app. Only writing real target IPA resources changes a file."))
             }
+
+            IPAComponentResourcesSection(kind: .navigation, channel: channel)
 
             Section {
                 ColorPicker(t("导航栏颜色", "Navigation colour"), selection: colorBinding(\.navigationHex), supportsOpacity: false)
@@ -102,13 +103,14 @@ struct FontCustomizationView: View {
     var body: some View {
         List {
             Section {
-                InteractiveAppPreview(channel: channel, scheme: scheme, scenario: .long, animated: false, language: language)
-                    .frame(height: 300)
+                FontComponentPreview(scheme: scheme)
             } header: {
                 Text(t("字体实际数据预览", "Typography preview with real theme data"))
             } footer: {
                 Text(t("这是当前主题字体的本应用渲染，不代表目标 App 已经使用该字体。", "This renders the current theme typography inside this app; it does not mean the target app uses this font."))
             }
+
+            IPAComponentResourcesSection(kind: .font, channel: channel)
 
             Section {
                 Picker(t("字体", "Font"), selection: Binding(
@@ -169,6 +171,112 @@ struct FontCustomizationView: View {
         switch outcome {
         case .created, .updated: message = t("字体主题已保存。", "Typography theme saved.")
         default: message = t("保存失败。", "Save failed.")
+        }
+    }
+}
+
+
+/// Realistic bottom-bar component preview and editor. Width, spacing, height,
+/// colours and glass are editable; IPA resources are listed when available.
+struct BottomBarCustomizationView: View {
+    @Environment(AppContainer.self) private var container
+    @Environment(AppSettings.self) private var settings
+    let channel: SocialChannel
+    @State private var scheme: BeautyScheme
+    @State private var message: String?
+
+    init(channel: SocialChannel) {
+        self.channel = channel
+        _scheme = State(initialValue: BeautyScheme(name: "底栏主题", channel: channel))
+    }
+
+    private var language: AppLanguage { settings.language }
+    private func t(_ zh: String, _ en: String) -> String {
+        LocalizedText(zhHans: zh, en: en).value(for: language)
+    }
+
+    var body: some View {
+        List {
+            Section {
+                BottomBarComponentPreview(scheme: scheme, channel: channel)
+            } header: {
+                Text(t("底栏实际数据预览", "Bottom bar preview with theme data"))
+            } footer: {
+                Text(t("这是底栏组件预览，不是目标 App 截图；只有目标 IPA 中真实可修改的底栏资源才会改变客户端。", "This is a bottom-bar component preview, not a target app screenshot; only real modifiable bottom-bar resources in the target IPA can change the client."))
+            }
+
+            IPAComponentResourcesSection(kind: .bottomBar, channel: channel)
+
+            Section {
+                VStack(alignment: .leading) {
+                    HStack {
+                        Text(t("宽度", "Width"))
+                        Spacer()
+                        Text("\(Int((scheme.tabBarWidth ?? 1.0) * 100))%")
+                            .monospacedDigit()
+                    }
+                    Slider(value: Binding(get: { scheme.tabBarWidth ?? 1.0 }, set: { scheme.tabBarWidth = $0 }), in: 0.55...1.0, step: 0.01)
+                }
+                VStack(alignment: .leading) {
+                    HStack {
+                        Text(t("高度", "Height"))
+                        Spacer()
+                        Text("\(Int(scheme.tabBarHeight ?? 56)) pt")
+                            .monospacedDigit()
+                    }
+                    Slider(value: Binding(get: { scheme.tabBarHeight ?? 56 }, set: { scheme.tabBarHeight = $0 }), in: 44...76, step: 1)
+                }
+                VStack(alignment: .leading) {
+                    HStack {
+                        Text(t("间距", "Spacing"))
+                        Spacer()
+                        Text("\(Int(scheme.tabBarSpacing ?? 0)) pt")
+                            .monospacedDigit()
+                    }
+                    Slider(value: Binding(get: { scheme.tabBarSpacing ?? 0 }, set: { scheme.tabBarSpacing = $0 }), in: 0...20, step: 1)
+                }
+                ColorPicker(t("底栏背景", "Tab bar background"), selection: Binding(
+                    get: { scheme.tabBarHex.flatMap(Color.init(hex:)) ?? GlassTheme.Palette.card },
+                    set: { scheme.tabBarHex = $0.hexString() }
+                ), supportsOpacity: true)
+                ColorPicker(t("图标颜色", "Icon colour"), selection: Binding(
+                    get: { scheme.tabBarIconHex.flatMap(Color.init(hex:)) ?? GlassTheme.Palette.textSecondary },
+                    set: { scheme.tabBarIconHex = $0.hexString() }
+                ), supportsOpacity: false)
+                Toggle(t("玻璃底栏", "Glass tab bar"), isOn: Binding(
+                    get: { scheme.tabBarGlass ?? false },
+                    set: { scheme.tabBarGlass = $0 }
+                ))
+            } header: {
+                Text(t("底栏设置", "Bottom bar settings"))
+            } footer: {
+                Text(t("底栏间距/宽度/颜色属于主题数据；若目标版本把底栏编译进 Assets.car 或代码，当前 IPA 处理不能自动修改。", "Tab bar spacing/width/colours are theme data; if the target compiles the bar into Assets.car or code, current IPA processing cannot change it."))
+            }
+
+            Section {
+                Button {
+                    scheme.channel = channel
+                    let outcome = container.beautyModel.save(scheme)
+                    switch outcome {
+                    case .created, .updated: message = t("底栏主题已保存。", "Bottom bar theme saved.")
+                    default: message = t("保存失败。", "Save failed.")
+                    }
+                } label: {
+                    Label(t("保存底栏主题", "Save bottom bar theme"), systemImage: "square.and.arrow.down")
+                }
+                if let message {
+                    Text(message).font(.caption).foregroundStyle(GlassTheme.Palette.textSecondary)
+                }
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Color(.systemGroupedBackground))
+        .navigationTitle(t("底栏", "Bottom bar"))
+        .navigationBarTitleDisplayMode(.inline)
+        .task {
+            if let existing = container.beautyModel.schemes(for: channel).first {
+                scheme = existing
+            }
         }
     }
 }
