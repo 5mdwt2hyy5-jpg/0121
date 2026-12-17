@@ -29,32 +29,23 @@ struct ProfileView: View {
 
                 Section {
                     NavigationLink {
-                        SponsorView()
-                    } label: {
-                        Label(l10n.t(.profileSponsor), systemImage: "heart")
-                    }
-
-                    NavigationLink {
-                        VersionHistoryView()
-                    } label: {
-                        Label(l10n.t(.profileVersionHistory), systemImage: "clock.arrow.circlepath")
-                    }
-
-                    NavigationLink {
                         AboutView()
                     } label: {
                         Label(l10n.t(.profileAbout), systemImage: "info.circle")
                     }
 
-                    InfoRow(label: l10n.t(.profileAboutVersion), value: appVersion)
                 } header: {
                     Text(l10n.t(.profileMoreSection))
                 }
 
                 Section {
-                    Text(l10n.t(.profileLocalOnlyNote))
-                        .font(.footnote)
-                        .foregroundStyle(GlassTheme.Palette.textSecondary)
+                    Text(appVersion)
+                        .font(.caption)
+                        .foregroundStyle(GlassTheme.Palette.textTertiary)
+                        .frame(maxWidth: .infinity)
+                        .multilineTextAlignment(.center)
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
                 }
             }
             .scrollContentBackground(.hidden)

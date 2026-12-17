@@ -59,13 +59,12 @@ struct BubbleStudioView: View {
                     dark: darkPreview,
                     animated: animated
                 )
-                .frame(height: 330)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
 
                 if !supportsBubbles {
-                    Text(t("该 App 没有聊天界面或适配器不支持气泡，只展示整体界面预览；不会出现气泡编辑项。",
-                           "This app has no chat UI or its adapter does not support bubbles, so only the overall interface is previewed; bubble controls are hidden."))
+                    Text(t("该 App 没有聊天界面或适配器不支持气泡，只展示气泡组件；不会出现气泡编辑项。",
+                           "This app has no chat UI or its adapter does not support bubbles, so only the bubble component is shown; bubble controls are hidden."))
                         .font(.footnote)
                         .foregroundStyle(GlassTheme.Palette.warning)
                 }

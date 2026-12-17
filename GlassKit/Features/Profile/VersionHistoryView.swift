@@ -18,6 +18,8 @@ struct VersionHistoryView: View {
 
     private var entries: [(String, String)] {
         [
+            ("4.2.0", t("应用显示名改为 Beautify，重做美化主题图标；移除气泡实时预览留白并精修各页边角间距；版本更新日志移入关于 Beautify；隐藏赞助入口；版本号移到我的页底部居中纯文字；关于页删除旧隐私与当前阶段，新增底部无边框隐私与安全说明。",
+                        "Display name changed to Beautify and app icon redesigned around beautification; bubble live preview whitespace removed and page corners/spacing polished; version history moved into About Beautify; Sponsor hidden; version moved to the bottom of Me as plain centred text; About removes old privacy/phase sections and adds an unframed privacy & security statement at the bottom.")),
             ("4.1.0", t("删除气泡消息长度等无效选择；删除 QQ 个性气泡内置风格；气泡预览改为组件级并优化边框；导航栏加入背景/搜索框；新增底栏选中颜色；导航栏和底栏加入模块级内置风格预设，不再选择全局主题。",
                         "Removed bubble length choices with no real effect; removed the built-in QQ bubble style; bubble preview is component-level with improved framing; navigation includes background/search; bottom bar gains selected colour; navigation and bottom bar get module-level built-in styles instead of a global theme.")),
             ("4.0.0", t("删除旧整机模拟预览；气泡、导航栏、字体、底栏各自使用组件级预览；新增底栏宽度/高度/间距/颜色/玻璃设置；模块页读取导入 IPA 内的散装气泡/导航/底栏/字体资源并列在预览页；DIY 与主题记录使用组件预览切换。",

@@ -113,8 +113,6 @@ enum L10nKey: String, CaseIterable {
     case profileDeleteFileConfirmTitle, profileDeleteFileConfirmMessage
     case profileActivityEmpty, profileRiskEmpty
     case profileAboutVersion, profileAboutBuild
-    case profileAboutPrivacyTitle, profileAboutPrivacyBody
-    case profileAboutStageTitle, profileAboutStageBody
 
     // Risk
     case riskTitle, riskSubtitle, riskWhatItIs, riskConsequences, riskRecoverable
@@ -158,7 +156,7 @@ struct L10n {
     }
 
     static let chinese: [L10nKey: String] = [
-        .appName: "GlassKit",
+        .appName: "Beautify",
 
         .tabHome: "首页",
         .tabBeauty: "美化",
@@ -455,7 +453,7 @@ struct L10n {
         .profileBackupNote: "备份包含设置、美化方案、插件清单与操作历史，不包含证书私钥，也不包含素材图片。",
         .profileActivity: "操作历史",
         .profileRiskRecords: "风险记录",
-        .profileAbout: "关于 本应用",
+        .profileAbout: "关于 Beautify",
         .profileDataFilesEmpty: "暂无本地数据文件",
         .profileStoragePath: "存储位置",
         .profileDeleteFileConfirmTitle: "删除数据文件？",
@@ -464,10 +462,6 @@ struct L10n {
         .profileRiskEmpty: "还没有风险记录",
         .profileAboutVersion: "版本",
         .profileAboutBuild: "构建",
-        .profileAboutPrivacyTitle: "隐私",
-        .profileAboutPrivacyBody: "本应用采用本地优先：不读取或保存证书私钥，IPA、配置与聊天数据不会在未经你确认的情况下上传。当前版本没有网络请求。",
-        .profileAboutStageTitle: "当前阶段",
-        .profileAboutStageBody: "第一阶段：原生界面、设计系统与本地数据层。客户端修改、IPA 诊断与插件市场尚未实现。",
 
         .riskTitle: "风险说明",
         .riskSubtitle: "每项风险都说明后果、可恢复性与备份方式",
@@ -523,7 +517,7 @@ struct L10n {
     ]
 
     static let english: [L10nKey: String] = [
-        .appName: "GlassKit",
+        .appName: "Beautify",
 
         .tabHome: "Home",
         .tabBeauty: "Beauty",
@@ -820,7 +814,7 @@ struct L10n {
         .profileBackupNote: "A backup contains settings, beauty presets, plugin manifests and activity history. It never contains private keys or asset images.",
         .profileActivity: "Activity",
         .profileRiskRecords: "Risk records",
-        .profileAbout: "About this app",
+        .profileAbout: "About Beautify",
         .profileDataFilesEmpty: "No local data files",
         .profileStoragePath: "Storage",
         .profileDeleteFileConfirmTitle: "Delete data file?",
@@ -829,10 +823,6 @@ struct L10n {
         .profileRiskEmpty: "No risk records",
         .profileAboutVersion: "Version",
         .profileAboutBuild: "Build",
-        .profileAboutPrivacyTitle: "Privacy",
-        .profileAboutPrivacyBody: "This app is local first: it never reads or stores private keys, and IPAs, presets and chat data are never uploaded without your confirmation. This version makes no network requests.",
-        .profileAboutStageTitle: "Current phase",
-        .profileAboutStageBody: "Phase 1: native UI, design system and local data layer. Client modification, IPA diagnostics and the plugin marketplace are not implemented yet.",
 
         .riskTitle: "Risk",
         .riskSubtitle: "Every item explains impact, recovery and backup",
