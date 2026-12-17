@@ -1,4 +1,4 @@
-﻿name: IPA (Xcode 26 arm64)
+name: IPA (Xcode 26 arm64)
 
 on:
   workflow_dispatch:
@@ -15,6 +15,16 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+
+      - name: Select Xcode 26 toolchain
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XCODE_APP" ]; then
+            echo "Xcode 26 is not installed on this runner."
+            exit 1
+          fi
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
 
       - name: Require Xcode 26 toolchain
         run: |
