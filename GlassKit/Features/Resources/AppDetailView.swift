@@ -49,7 +49,7 @@ struct AppDetailView: View {
             Section {
                 Button {
                     var scheme = BeautyScheme(name: t("新的主题", "New theme"), channel: channel)
-                    scheme.style = channel == .qq ? .qqBubble : .iosNative
+                    scheme.style = .iosNative
                     editorScheme = scheme
                 } label: {
                     Label(t("DIY 个性化编辑", "DIY editing"), systemImage: "pencil")

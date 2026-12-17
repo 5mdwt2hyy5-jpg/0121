@@ -66,7 +66,7 @@ enum ReferenceBubbleAnalyzer {
         let gradient = center.distance(to: averageColor(samples.top)) > 55 || center.distance(to: averageColor(samples.bottom)) > 55
 
         var scheme = BeautyScheme(name: "参考图主题", channel: channel)
-        scheme.style = .qqBubble
+        scheme.style = .iosNative
         scheme.primaryHex = primary.hex
         scheme.secondaryHex = secondary.hex
         scheme.backgroundHex = background.hex

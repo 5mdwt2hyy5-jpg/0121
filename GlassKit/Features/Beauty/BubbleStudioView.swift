@@ -12,7 +12,6 @@ struct BubbleStudioView: View {
     @State private var design: BubbleDesign = BubbleCatalog.all[0]
     @State private var darkPreview = false
     @State private var animated = true
-    @State private var scenario: BubbleScenario = .mixed
     @State private var editorScheme: BeautyScheme?
     @State private var message: String?
     @State private var showDetection = false
@@ -70,13 +69,6 @@ struct BubbleStudioView: View {
                         .font(.footnote)
                         .foregroundStyle(GlassTheme.Palette.warning)
                 }
-
-                Picker(t("消息长度", "Message length"), selection: $scenario) {
-                    ForEach(BubbleScenario.allCases) { item in
-                        Text(item.title(language)).tag(item)
-                    }
-                }
-                .pickerStyle(.segmented)
 
                 Toggle(t("动态预览", "Animated preview"), isOn: $animated)
                 Toggle(t("深色背景", "Dark background"), isOn: $darkPreview)
@@ -374,25 +366,6 @@ struct BubbleStudioView: View {
     }
 }
 
-enum BubbleScenario: String, CaseIterable, Identifiable {
-    case mixed
-    case short
-    case long
-    case multiline
-    case continuous
-
-    var id: String { rawValue }
-
-    func title(_ language: AppLanguage) -> String {
-        switch self {
-        case .mixed: LocalizedText(zhHans: "混合", en: "Mixed").value(for: language)
-        case .short: LocalizedText(zhHans: "短消息", en: "Short").value(for: language)
-        case .long: LocalizedText(zhHans: "长消息", en: "Long").value(for: language)
-        case .multiline: LocalizedText(zhHans: "多行", en: "Multiline").value(for: language)
-        case .continuous: LocalizedText(zhHans: "连续聊天", en: "Conversation").value(for: language)
-        }
-    }
-}
 
 /// Shared chat mock used by the bubble studio. Everything is drawn locally from
 /// the theme; no external image or network access is involved.

@@ -33,13 +33,6 @@ enum ThemeImageGenerator {
                 bubbleImage: nil
             ),
             Variant(
-                style: .qqBubble,
-                title: LocalizedText(zhHans: "QQ 气泡版", en: "QQ bubbles"),
-                primaryHex: primary,
-                secondaryHex: secondary,
-                bubbleImage: bubbleImage(primary: uiPrimary, secondary: uiSecondary)
-            ),
-            Variant(
                 style: .liquidGlass,
                 title: LocalizedText(zhHans: "Liquid Glass 版", en: "Liquid Glass"),
                 primaryHex: primary,

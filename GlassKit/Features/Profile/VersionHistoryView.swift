@@ -18,6 +18,8 @@ struct VersionHistoryView: View {
 
     private var entries: [(String, String)] {
         [
+            ("4.1.0", t("删除气泡消息长度等无效选择；删除 QQ 个性气泡内置风格；气泡预览改为组件级并优化边框；导航栏加入背景/搜索框；新增底栏选中颜色；导航栏和底栏加入模块级内置风格预设，不再选择全局主题。",
+                        "Removed bubble length choices with no real effect; removed the built-in QQ bubble style; bubble preview is component-level with improved framing; navigation includes background/search; bottom bar gains selected colour; navigation and bottom bar get module-level built-in styles instead of a global theme.")),
             ("4.0.0", t("删除旧整机模拟预览；气泡、导航栏、字体、底栏各自使用组件级预览；新增底栏宽度/高度/间距/颜色/玻璃设置；模块页读取导入 IPA 内的散装气泡/导航/底栏/字体资源并列在预览页；DIY 与主题记录使用组件预览切换。",
                         "Removed old whole-app mock preview; bubbles, navigation, typography and bottom bar each use component previews; added bottom-bar width/height/spacing/colours/glass settings; module pages read loose bubble/navigation/bottom-bar/font resources from the imported IPA and list them in the preview page; DIY and theme records use a component-preview switch.")),
             ("3.9.0", t("详情页把气泡、导航栏、字体拆成独立编辑与预览入口；DIY 上移；移除顶部 IPA 修改按钮，改为保存主题后根据文件页是否已导入 IPA 显示入口或提示。",

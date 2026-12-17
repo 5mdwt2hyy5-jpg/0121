@@ -77,7 +77,7 @@ enum BubbleCatalog {
     /// is consulted; the result is a local theme only.
     static func scheme(from design: BubbleDesign, channel: SocialChannel, language: AppLanguage) -> BeautyScheme {
         var scheme = BeautyScheme(name: design.name.value(for: language), channel: channel)
-        scheme.style = .qqBubble
+        scheme.style = .cute
         scheme.leftBubbleShape = design.shape
         scheme.rightBubbleShape = design.shape
         scheme.leftDecoration = design.decoration

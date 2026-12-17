@@ -32,9 +32,23 @@ struct BubbleComponentPreview: View {
                 }
             }
         }
-        .padding(12)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(dark ? Color.black.opacity(0.85) : Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(
+            LinearGradient(
+                colors: dark
+                    ? [Color.black.opacity(0.92), Color(red: 0.12, green: 0.13, blue: 0.16)]
+                    : [Color(.secondarySystemBackground), Color(.systemBackground)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            ),
+            in: RoundedRectangle(cornerRadius: 22, style: .continuous)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+        )
+        .shadow(color: Color.black.opacity(dark ? 0.25 : 0.06), radius: 12, y: 5)
     }
 }
 
@@ -51,23 +65,48 @@ struct NavigationBarComponentPreview: View {
         scheme.fontHex.flatMap(Color.init(hex:)) ?? GlassTheme.Palette.textPrimary
     }
 
+    private var background: Color {
+        scheme.backgroundHex.flatMap(Color.init(hex:)) ?? Color(.systemGroupedBackground)
+    }
+
     var body: some View {
-        HStack(spacing: 10) {
-            Text(channel.displayName.value(for: settings.language))
-                .font(.system(size: 16 * scheme.fontScale, weight: .semibold, design: scheme.font.design))
-            Spacer()
-            Image(systemName: "magnifyingglass")
-            Image(systemName: "ellipsis")
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                Text(channel.displayName.value(for: settings.language))
+                    .font(.system(size: 16 * scheme.fontScale, weight: .semibold, design: scheme.font.design))
+                Spacer()
+                Image(systemName: "magnifyingglass")
+                Image(systemName: "ellipsis")
+            }
+            .foregroundStyle(textColor)
+            .padding(.horizontal, 14)
+            .frame(height: 46)
+            .background(
+                scheme.glassMaterial == true
+                    ? AnyShapeStyle(Material.ultraThinMaterial)
+                    : AnyShapeStyle(navigationColor.opacity(0.28))
+            )
+
+            HStack(spacing: 7) {
+                Image(systemName: "magnifyingglass")
+                    .font(.caption)
+                Text("搜索 / Search")
+                    .font(.system(size: 12 * scheme.fontScale, design: scheme.font.design))
+                Spacer()
+            }
+            .foregroundStyle(textColor.opacity(0.55))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(Color.white.opacity(0.55), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
         }
-        .foregroundStyle(textColor)
-        .padding(.horizontal, 14)
-        .frame(height: 46)
-        .background(
-            scheme.glassMaterial == true
-                ? AnyShapeStyle(Material.ultraThinMaterial)
-                : AnyShapeStyle(navigationColor.opacity(0.28))
+        .background(background)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
         )
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 
@@ -105,7 +144,7 @@ struct BottomBarComponentPreview: View {
     }
 
     private var selected: Color {
-        scheme.primaryHex.flatMap(Color.init(hex:)) ?? GlassTheme.Palette.accent
+        scheme.tabBarSelectedHex.flatMap(Color.init(hex:)) ?? scheme.primaryHex.flatMap(Color.init(hex:)) ?? GlassTheme.Palette.accent
     }
 
     private var unselected: Color {
@@ -187,6 +226,102 @@ struct ComponentPreviewView: View {
             Text("这是组件级设计预览，不是目标 App 截图；修改 IPA 后需要重新处理并验证。")
                 .font(.caption2)
                 .foregroundStyle(GlassTheme.Palette.textSecondary)
+        }
+        .padding(12)
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+        )
+    }
+}
+
+
+/// Per-module built-in style presets. Applying one changes only the component
+/// being edited (navigation/background or bottom bar), not a global theme.
+enum ComponentStylePreset: String, CaseIterable, Identifiable {
+    case iosNative, liquidGlass, cute, anime, minimal
+    var id: String { rawValue }
+
+    func title(_ language: AppLanguage) -> String {
+        switch self {
+        case .iosNative: LocalizedText(zhHans: "iOS 原生", en: "iOS native").value(for: language)
+        case .liquidGlass: LocalizedText(zhHans: "Liquid Glass", en: "Liquid Glass").value(for: language)
+        case .cute: LocalizedText(zhHans: "可爱萌系", en: "Cute").value(for: language)
+        case .anime: LocalizedText(zhHans: "动漫个性", en: "Anime").value(for: language)
+        case .minimal: LocalizedText(zhHans: "极简高级", en: "Minimal").value(for: language)
+        }
+    }
+
+    func applyNavigation(to scheme: inout BeautyScheme) {
+        switch self {
+        case .iosNative:
+            scheme.backgroundHex = "#F2F2F7"
+            scheme.navigationHex = "#FFFFFF"
+            scheme.fontHex = "#1C1C1E"
+            scheme.glassMaterial = false
+        case .liquidGlass:
+            scheme.backgroundHex = "#EAF6FF"
+            scheme.navigationHex = "#FFFFFF"
+            scheme.glassMaterial = true
+        case .cute:
+            scheme.backgroundHex = "#FFF5F9"
+            scheme.navigationHex = "#FFD1E3"
+            scheme.glassMaterial = false
+        case .anime:
+            scheme.backgroundHex = "#FFF8F2"
+            scheme.navigationHex = "#FFD166"
+            scheme.glassMaterial = false
+        case .minimal:
+            scheme.backgroundHex = "#FFFFFF"
+            scheme.navigationHex = "#F2F2F7"
+            scheme.fontHex = "#1C1C1E"
+            scheme.glassMaterial = false
+        }
+    }
+
+    func applyBottomBar(to scheme: inout BeautyScheme) {
+        switch self {
+        case .iosNative:
+            scheme.tabBarHex = "#FFFFFF"
+            scheme.tabBarIconHex = "#8E8E93"
+            scheme.tabBarSelectedHex = "#0A84FF"
+            scheme.tabBarGlass = false
+            scheme.tabBarHeight = 49
+            scheme.tabBarSpacing = 0
+            scheme.tabBarWidth = 1.0
+        case .liquidGlass:
+            scheme.tabBarHex = "#FFFFFF"
+            scheme.tabBarIconHex = "#5A6B7A"
+            scheme.tabBarSelectedHex = "#64D2FF"
+            scheme.tabBarGlass = true
+            scheme.tabBarHeight = 64
+            scheme.tabBarSpacing = 4
+            scheme.tabBarWidth = 0.9
+        case .cute:
+            scheme.tabBarHex = "#FFF5F9"
+            scheme.tabBarIconHex = "#C48AA1"
+            scheme.tabBarSelectedHex = "#FF6FA5"
+            scheme.tabBarGlass = false
+            scheme.tabBarHeight = 58
+            scheme.tabBarSpacing = 6
+            scheme.tabBarWidth = 0.94
+        case .anime:
+            scheme.tabBarHex = "#FFF8F2"
+            scheme.tabBarIconHex = "#A06A6A"
+            scheme.tabBarSelectedHex = "#FF6B6B"
+            scheme.tabBarGlass = false
+            scheme.tabBarHeight = 60
+            scheme.tabBarSpacing = 2
+            scheme.tabBarWidth = 0.96
+        case .minimal:
+            scheme.tabBarHex = "#FFFFFF"
+            scheme.tabBarIconHex = "#8E8E93"
+            scheme.tabBarSelectedHex = "#1C1C1E"
+            scheme.tabBarGlass = false
+            scheme.tabBarHeight = 48
+            scheme.tabBarSpacing = 0
+            scheme.tabBarWidth = 1.0
         }
     }
 }

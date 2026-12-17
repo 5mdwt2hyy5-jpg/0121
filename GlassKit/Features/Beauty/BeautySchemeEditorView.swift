@@ -106,17 +106,6 @@ struct BeautySchemeEditorView: View {
             TextField(l10n.t(.beautyEditorNamePlaceholder), text: $draft.name)
                 .textInputAutocapitalization(.never)
 
-            Picker(selection: Binding(
-                get: { draft.style ?? .iosNative },
-                set: { draft.style = $0 }
-            )) {
-                ForEach(ThemeStyle.allCases) { style in
-                    Label(style.localizedTitle.value(for: language), systemImage: style.symbolName)
-                        .tag(style)
-                }
-            } label: {
-                Text("风格")
-            }
         } header: {
             Text(l10n.t(.beautyEditorName))
         } footer: {

@@ -28,6 +28,20 @@ struct NavigationCustomizationView: View {
                 Text(t("这是本应用对当前导航栏配置的渲染，不是目标 App 已生效；只有写入目标 IPA 的实际资源才会改变文件。", "This renders the current navigation configuration inside this app; it is not applied to the target app. Only writing real target IPA resources changes a file."))
             }
 
+            Section {
+                Menu {
+                    ForEach(ComponentStylePreset.allCases) { preset in
+                        Button(preset.title(language)) {
+                            var copy = scheme
+                            preset.applyNavigation(to: &copy)
+                            scheme = copy
+                        }
+                    }
+                } label: {
+                    Label(t("内置风格（仅导航栏与背景）", "Built-in style (navigation & background only)"), systemImage: "paintpalette")
+                }
+            }
+
             IPAComponentResourcesSection(kind: .navigation, channel: channel)
 
             Section {
@@ -205,6 +219,20 @@ struct BottomBarCustomizationView: View {
                 Text(t("这是底栏组件预览，不是目标 App 截图；只有目标 IPA 中真实可修改的底栏资源才会改变客户端。", "This is a bottom-bar component preview, not a target app screenshot; only real modifiable bottom-bar resources in the target IPA can change the client."))
             }
 
+            Section {
+                Menu {
+                    ForEach(ComponentStylePreset.allCases) { preset in
+                        Button(preset.title(language)) {
+                            var copy = scheme
+                            preset.applyBottomBar(to: &copy)
+                            scheme = copy
+                        }
+                    }
+                } label: {
+                    Label(t("内置风格（仅底栏）", "Built-in style (bottom bar only)"), systemImage: "paintpalette")
+                }
+            }
+
             IPAComponentResourcesSection(kind: .bottomBar, channel: channel)
 
             Section {
@@ -242,6 +270,10 @@ struct BottomBarCustomizationView: View {
                 ColorPicker(t("图标颜色", "Icon colour"), selection: Binding(
                     get: { scheme.tabBarIconHex.flatMap(Color.init(hex:)) ?? GlassTheme.Palette.textSecondary },
                     set: { scheme.tabBarIconHex = $0.hexString() }
+                ), supportsOpacity: false)
+                ColorPicker(t("选中颜色", "Selected colour"), selection: Binding(
+                    get: { scheme.tabBarSelectedHex.flatMap(Color.init(hex:)) ?? GlassTheme.Palette.accent },
+                    set: { scheme.tabBarSelectedHex = $0.hexString() }
                 ), supportsOpacity: false)
                 Toggle(t("玻璃底栏", "Glass tab bar"), isOn: Binding(
                     get: { scheme.tabBarGlass ?? false },

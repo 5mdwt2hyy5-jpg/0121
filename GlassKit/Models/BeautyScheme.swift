@@ -108,6 +108,8 @@ enum ThemeStyle: String, Codable, CaseIterable, Identifiable, Hashable {
 
     var id: String { rawValue }
 
+    static var selectable: [ThemeStyle] { [.iosNative, .liquidGlass, .cute, .anime, .minimal] }
+
     var localizedTitle: LocalizedText {
         switch self {
         case .iosNative: LocalizedText(zhHans: "iOS 原生", en: "iOS native")
@@ -256,6 +258,7 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
     var bubbleTextInset: Double?
     var tabBarHex: String?
     var tabBarIconHex: String?
+    var tabBarSelectedHex: String?
     var tabBarHeight: Double?
     var tabBarSpacing: Double?
     var tabBarWidth: Double?
@@ -324,6 +327,7 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         bubbleTextInset: Double? = nil,
         tabBarHex: String? = nil,
         tabBarIconHex: String? = nil,
+        tabBarSelectedHex: String? = nil,
         tabBarHeight: Double? = nil,
         tabBarSpacing: Double? = nil,
         tabBarWidth: Double? = nil,
@@ -381,6 +385,7 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         self.bubbleTextInset = bubbleTextInset
         self.tabBarHex = tabBarHex
         self.tabBarIconHex = tabBarIconHex
+        self.tabBarSelectedHex = tabBarSelectedHex
         self.tabBarHeight = tabBarHeight
         self.tabBarSpacing = tabBarSpacing
         self.tabBarWidth = tabBarWidth
@@ -445,6 +450,7 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         bubbleTextInset = try container.decodeIfPresent(Double.self, forKey: .bubbleTextInset)
         tabBarHex = try container.decodeIfPresent(String.self, forKey: .tabBarHex)
         tabBarIconHex = try container.decodeIfPresent(String.self, forKey: .tabBarIconHex)
+        tabBarSelectedHex = try container.decodeIfPresent(String.self, forKey: .tabBarSelectedHex)
         tabBarHeight = try container.decodeIfPresent(Double.self, forKey: .tabBarHeight)
         tabBarSpacing = try container.decodeIfPresent(Double.self, forKey: .tabBarSpacing)
         tabBarWidth = try container.decodeIfPresent(Double.self, forKey: .tabBarWidth)
@@ -510,6 +516,7 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         bubbleTextInset = nil
         tabBarHex = nil
         tabBarIconHex = nil
+        tabBarSelectedHex = nil
         tabBarHeight = nil
         tabBarSpacing = nil
         tabBarWidth = nil
