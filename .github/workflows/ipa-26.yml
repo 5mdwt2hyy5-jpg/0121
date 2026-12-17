@@ -55,7 +55,7 @@ jobs:
       - name: Build for device without signing
         run: |
           set -euo pipefail
-          MARKETING_VERSION=$(sed -n 's/^[[:space:]]*MARKETING_VERSION: "\(.*\)"/\1/p' project.yml | head -1)
+          MARKETING_VERSION=$(sed -n 's/^[[:space:]]*MARKETING_VERSION: "\(.*\)"/\1/p' project.yml | tr -d '\r' | head -1)
           test -n "$MARKETING_VERSION"
           echo "MARKETING_VERSION=$MARKETING_VERSION" >> "$GITHUB_ENV"
           xcodebuild build \
