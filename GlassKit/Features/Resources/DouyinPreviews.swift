@@ -147,8 +147,6 @@ struct DouyinTopBarCustomizationView: View {
                 DouyinTopBarPreview(scheme: scheme)
             } header: {
                 Text(t("顶栏组件预览", "Top bar component preview"))
-            } footer: {
-                Text(t("只预览抖音顶栏；不显示 QQ/微信或其它模块。", "Previews the Douyin top bar only; no QQ/WeChat or other modules."))
             }
 
             IPAComponentResourcesSection(kind: .topBar, channel: .douyin)
@@ -207,8 +205,6 @@ struct DouyinBottomBarCustomizationView: View {
                 DouyinBottomBarPreview(scheme: scheme)
             } header: {
                 Text(t("底栏组件预览", "Bottom bar component preview"))
-            } footer: {
-                Text(t("只预览抖音底栏；不显示聊天或其它应用模块。", "Previews the Douyin bottom bar only; no chat or other app modules."))
             }
 
             IPAComponentResourcesSection(kind: .bottomBar, channel: .douyin)
@@ -267,8 +263,6 @@ struct DouyinRightRailCustomizationView: View {
                 .padding(.vertical, 8)
             } header: {
                 Text(t("右侧按钮组件预览", "Right-side buttons component preview"))
-            } footer: {
-                Text(t("只预览抖音右侧按钮（头像、点赞、评论、收藏、分享）；不显示 QQ/微信或完整视频页面。", "Previews Douyin right-side buttons only (avatar, like, comment, favourite, share), not QQ/WeChat or a full video page."))
             }
 
             IPAComponentResourcesSection(kind: .rightRail, channel: .douyin)

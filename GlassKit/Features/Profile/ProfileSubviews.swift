@@ -255,16 +255,6 @@ struct AboutView: View {
             }
 
             Section {
-                NavigationLink {
-                    VersionHistoryView()
-                } label: {
-                    Label(l10n.t(.profileVersionHistory), systemImage: "clock.arrow.circlepath")
-                }
-            } header: {
-                Text(t("版本更新日志", "Version history"))
-            }
-
-            Section {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(t("隐私与安全", "Privacy & security"))
                         .font(.subheadline.weight(.semibold))

@@ -26,8 +26,13 @@ struct BubbleStudioView: View {
 
     init(initialDesignID: String? = nil, initialChannel: SocialChannel = .wechat) {
         _channel = State(initialValue: initialChannel)
-        if let initialDesignID, let item = BubbleCatalog.design(id: initialDesignID) {
+        let available = BubbleCatalog.designs(for: initialChannel)
+        if let initialDesignID,
+           let item = BubbleCatalog.design(id: initialDesignID),
+           available.contains(where: { $0.id == item.id }) {
             _design = State(initialValue: item)
+        } else {
+            _design = State(initialValue: available.first ?? BubbleCatalog.all[0])
         }
     }
 
@@ -71,15 +76,12 @@ struct BubbleStudioView: View {
                     Label(t("编辑这个气泡", "Edit this bubble"), systemImage: "pencil")
                 }
                 Button {
-                    design = BubbleCatalog.random()
+                    design = BubbleCatalog.random(for: channel)
                 } label: {
                     Label(t("随机组合", "Random combination"), systemImage: "shuffle")
                 }
             } header: {
                 Text(t("实时预览", "Live preview"))
-            } footer: {
-                Text(t("演示使用真实组件按主题数据绘制；不需要 IPA、证书或描述文件。动态效果只在本应用内播放。",
-                       "The demo is rendered by real components from theme data; no IPA, certificate or profile is required. Animations play inside this app only."))
             }
             Section {
                 PhotosPicker(selection: $referenceItem, matching: .images) {
@@ -104,9 +106,6 @@ struct BubbleStudioView: View {
                 }
             } header: {
                 Text(t("参考图生成气泡", "Generate a bubble from a reference"))
-            } footer: {
-                Text(t("本地前景抠图 + 颜色聚类，生成可编辑方案；不会把完整截图当主题。会给出实际测得的匹配度，不保证 90 分，也不上传图片。",
-                       "On-device subject cutout + colour clustering to produce an editable scheme; the full screenshot is not used as the theme. The actual measured match is shown, 90 is not guaranteed and nothing is uploaded."))
             }
 
             if #available(iOS 18.2, *) {
@@ -124,9 +123,6 @@ struct BubbleStudioView: View {
                     }
                 } header: {
                     Text(t("AI 生成（系统模型）", "AI generation (system model)"))
-                } footer: {
-                    Text(t("调用 Apple Image Playground（需要 iOS 18.2+ 且设备支持 Apple Intelligence）。不下载第三方模型，不上传参考图；生成后继续用本地分析生成可编辑气泡。",
-                           "Uses Apple Image Playground (iOS 18.2+ with Apple Intelligence on a supported device). No third-party model is downloaded and no reference image is uploaded; the result is analysed locally into editable bubbles."))
                 }
             }
 
@@ -145,9 +141,6 @@ struct BubbleStudioView: View {
                 }
             } header: {
                 Text(t("实际应用", "Applying for real"))
-            } footer: {
-                Text(t("预览、编辑、保存不需要 IPA 或证书。真正应用前会检测：需要目标 IPA、主题图片，以及受支持的插件或适配方式；没有这些时只会保留本地方案。",
-                       "Previewing, editing and saving need no IPA or certificate. Before applying, detection checks for the target IPA, theme images and a supported plugin or adaptation; without them the scheme stays local."))
             }
 
             if !container.beautyModel.allSchemes.isEmpty {
@@ -178,47 +171,19 @@ struct BubbleStudioView: View {
                 }
             }
 
-            ForEach(categories, id: \.self) { category in
-                Section {
-                    ForEach(designs(in: category)) { item in
-                        Button {
-                            design = item
-                        } label: {
-                            HStack(spacing: 12) {
-                                BubbleRenderer(
-                                    text: t("你好呀", "Hello"),
-                                    scheme: BubbleCatalog.scheme(from: item, channel: channel, language: language),
-                                    incoming: true,
-                                    animate: false,
-                                    scale: 0.85
-                                )
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(item.name.value(for: language))
-                                        .font(.subheadline.weight(.medium))
-                                        .foregroundStyle(GlassTheme.Palette.textPrimary)
-                                    Text(item.shape.localizedTitle.value(for: language))
-                                        .font(.caption)
-                                        .foregroundStyle(GlassTheme.Palette.textSecondary)
-                                }
-                                Spacer()
-                                if design.id == item.id {
-                                    Image(systemName: "checkmark.circle.fill")
-                                        .foregroundStyle(GlassTheme.Palette.accent)
-                                }
-                            }
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .contextMenu {
-                            Button {
-                                editorScheme = BubbleCatalog.scheme(from: item, channel: channel, language: language)
-                            } label: {
-                                Label(t("编辑", "Edit"), systemImage: "pencil")
-                            }
-                        }
+            Section {
+                NavigationLink {
+                    BubbleStyleGalleryView(channel: channel, selectedDesignID: design.id) { item in
+                        design = item
                     }
-                } header: {
-                    Text(category.value(for: language))
+                } label: {
+                    HStack {
+                        Label(t("内置风格", "Built-in styles"), systemImage: "square.grid.2x2")
+                        Spacer()
+                        Text(design.name.value(for: language))
+                            .font(.caption)
+                            .foregroundStyle(GlassTheme.Palette.textSecondary)
+                    }
                 }
             }
 
@@ -230,9 +195,6 @@ struct BubbleStudioView: View {
                 }
             } header: {
                 Text(t("素材", "Assets"))
-            } footer: {
-                Text(t("内置气泡全部离线可用；也可以导入自己的图片素材。",
-                       "Built-in bubbles work offline; you can also import your own image assets."))
             }
         }
         .scrollContentBackground(.hidden)
@@ -244,8 +206,8 @@ struct BubbleStudioView: View {
         }
         .sheet(item: $editorScheme, onDismiss: {
             if editorScheme == nil {
-                message = t("已关闭编辑。预览与保存都不会自动应用到微信或 QQ；实际应用前请检测。",
-                            "Editing closed. Preview and saving never apply to WeChat or QQ automatically; run detection before applying.")
+                message = t("已关闭编辑。预览与保存不会自动应用到目标 App；实际应用前请检测。",
+                            "Editing closed. Preview and saving never apply to the target app automatically; run detection before applying.")
             }
         }) { scheme in
             NavigationStack {
@@ -341,21 +303,6 @@ struct BubbleStudioView: View {
         analyzingReference = false
     }
 
-    private func designs(in category: LocalizedText) -> [BubbleDesign] {
-        guard supportsBubbles else { return [] }
-        return BubbleCatalog.all.filter { item in
-            item.category == category && (supportsGlass || !item.glass)
-        }
-    }
-
-    private var categories: [LocalizedText] {
-        guard supportsBubbles else { return [] }
-        var seen: [LocalizedText] = []
-        for item in BubbleCatalog.all where !seen.contains(item.category) {
-            seen.append(item.category)
-        }
-        return seen
-    }
 }
 
 

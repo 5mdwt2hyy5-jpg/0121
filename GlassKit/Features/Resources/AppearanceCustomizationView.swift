@@ -24,8 +24,6 @@ struct NavigationCustomizationView: View {
                 NavigationBarComponentPreview(scheme: scheme, channel: channel)
             } header: {
                 Text(t("导航栏实际数据预览", "Navigation preview with real theme data"))
-            } footer: {
-                Text(t("这是本应用对当前导航栏配置的渲染，不是目标 App 已生效；只有写入目标 IPA 的实际资源才会改变文件。", "This renders the current navigation configuration inside this app; it is not applied to the target app. Only writing real target IPA resources changes a file."))
             }
 
             Section {
@@ -64,8 +62,6 @@ struct NavigationCustomizationView: View {
                 if let message {
                     Text(message).font(.caption).foregroundStyle(GlassTheme.Palette.textSecondary)
                 }
-            } footer: {
-                Text(t("当前 IPA 处理只替换散装图片；导航栏颜色和材质不会自动写入客户端代码，除非目标 IPA 存在对应图片资源并由你选定路径。", "Current IPA processing replaces loose images only; navigation colours/material are not written into client code unless matching image resources exist and you select their path."))
             }
         }
         .scrollContentBackground(.hidden)
@@ -120,8 +116,6 @@ struct FontCustomizationView: View {
                 FontComponentPreview(scheme: scheme)
             } header: {
                 Text(t("字体实际数据预览", "Typography preview with real theme data"))
-            } footer: {
-                Text(t("这是当前主题字体的本应用渲染，不代表目标 App 已经使用该字体。", "This renders the current theme typography inside this app; it does not mean the target app uses this font."))
             }
 
             IPAComponentResourcesSection(kind: .font, channel: channel)
@@ -164,8 +158,6 @@ struct FontCustomizationView: View {
                 if let message {
                     Text(message).font(.caption).foregroundStyle(GlassTheme.Palette.textSecondary)
                 }
-            } footer: {
-                Text(t("字体配置保存在主题中；当前 IPA 处理不会修改客户端代码字体，除非有可替换的字体/图片资源并经过目标版本验证。", "Typography is stored in the theme; current IPA processing does not change client code fonts unless replaceable font/image resources are verified for the target version."))
             }
         }
         .scrollContentBackground(.hidden)
@@ -215,8 +207,6 @@ struct BottomBarCustomizationView: View {
                 BottomBarComponentPreview(scheme: scheme, channel: channel)
             } header: {
                 Text(t("底栏实际数据预览", "Bottom bar preview with theme data"))
-            } footer: {
-                Text(t("这是底栏组件预览，不是目标 App 截图；只有目标 IPA 中真实可修改的底栏资源才会改变客户端。", "This is a bottom-bar component preview, not a target app screenshot; only real modifiable bottom-bar resources in the target IPA can change the client."))
             }
 
             Section {
@@ -281,8 +271,6 @@ struct BottomBarCustomizationView: View {
                 ))
             } header: {
                 Text(t("底栏设置", "Bottom bar settings"))
-            } footer: {
-                Text(t("底栏间距/宽度/颜色属于主题数据；若目标版本把底栏编译进 Assets.car 或代码，当前 IPA 处理不能自动修改。", "Tab bar spacing/width/colours are theme data; if the target compiles the bar into Assets.car or code, current IPA processing cannot change it."))
             }
 
             Section {

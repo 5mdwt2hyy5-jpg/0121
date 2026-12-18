@@ -105,7 +105,7 @@ enum L10nKey: String, CaseIterable {
 
     // Profile
     case profileTitle, profileAppearance, profileLanguage
-    case profileCertificates, profileSigningSection, profileSigningNote, profileIPARecords, profileRecordsSection, profileSponsor, profileMoreSection, profileDetectionReports, profileVersionHistory
+    case profileCertificates, profileSigningSection, profileSigningNote, profileIPARecords, profileRecordsSection, profileSponsor, profileMoreSection, profileDetectionReports
     case profilePluginsPolicySection, profileLocalOnlyNote, profilePolicyLocalOnly
     case profileDataSection, profileDataFiles, profileBackup, profileBackupGenerate
     case profileBackupReady, profileBackupNote, profileActivity, profileRiskRecords
@@ -437,7 +437,6 @@ struct L10n {
         .profileSigningNote: "证书、描述文件与签名配置集中在这里；本应用 只解析文件，不会读取密码或私钥。",
         .profileIPARecords: "IPA 处理记录",
         .profileDetectionReports: "主题检测报告",
-        .profileVersionHistory: "版本与更新日志",
         .profileRecordsSection: "文件与记录",
         .profileSponsor: "赞助 本应用",
         .profileMoreSection: "更多",
@@ -798,7 +797,6 @@ struct L10n {
         .profileSigningNote: "Certificates, profiles and signing settings live here. this app only parses files; passwords and private keys are never read.",
         .profileIPARecords: "IPA processing records",
         .profileDetectionReports: "Theme detection reports",
-        .profileVersionHistory: "Version & changelog",
         .profileRecordsSection: "Files & records",
         .profileSponsor: "Sponsor this app",
         .profileMoreSection: "More",

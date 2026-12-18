@@ -35,7 +35,7 @@ struct AppDetailView: View {
     private var subtitle: String {
         switch channel {
         case .qq: t("个性化聊天体验与界面美化", "Personal chat experience and UI theming")
-        case .douyin: t("顶栏、底栏、右侧按钮与气泡独立模块", "Separate top bar, bottom bar, right-side buttons and bubble modules")
+        case .douyin: t("音浪气泡、顶栏、底栏与右侧按钮，分开预览和调整", "Douyin bubbles, top bar, bottom bar and right-side buttons, previewed separately")
         default: t("让日常交流拥有更多个性", "More personality in everyday chats")
         }
     }
@@ -116,10 +116,7 @@ struct AppDetailView: View {
                 }
             } header: {
                 Text(t("核心美化功能", "Core theming"))
-            } footer: {
-                Text(channel == .douyin
-                     ? t("抖音使用自己的气泡、顶栏、底栏、右侧按钮模块；每个页面只编辑和预览对应组件，不显示 QQ/微信。", "Douyin uses its own bubble, top bar, bottom bar and right-side button modules; each page edits/previews only its component and never shows QQ/WeChat.")
-                     : t("气泡、导航栏、字体、底栏各自进入独立编辑与预览页；气泡页不再显示 QQ/微信切换。", "Bubbles, navigation bar, typography and bottom bar each have a separate editor/preview page; the bubble page no longer shows a QQ/WeChat picker."))
+
             }
 
             Section {
@@ -145,8 +142,6 @@ struct AppDetailView: View {
                 }
             } header: {
                 Text(t("导入 / 导出主题", "Import / export theme"))
-            } footer: {
-                Text(t("主题包只包含主题配置和素材，不包含 IPA，不执行签名。", "A theme package contains theme data and assets only, not an IPA, and does not sign anything."))
             }
 
             Section {
@@ -171,8 +166,6 @@ struct AppDetailView: View {
                 }
             } header: {
                 Text(t("应用到 IPA", "Apply to IPA"))
-            } footer: {
-                Text(t("只有导入了 IPA 才会显示修改入口；未导入时只提示，不阻止编辑和保存主题。", "The modify entry appears only when an IPA is imported; otherwise it only prompts and never blocks editing or saving themes."))
             }
 
             Section {
@@ -180,9 +173,6 @@ struct AppDetailView: View {
                     .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
             } header: {
                 Text(t("IPA 实际资源预览", "Actual IPA resource preview"))
-            } footer: {
-                Text(t("导入 IPA 并完成资源替换后，这里显示修改后 IPA 内写入的实际资源图片；它仍然不是目标 App 的聊天界面截图，真机效果需要另行验证。",
-                       "After importing an IPA and replacing resources, this shows the actual resource images written into the modified IPA; it is still not a screenshot of the target app's chat UI, which needs separate device verification."))
             }
 
             Section {

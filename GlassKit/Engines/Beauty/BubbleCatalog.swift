@@ -36,8 +36,30 @@ enum BubbleCatalog {
         BubbleDesign(id: "pixel", name: LocalizedText(zhHans: "像素气泡", en: "Pixel bubble"), shape: .pixel, decoration: "👾", primaryHex: "#66D17A", secondaryHex: "#C9F2D0", backgroundHex: "#F3FFF5", glass: false, gradient: false, animation: false, borderWidth: 0, category: LocalizedText(zhHans: "特殊创意", en: "Creative")),
         BubbleDesign(id: "doodle", name: LocalizedText(zhHans: "手绘涂鸦", en: "Doodle bubble"), shape: .doodle, decoration: "✏️", primaryHex: "#E6A15C", secondaryHex: "#FFE4C4", backgroundHex: "#FFFBF4", glass: false, gradient: false, animation: false, borderWidth: 2, category: LocalizedText(zhHans: "特殊创意", en: "Creative")),
         BubbleDesign(id: "neon", name: LocalizedText(zhHans: "赛博霓虹", en: "Cyber neon"), shape: .neon, decoration: "⚡", primaryHex: "#5BE7FF", secondaryHex: "#B98CFF", backgroundHex: "#0B1020", glass: false, gradient: false, animation: true, borderWidth: 2, category: LocalizedText(zhHans: "特殊创意", en: "Creative")),
-        BubbleDesign(id: "film", name: LocalizedText(zhHans: "复古胶片", en: "Retro film"), shape: .film, decoration: "🎞️", primaryHex: "#8C6A4A", secondaryHex: "#E6D3B3", backgroundHex: "#F6EFE3", glass: false, gradient: false, animation: false, borderWidth: 1, category: LocalizedText(zhHans: "特殊创意", en: "Creative"))
+        BubbleDesign(id: "film", name: LocalizedText(zhHans: "复古胶片", en: "Retro film"), shape: .film, decoration: "🎞️", primaryHex: "#8C6A4A", secondaryHex: "#E6D3B3", backgroundHex: "#F6EFE3", glass: false, gradient: false, animation: false, borderWidth: 1, category: LocalizedText(zhHans: "特殊创意", en: "Creative")),
+        BubbleDesign(id: "douyin-neon", name: LocalizedText(zhHans: "抖音霓虹", en: "Douyin neon"), shape: .neon, decoration: "🎵", primaryHex: "#FE2C55", secondaryHex: "#25F4EE", backgroundHex: "#080B12", glass: false, gradient: true, animation: true, borderWidth: 2, category: LocalizedText(zhHans: "抖音风格", en: "Douyin")),
+        BubbleDesign(id: "douyin-pulse", name: LocalizedText(zhHans: "音浪气泡", en: "Soundwave bubble"), shape: .rounded, decoration: "🎶", primaryHex: "#25F4EE", secondaryHex: "#FE2C55", backgroundHex: "#0B1018", glass: false, gradient: true, animation: true, borderWidth: 1.5, category: LocalizedText(zhHans: "抖音风格", en: "Douyin")),
+        BubbleDesign(id: "douyin-film", name: LocalizedText(zhHans: "流光胶片", en: "Neon film"), shape: .film, decoration: "🎬", primaryHex: "#7B5CFF", secondaryHex: "#FE2C55", backgroundHex: "#0D0A1A", glass: false, gradient: true, animation: true, borderWidth: 1, category: LocalizedText(zhHans: "抖音风格", en: "Douyin")),
+        BubbleDesign(id: "douyin-pixel", name: LocalizedText(zhHans: "抖动像素", en: "Glitch pixel"), shape: .pixel, decoration: "⚡", primaryHex: "#25F4EE", secondaryHex: "#FFD84D", backgroundHex: "#0A0F18", glass: false, gradient: false, animation: true, borderWidth: 2, category: LocalizedText(zhHans: "抖音风格", en: "Douyin")),
+        BubbleDesign(id: "douyin-clear", name: LocalizedText(zhHans: "短视频透明", en: "Video glass"), shape: .glass, decoration: "🎧", primaryHex: "#FF9EC7", secondaryHex: "#8BE9FF", backgroundHex: "#0C1220", glass: true, gradient: true, animation: true, borderWidth: 1, category: LocalizedText(zhHans: "抖音风格", en: "Douyin"))
     ]
+
+    private static let wechatIDs: Set<String> = ["glass", "frosted", "gradient", "cloud", "cloudsweet", "star", "film"]
+    private static let qqIDs: Set<String> = ["cat", "bear", "bunny", "duck", "bow", "heart", "anime", "couple", "pixel", "doodle", "neon"]
+
+    /// Each app gets its own built-in bubble family; QQ/WeChat never receive
+    /// the Douyin neon set and vice versa.
+    static func designs(for channel: SocialChannel) -> [BubbleDesign] {
+        switch channel {
+        case .douyin: return all.filter { $0.id.hasPrefix("douyin-") }
+        case .qq: return all.filter { qqIDs.contains($0.id) }
+        default: return all.filter { wechatIDs.contains($0.id) }
+        }
+    }
+
+    static func random(for channel: SocialChannel) -> BubbleDesign {
+        designs(for: channel).randomElement() ?? all[0]
+    }
 
     private static func layeredDecorations(for id: String) -> [BubbleDecoration] {
         func d(_ symbol: String, _ anchor: BubbleDecorationAnchor, scale: Double = 1, rotation: Double = 0, opacity: Double = 1, inside: Bool = false) -> BubbleDecoration {
@@ -62,6 +84,11 @@ enum BubbleCatalog {
         case "doodle": return [d("🌼", .topLeading), d("🍃", .topTrailing), d("✏️", .bottomTrailing, scale: 1.1)]
         case "neon": return [d("⚡", .topTrailing, rotation: 8), d("✨", .topLeading, scale: 0.95), d("🌙", .bottomLeading, scale: 0.85)]
         case "film": return [d("⭐", .topLeading), d("✨", .topTrailing), d("🎞️", .bottomTrailing, scale: 1.05)]
+        case "douyin-neon": return [d("🎵", .topLeading, rotation: -12), d("⚡", .bottomTrailing, scale: 0.9), d("✨", .topTrailing, scale: 0.7)]
+        case "douyin-pulse": return [d("🎶", .topLeading, rotation: -10), d("🎵", .bottomTrailing, scale: 1.1), d("✨", .topTrailing, opacity: 0.75)]
+        case "douyin-film": return [d("🎬", .topLeading), d("🎵", .bottomTrailing, scale: 0.9), d("✨", .bottomLeading, scale: 0.6)]
+        case "douyin-pixel": return [d("⚡", .topTrailing), d("🎵", .bottomTrailing, scale: 0.95), d("✨", .topLeading, scale: 0.65)]
+        case "douyin-clear": return [d("🎧", .topLeading), d("🎵", .topTrailing, scale: 0.8), d("✨", .bottomTrailing, scale: 0.7)]
         default: return []
         }
     }
