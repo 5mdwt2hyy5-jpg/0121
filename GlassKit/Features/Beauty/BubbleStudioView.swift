@@ -41,19 +41,12 @@ struct BubbleStudioView: View {
     }
 
     private var adapter: any TargetAdapter { TargetAdapters.adapter(for: channel) }
-    private var supportsBubbles: Bool { adapter.supportedCapabilities.contains(.bubbleStyle) }
+    private var supportsBubbles: Bool { channel == .douyin || adapter.supportedCapabilities.contains(.bubbleStyle) }
     private var supportsGlass: Bool { adapter.supportedCapabilities.contains(.glassMaterial) }
 
     var body: some View {
         List {
             Section {
-                Picker(t("目标 App", "Target app"), selection: $channel) {
-                    ForEach([SocialChannel.wechat, SocialChannel.qq]) { item in
-                        Text(item.displayName.value(for: language)).tag(item)
-                    }
-                }
-                .pickerStyle(.segmented)
-
                 BubbleComponentPreview(
                     scheme: scheme,
                     dark: darkPreview,
@@ -244,7 +237,7 @@ struct BubbleStudioView: View {
         }
         .scrollContentBackground(.hidden)
         .background(ScreenBackground())
-        .navigationTitle(t("聊天气泡", "Chat bubbles"))
+        .navigationTitle(t(channel == .douyin ? "抖音气泡" : "聊天气泡", channel == .douyin ? "Douyin bubbles" : "Chat bubbles"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $showDetection) {
             ThemeDetectionView(scheme: scheme, themeTitle: design.name.value(for: language))

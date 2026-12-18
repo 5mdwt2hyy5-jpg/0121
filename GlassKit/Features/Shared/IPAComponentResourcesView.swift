@@ -5,6 +5,8 @@ enum IPAComponentKind: String, CaseIterable {
     case navigation
     case bubble
     case bottomBar
+    case topBar
+    case rightRail
     case font
 
     func title(_ language: AppLanguage) -> String {
@@ -12,6 +14,8 @@ enum IPAComponentKind: String, CaseIterable {
         case .navigation: LocalizedText(zhHans: "导航栏", en: "Navigation").value(for: language)
         case .bubble: LocalizedText(zhHans: "气泡", en: "Bubbles").value(for: language)
         case .bottomBar: LocalizedText(zhHans: "底栏", en: "Bottom bar").value(for: language)
+        case .topBar: LocalizedText(zhHans: "顶栏", en: "Top bar").value(for: language)
+        case .rightRail: LocalizedText(zhHans: "右侧按钮", en: "Right-side buttons").value(for: language)
         case .font: LocalizedText(zhHans: "字体", en: "Fonts").value(for: language)
         }
     }
@@ -38,7 +42,13 @@ struct IPAComponentResourcesSection: View {
         LocalizedText(zhHans: zh, en: en).value(for: language)
     }
 
-    private var bundleID: String { channel == .qq ? "com.tencent.mqq" : "com.tencent.xin" }
+    private var bundleID: String {
+        switch channel {
+        case .qq: return "com.tencent.mqq"
+        case .douyin: return "com.ss.iphone.ugc.Aweme"
+        default: return "com.tencent.xin"
+        }
+    }
 
     var body: some View {
         Section {
@@ -107,6 +117,8 @@ struct IPAComponentResourcesSection: View {
         case .navigation: keywords = ["navbar", "navigation", "titlebar", "nav_bar"]
         case .bubble: keywords = ["bubble", "chatroom", "chat_bubble"]
         case .bottomBar: keywords = ["tabbar", "tab_bar", "bottomtab", "bottom_bar", "tab-"]
+        case .topBar: keywords = ["topbar", "top_bar", "titlebar", "headerbar"]
+        case .rightRail: keywords = ["rightrail", "right_rail", "rightbar", "actionbar"]
         case .font: keywords = []
         }
         for entry in archive.entries {

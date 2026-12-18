@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 import UIKit
 
 /// Shows the actual image resources written into the latest modified IPA.
@@ -16,7 +16,13 @@ struct IPAEffectPreviewView: View {
     @State private var previews: [PreviewImage] = []
     @State private var status: String?
 
-    private var bundleID: String { channel == .qq ? "com.tencent.mqq" : "com.tencent.xin" }
+    private var bundleID: String {
+        switch channel {
+        case .qq: "com.tencent.mqq"
+        case .douyin: "com.ss.iphone.ugc.Aweme"
+        default: "com.tencent.xin"
+        }
+    }
 
     private var latestResult: IPAProcessResult? {
         guard let analysis = container.analysisStore.analyses.first(where: { $0.bundleIdentifier == bundleID }) else { return nil }

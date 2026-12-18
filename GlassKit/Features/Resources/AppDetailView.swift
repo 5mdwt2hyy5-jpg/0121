@@ -24,15 +24,29 @@ struct AppDetailView: View {
         LocalizedText(zhHans: zh, en: en).value(for: language)
     }
 
-    private var appTitle: String { channel == .wechat ? t("微信", "WeChat") : "QQ" }
-
-    private var subtitle: String {
-        channel == .qq
-            ? t("个性化聊天体验与界面美化", "Personal chat experience and UI theming")
-            : t("让日常交流拥有更多个性", "More personality in everyday chats")
+    private var appTitle: String {
+        switch channel {
+        case .wechat: t("微信", "WeChat")
+        case .douyin: "抖音"
+        default: "QQ"
+        }
     }
 
-    private var bundleID: String { channel == .qq ? "com.tencent.mqq" : "com.tencent.xin" }
+    private var subtitle: String {
+        switch channel {
+        case .qq: t("个性化聊天体验与界面美化", "Personal chat experience and UI theming")
+        case .douyin: t("顶栏、底栏、右侧按钮与气泡独立模块", "Separate top bar, bottom bar, right-side buttons and bubble modules")
+        default: t("让日常交流拥有更多个性", "More personality in everyday chats")
+        }
+    }
+
+    private var bundleID: String {
+        switch channel {
+        case .qq: "com.tencent.mqq"
+        case .douyin: "com.ss.iphone.ugc.Aweme"
+        default: "com.tencent.xin"
+        }
+    }
 
     private var latestAnalysis: IPAAnalysis? {
         container.analysisStore.analyses.first { $0.bundleIdentifier == bundleID }
@@ -54,34 +68,58 @@ struct AppDetailView: View {
                 } label: {
                     Label(t("DIY 个性化编辑", "DIY editing"), systemImage: "pencil")
                 }
-                NavigationLink {
-                    BubbleStudioView(initialChannel: channel)
-                } label: {
-                    Label(t("聊天气泡", "Chat bubbles"), systemImage: "bubble.left.and.bubble.right")
-                }
-                NavigationLink {
-                    NavigationCustomizationView(channel: channel)
-                } label: {
-                    Label(t("导航栏", "Navigation bar"), systemImage: "rectangle.topthird.inset.filled")
-                }
-                NavigationLink {
-                    FontCustomizationView(channel: channel)
-                } label: {
-                    Label(t("字体", "Typography"), systemImage: "textformat")
-                }
-                NavigationLink {
-                    BottomBarCustomizationView(channel: channel)
-                } label: {
-                    Label(t("底栏", "Bottom bar"), systemImage: "rectangle.bottomthird.inset.filled")
-                }
-                PhotosPicker(selection: $photoItem, matching: .images) {
-                    Label(t("上传图片生成", "Generate from image"), systemImage: "photo.badge.plus")
+                if channel == .douyin {
+                    NavigationLink {
+                        BubbleStudioView(initialChannel: .douyin)
+                    } label: {
+                        Label(t("气泡", "Bubbles"), systemImage: "bubble.left.and.bubble.right")
+                    }
+                    NavigationLink {
+                        DouyinTopBarCustomizationView()
+                    } label: {
+                        Label(t("顶栏", "Top bar"), systemImage: "rectangle.topthird.inset.filled")
+                    }
+                    NavigationLink {
+                        DouyinBottomBarCustomizationView()
+                    } label: {
+                        Label(t("底栏", "Bottom bar"), systemImage: "rectangle.bottomthird.inset.filled")
+                    }
+                    NavigationLink {
+                        DouyinRightRailCustomizationView()
+                    } label: {
+                        Label(t("右侧按钮", "Right-side buttons"), systemImage: "slider.vertical.3")
+                    }
+                } else {
+                    NavigationLink {
+                        BubbleStudioView(initialChannel: channel)
+                    } label: {
+                        Label(t("聊天气泡", "Chat bubbles"), systemImage: "bubble.left.and.bubble.right")
+                    }
+                    NavigationLink {
+                        NavigationCustomizationView(channel: channel)
+                    } label: {
+                        Label(t("导航栏", "Navigation bar"), systemImage: "rectangle.topthird.inset.filled")
+                    }
+                    NavigationLink {
+                        FontCustomizationView(channel: channel)
+                    } label: {
+                        Label(t("字体", "Typography"), systemImage: "textformat")
+                    }
+                    NavigationLink {
+                        BottomBarCustomizationView(channel: channel)
+                    } label: {
+                        Label(t("底栏", "Bottom bar"), systemImage: "rectangle.bottomthird.inset.filled")
+                    }
+                    PhotosPicker(selection: $photoItem, matching: .images) {
+                        Label(t("上传图片生成", "Generate from image"), systemImage: "photo.badge.plus")
+                    }
                 }
             } header: {
                 Text(t("核心美化功能", "Core theming"))
             } footer: {
-                Text(t("气泡、导航栏、字体各自进入独立编辑与预览页；它们都使用同一个主题数据，保存后再决定是否应用到已导入的 IPA。",
-                       "Bubbles, navigation bar and typography each have a separate editor/preview page; they share the same theme data, and you decide whether to apply it to an imported IPA after saving."))
+                Text(channel == .douyin
+                     ? t("抖音使用自己的气泡、顶栏、底栏、右侧按钮模块；每个页面只编辑和预览对应组件，不显示 QQ/微信。", "Douyin uses its own bubble, top bar, bottom bar and right-side button modules; each page edits/previews only its component and never shows QQ/WeChat.")
+                     : t("气泡、导航栏、字体、底栏各自进入独立编辑与预览页；气泡页不再显示 QQ/微信切换。", "Bubbles, navigation bar, typography and bottom bar each have a separate editor/preview page; the bubble page no longer shows a QQ/WeChat picker."))
             }
 
             Section {

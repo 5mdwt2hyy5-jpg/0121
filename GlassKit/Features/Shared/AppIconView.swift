@@ -16,6 +16,10 @@ struct AppIconView: View {
                 Image("WeChatAppIcon")
                     .resizable()
                     .scaledToFill()
+            } else if channel == .douyin {
+                Image("DouyinAppIcon")
+                    .resizable()
+                    .scaledToFill()
             } else {
                 RoundedRectangle(cornerRadius: size * 0.23, style: .continuous)
                     .fill(Color(.secondarySystemFill))
@@ -28,6 +32,6 @@ struct AppIconView: View {
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: size * 0.23, style: .continuous))
-        .accessibilityLabel(channel == .qq ? "QQ" : (channel == .wechat ? "微信" : "App"))
+        .accessibilityLabel(channel == .qq ? "QQ" : (channel == .wechat ? "微信" : (channel == .douyin ? "抖音" : "App")))
     }
 }

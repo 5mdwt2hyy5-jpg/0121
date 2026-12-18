@@ -80,8 +80,20 @@ struct ResourcesView: View {
             }
             .buttonStyle(.plain)
 
-            Text(t("目前资源页只提供 QQ 与微信；图标从你导入的 IPA 中提取，未导入时显示占位图标，不使用仿制图标。",
-                   "Only QQ and WeChat are available here; icons are extracted from your imported IPA, otherwise a placeholder is shown, never an imitation icon."))
+            NavigationLink {
+                AppDetailView(channel: .douyin)
+            } label: {
+                appCard(
+                    channel: .douyin,
+                    title: "抖音",
+                    subtitle: t("独立的顶栏、底栏与右侧按钮模块", "Separate top bar, bottom bar and right-side button modules"),
+                    tags: [t("独立模块", "Separate modules"), t("需检测", "Detection required")]
+                )
+            }
+            .buttonStyle(.plain)
+
+            Text(t("QQ、微信、抖音各自使用独立模块；图标来自公开 App Store 信息，不使用仿制图标。",
+                   "QQ, WeChat and Douyin each have separate modules; icons come from public App Store listings, never imitation icons."))
                 .font(.caption)
                 .foregroundStyle(GlassTheme.Palette.textSecondary)
                 .padding(.horizontal, 4)

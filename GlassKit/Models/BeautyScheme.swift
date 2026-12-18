@@ -259,6 +259,19 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
     var tabBarHex: String?
     var tabBarIconHex: String?
     var tabBarSelectedHex: String?
+    var douyinTopBarHex: String?
+    var douyinTopBarTextHex: String?
+    var douyinTopBarSelectedHex: String?
+    var douyinBottomBarHex: String?
+    var douyinBottomBarIconHex: String?
+    var douyinBottomBarSelectedHex: String?
+    var douyinBottomBarHeight: Double?
+    var douyinBottomBarSpacing: Double?
+    var douyinBottomBarWidth: Double?
+    var douyinRightRailHex: String?
+    var douyinRightRailIconHex: String?
+    var douyinRightRailSize: Double?
+    var douyinRightRailSpacing: Double?
     var tabBarHeight: Double?
     var tabBarSpacing: Double?
     var tabBarWidth: Double?
@@ -328,6 +341,19 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         tabBarHex: String? = nil,
         tabBarIconHex: String? = nil,
         tabBarSelectedHex: String? = nil,
+        douyinTopBarHex: String? = nil,
+        douyinTopBarTextHex: String? = nil,
+        douyinTopBarSelectedHex: String? = nil,
+        douyinBottomBarHex: String? = nil,
+        douyinBottomBarIconHex: String? = nil,
+        douyinBottomBarSelectedHex: String? = nil,
+        douyinBottomBarHeight: Double? = nil,
+        douyinBottomBarSpacing: Double? = nil,
+        douyinBottomBarWidth: Double? = nil,
+        douyinRightRailHex: String? = nil,
+        douyinRightRailIconHex: String? = nil,
+        douyinRightRailSize: Double? = nil,
+        douyinRightRailSpacing: Double? = nil,
         tabBarHeight: Double? = nil,
         tabBarSpacing: Double? = nil,
         tabBarWidth: Double? = nil,
@@ -386,6 +412,19 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         self.tabBarHex = tabBarHex
         self.tabBarIconHex = tabBarIconHex
         self.tabBarSelectedHex = tabBarSelectedHex
+        self.douyinTopBarHex = douyinTopBarHex
+        self.douyinTopBarTextHex = douyinTopBarTextHex
+        self.douyinTopBarSelectedHex = douyinTopBarSelectedHex
+        self.douyinBottomBarHex = douyinBottomBarHex
+        self.douyinBottomBarIconHex = douyinBottomBarIconHex
+        self.douyinBottomBarSelectedHex = douyinBottomBarSelectedHex
+        self.douyinBottomBarHeight = douyinBottomBarHeight
+        self.douyinBottomBarSpacing = douyinBottomBarSpacing
+        self.douyinBottomBarWidth = douyinBottomBarWidth
+        self.douyinRightRailHex = douyinRightRailHex
+        self.douyinRightRailIconHex = douyinRightRailIconHex
+        self.douyinRightRailSize = douyinRightRailSize
+        self.douyinRightRailSpacing = douyinRightRailSpacing
         self.tabBarHeight = tabBarHeight
         self.tabBarSpacing = tabBarSpacing
         self.tabBarWidth = tabBarWidth
@@ -451,6 +490,19 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         tabBarHex = try container.decodeIfPresent(String.self, forKey: .tabBarHex)
         tabBarIconHex = try container.decodeIfPresent(String.self, forKey: .tabBarIconHex)
         tabBarSelectedHex = try container.decodeIfPresent(String.self, forKey: .tabBarSelectedHex)
+        douyinTopBarHex = try container.decodeIfPresent(String.self, forKey: .douyinTopBarHex)
+        douyinTopBarTextHex = try container.decodeIfPresent(String.self, forKey: .douyinTopBarTextHex)
+        douyinTopBarSelectedHex = try container.decodeIfPresent(String.self, forKey: .douyinTopBarSelectedHex)
+        douyinBottomBarHex = try container.decodeIfPresent(String.self, forKey: .douyinBottomBarHex)
+        douyinBottomBarIconHex = try container.decodeIfPresent(String.self, forKey: .douyinBottomBarIconHex)
+        douyinBottomBarSelectedHex = try container.decodeIfPresent(String.self, forKey: .douyinBottomBarSelectedHex)
+        douyinBottomBarHeight = try container.decodeIfPresent(Double.self, forKey: .douyinBottomBarHeight)
+        douyinBottomBarSpacing = try container.decodeIfPresent(Double.self, forKey: .douyinBottomBarSpacing)
+        douyinBottomBarWidth = try container.decodeIfPresent(Double.self, forKey: .douyinBottomBarWidth)
+        douyinRightRailHex = try container.decodeIfPresent(String.self, forKey: .douyinRightRailHex)
+        douyinRightRailIconHex = try container.decodeIfPresent(String.self, forKey: .douyinRightRailIconHex)
+        douyinRightRailSize = try container.decodeIfPresent(Double.self, forKey: .douyinRightRailSize)
+        douyinRightRailSpacing = try container.decodeIfPresent(Double.self, forKey: .douyinRightRailSpacing)
         tabBarHeight = try container.decodeIfPresent(Double.self, forKey: .tabBarHeight)
         tabBarSpacing = try container.decodeIfPresent(Double.self, forKey: .tabBarSpacing)
         tabBarWidth = try container.decodeIfPresent(Double.self, forKey: .tabBarWidth)
@@ -517,6 +569,19 @@ struct BeautyScheme: Identifiable, Codable, Hashable {
         tabBarHex = nil
         tabBarIconHex = nil
         tabBarSelectedHex = nil
+        douyinTopBarHex = nil
+        douyinTopBarTextHex = nil
+        douyinTopBarSelectedHex = nil
+        douyinBottomBarHex = nil
+        douyinBottomBarIconHex = nil
+        douyinBottomBarSelectedHex = nil
+        douyinBottomBarHeight = nil
+        douyinBottomBarSpacing = nil
+        douyinBottomBarWidth = nil
+        douyinRightRailHex = nil
+        douyinRightRailIconHex = nil
+        douyinRightRailSize = nil
+        douyinRightRailSpacing = nil
         tabBarHeight = nil
         tabBarSpacing = nil
         tabBarWidth = nil
